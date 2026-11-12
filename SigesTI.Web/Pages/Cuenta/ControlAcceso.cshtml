@@ -34,6 +34,9 @@
 @if (Model.EsAdmin)
 {
     <partial name="_ColoresSistemas" model="Model.ListaSistemas" />
+    <script>
+        window.ticketsEnCursoPorSistema = @Json.Serialize(Model.TicketsEnCursoPorSistema);
+    </script>
 }
 
 <div class="actividades-container cuenta-admin px-4 py-3">
@@ -629,7 +632,7 @@
 
                 <div class="modal-footer">
                     <button type="submit" form="formEditarUsuario" class="btn btn-guardar px-4">
-                        <i class="bi bi-save"></i> Guardar cambios
+                        <i class="bi bi-check-circle-fill"></i> Guardar cambios
                     </button>
                 </div>
 
@@ -769,7 +772,7 @@
 
                 <div class="modal-footer">
                     <button type="submit" form="formPermisos" class="btn btn-guardar px-4">
-                        <i class="bi bi-save"></i> Guardar cambios
+                        <i class="bi bi-check-circle-fill"></i> Guardar cambios
                     </button>
                 </div>
 
@@ -792,7 +795,7 @@
                         <div class="mer-icono"><i class="bi bi-palette-fill"></i></div>
                         <div>
                             <h5 class="modal-title mb-0" id="tituloSistemas">Sistemas</h5>
-                            <small class="mer-subtitulo">Sistemas de los tickets: nombre, tipo, colores y orden</small>
+                            <small class="mer-subtitulo">Sistemas de tickets y requerimientos: nombre, tipo, uso, colores y orden</small>
                         </div>
                     </div>
                     <button type="button" class="mer-btn-cerrar" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
@@ -807,12 +810,14 @@
                     <p class="sis-nota">
                         <i class="bi bi-info-circle"></i>
                         Arrastra las filas para cambiar el orden. Si cambias el nombre de un sistema, sus tickets se actualizan con el nombre nuevo.
+                        "Tickets" y "Requerimientos" indican dónde se puede elegir cada sistema.
+                        Un sistema deshabilitado o eliminado ya no se puede elegir, pero sigue apareciendo en los tickets y solicitudes donde ya se usó.
                     </p>
                 </div>
 
                 <div class="modal-footer">
                     <button type="button" class="btn btn-guardar px-4" id="btnGuardarSistemas">
-                        <i class="bi bi-save"></i> Guardar cambios
+                        <i class="bi bi-check-circle-fill"></i> Guardar cambios
                     </button>
                 </div>
 

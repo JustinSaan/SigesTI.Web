@@ -18,5 +18,5 @@
     }
 </style>
 <script>
-    window.catalogoSistemas = @Json.Serialize(Model.Select(s => new { id = s.IdSistema, nombre = s.Nombre, fondo = s.ColorFondo, texto = s.ColorTexto, interno = s.Interno }));
+    window.catalogoSistemas = @Json.Serialize(Model.Select(s => new { id = s.IdSistema, nombre = s.Nombre, fondo = s.ColorFondo, texto = s.ColorTexto, interno = s.Interno, activo = s.Activo, enTickets = s.EnTickets, enRequerimientos = s.EnRequerimientos }));
 </script>

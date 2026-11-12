@@ -27,9 +27,17 @@ namespace SigesTI.Web.Pages.Actividades
         public IList<Ticket> ListaTickets { get; set; } = new List<Ticket>();
         public IList<Cliente> ListaClientes { get; set; } = new List<Cliente>();
         public IList<PersonalModel> ListaEjecutivosSoporte { get; set; } = new List<PersonalModel>();
+        // Catálogo completo: se usa para los colores de los tickets
         public IList<SistemaTicket> Sistemas { get; set; } = new List<SistemaTicket>();
-        public IEnumerable<SistemaTicket> SistemasExternos => Sistemas.Where(s => !s.Interno);
-        public IEnumerable<SistemaTicket> SistemasInternos => Sistemas.Where(s => s.Interno);
+
+        // Los que se pueden elegir al registrar un ticket
+        public IEnumerable<SistemaTicket> SistemasParaElegir => Sistemas.Where(s => s.DisponibleEnTickets);
+
+        // Columnas de los indicadores y opciones del filtro: los que se pueden elegir
+        // más los que tienen tickets en la fecha consultada (aunque ya estén deshabilitados o eliminados)
+        public List<SistemaTicket> SistemasDelReporte { get; set; } = new List<SistemaTicket>();
+        public IEnumerable<SistemaTicket> SistemasExternos => SistemasDelReporte.Where(s => !s.Interno);
+        public IEnumerable<SistemaTicket> SistemasInternos => SistemasDelReporte.Where(s => s.Interno);
 
         public IndicadoresTicketsDto IndicadoresDia { get; set; } = new IndicadoresTicketsDto();
         public IndicadoresTicketsDto IndicadoresSeguimiento { get; set; } = new IndicadoresTicketsDto();
@@ -49,9 +57,28 @@ namespace SigesTI.Web.Pages.Actividades
         public bool EnBusqueda => !string.IsNullOrWhiteSpace(Busqueda);
 
         private Dictionary<string, string> _clavesPorNombre = new Dictionary<string, string>();
-        private bool _mostrarEstatusActual;
 
         public async Task OnGetAsync()
+        {
+            await CargarAsync();
+        }
+
+        /* ================================================================
+           DESCARGAR PDF
+           Se arma en ReporteTicketsPdf.cs con QuestPDF con los mismos datos de la página.
+           Es POST para poder mandar los puntos relevantes escritos.
+           ================================================================ */
+        [Permiso(Accion.Exportar)]
+        public async Task<IActionResult> OnPostPdfAsync(string? puntosRelevantes)
+        {
+            await CargarAsync();
+
+            byte[] pdf = ReporteTicketsPdf.Generar(this, puntosRelevantes);
+
+            return File(pdf, "application/pdf", $"ReporteDiarioDeTickets_{DateTime.Now:dd-MM-yyyy}.pdf");
+        }
+
+        private async Task CargarAsync()
         {
             FechaReporte ??= DateTime.Today;
             FiltroSistema = FiltroSistema?.Trim();
@@ -85,6 +112,10 @@ namespace SigesTI.Web.Pages.Actividades
                         (t.FechaSolucion.HasValue && t.FechaSolucion.Value >= finDia)
                     ))
                 ));
+
+            var sistemasUsados = await query.Select(t => t.Sistema).Distinct().ToListAsync();
+            sistemasUsados.Add(FiltroSistema);
+            SistemasDelReporte = ArmarSistemasDelReporte(sistemasUsados);
 
             ListaTickets = await FiltrarPorSistema(query)
                 .OrderByDescending(t => t.Estatus == "En curso")
@@ -122,7 +153,6 @@ namespace SigesTI.Web.Pages.Actividades
             if (EnBusqueda)
             {
                 ListaTickets = await BuscarTicketsAsync(Busqueda!.Trim(), clientes);
-                _mostrarEstatusActual = true;
             }
         }
 
@@ -131,6 +161,28 @@ namespace SigesTI.Web.Pages.Actividades
             return _context.SistemasTicket.AsNoTracking()
                 .OrderBy(s => s.Orden).ThenBy(s => s.Nombre)
                 .ToListAsync();
+        }
+
+        private List<SistemaTicket> ArmarSistemasDelReporte(IEnumerable<string?> usados)
+        {
+            var nombres = usados
+                .Select(n => (n ?? "").Trim().ToUpper())
+                .Where(n => n != "")
+                .Distinct()
+                .ToList();
+
+            var lista = Sistemas
+                .Where(s => s.DisponibleEnTickets || nombres.Contains(s.Nombre.ToUpper()))
+                .ToList();
+
+            // Los que ya no están en el catálogo van al final, en gris
+            foreach (var nombre in nombres.OrderBy(n => n))
+            {
+                if (SistemaTicket.Buscar(Sistemas, nombre) == null)
+                    lista.Add(new SistemaTicket { Nombre = nombre });
+            }
+
+            return lista;
         }
 
         private IQueryable<Ticket> FiltrarPorSistema(IQueryable<Ticket> query)
@@ -181,18 +233,10 @@ namespace SigesTI.Web.Pages.Actividades
             return SistemaTicket.Buscar(Sistemas, sistema)?.ClaseCss ?? "badge-sistema-otro";
         }
 
-        // Estatus que tenía el ticket al cierre de la fecha consultada.
-        // Un ticket cerrado después de esa fecha seguía "En curso" ese día.
-        public string EstatusEnFecha(Ticket ticket)
+        // Estatus actual del ticket: si ya se cerró se ve "Cerrado" aunque se consulte una fecha anterior al cierre
+        public string EstatusActual(Ticket ticket)
         {
-            // En resultados de búsqueda (varias fechas) se muestra el estatus actual
-            if (_mostrarEstatusActual) return ticket.Estatus == "Cerrado" ? "Cerrado" : "En curso";
-
-            var finDia = (FechaReporte ?? DateTime.Today).Date.AddDays(1);
-            bool cerradoEseDia = ticket.Estatus == "Cerrado"
-                && (!ticket.FechaSolucion.HasValue || ticket.FechaSolucion.Value < finDia);
-
-            return cerradoEseDia ? "Cerrado" : "En curso";
+            return ticket.Estatus == "Cerrado" ? "Cerrado" : "En curso";
         }
 
         private List<ConcentradoSistemaDto> CalcularConcentrado(IList<Ticket> tickets, DateTime inicioDia)
@@ -209,9 +253,9 @@ namespace SigesTI.Web.Pages.Actividades
                     Telefono = g.Count(t => t.Origen == "Llamada"),
                     Correo = g.Count(t => t.Origen == "Correo"),
                     Interno = g.Count(t => t.Origen == "Interno"),
-                    TiempoForma = g.Count(t => EstatusEnFecha(t) == "Cerrado" && t.FechaEntrada.Date == inicioDia),
-                    CerradosAtrasados = g.Count(t => EstatusEnFecha(t) == "Cerrado" && t.FechaEntrada.Date < inicioDia),
-                    EnCurso = g.Count(t => EstatusEnFecha(t) == "En curso")
+                    TiempoForma = g.Count(t => EstatusActual(t) == "Cerrado" && t.FechaEntrada.Date == inicioDia),
+                    CerradosAtrasados = g.Count(t => EstatusActual(t) == "Cerrado" && t.FechaEntrada.Date < inicioDia),
+                    EnCurso = g.Count(t => EstatusActual(t) == "En curso")
                 })
                 .OrderByDescending(c => c.Total)
                 .ToList();
@@ -240,9 +284,10 @@ namespace SigesTI.Web.Pages.Actividades
                 Ajuste = tickets.Count(t => t.Tipo == "Ajuste"),
                 Mejora = tickets.Count(t => t.Tipo == "Mejora"),
 
-                PorSistema = Sistemas.ToDictionary(
-                    s => s.IdSistema,
-                    s => tickets.Count(t => s.Nombre.Equals((t.Sistema ?? "").Trim(), StringComparison.OrdinalIgnoreCase))),
+                PorSistema = SistemasDelReporte.ToDictionary(
+                    s => s.Nombre,
+                    s => tickets.Count(t => s.Nombre.Equals((t.Sistema ?? "").Trim(), StringComparison.OrdinalIgnoreCase)),
+                    StringComparer.OrdinalIgnoreCase),
 
                 Llamada = tickets.Count(t => t.Origen == "Llamada"),
                 Correo = tickets.Count(t => t.Origen == "Correo"),
@@ -250,8 +295,8 @@ namespace SigesTI.Web.Pages.Actividades
                 EscaladoConsultoria = tickets.Count(t => t.Escalado && t.AreaEscalada == "Consultoría"),
                 EscaladoVentas = tickets.Count(t => t.Escalado && t.AreaEscalada == "Ventas"),
                 EscaladoCobranza = tickets.Count(t => t.Escalado && t.AreaEscalada == "Cobranza"),
-                Cerrado = tickets.Count(t => EstatusEnFecha(t) == "Cerrado"),
-                EnCurso = tickets.Count(t => EstatusEnFecha(t) == "En curso")
+                Cerrado = tickets.Count(t => EstatusActual(t) == "Cerrado"),
+                EnCurso = tickets.Count(t => EstatusActual(t) == "En curso")
             };
         }
 
@@ -390,7 +435,6 @@ namespace SigesTI.Web.Pages.Actividades
                     if (FechaEntrada.HasValue)
                     {
                         ticket.FechaEntrada = FechaEntrada.Value.Date;
-                        fechaRedireccion = FechaEntrada.Value.Date;
                     }
 
                     if (!string.IsNullOrEmpty(Hora)) ticket.Hora = Hora;
@@ -463,8 +507,8 @@ namespace SigesTI.Web.Pages.Actividades
             public int Ajuste { get; set; }
             public int Mejora { get; set; }
 
-            // Tickets por sistema del catálogo (IdSistema → cantidad)
-            public Dictionary<int, int> PorSistema { get; set; } = new();
+            // Tickets por sistema (nombre → cantidad)
+            public Dictionary<string, int> PorSistema { get; set; } = new();
             public int Llamada { get; set; }
             public int Correo { get; set; }
             public int EscaladoDesarrollo { get; set; }

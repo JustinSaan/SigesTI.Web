@@ -3,6 +3,8 @@
    Las hojas de css/Claro repiten cada módulo con sus colores en versión clara.
    Aquí van los detalles que no salen de esa conversión: fondo, barra superior,
    alertas y clases de Bootstrap escritas en las páginas.
+   Los ajustes de un solo módulo van al final de su hoja de css/Claro,
+   en la sección AJUSTES A MANO.
    Solo aplica con <html data-tema="claro"> y en pantalla.
    ========================================================================== */
 
@@ -207,6 +209,15 @@
     html[data-tema="claro"] ::-webkit-calendar-picker-indicator {
         filter: none !important;
         opacity: 0.6;
+    }
+
+    /* Las hojas de cada módulo ponen color-scheme: dark en los campos y el ícono sale blanco;
+       aquí se regresa a claro para que el navegador lo dibuje oscuro */
+    html[data-tema="claro"] input[type="date"],
+    html[data-tema="claro"] input[type="time"],
+    html[data-tema="claro"] input[type="datetime-local"],
+    html[data-tema="claro"] input[type="month"] {
+        color-scheme: light !important;
     }
 
     html[data-tema="claro"] ::placeholder {

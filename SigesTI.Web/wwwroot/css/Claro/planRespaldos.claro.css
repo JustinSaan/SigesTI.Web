@@ -2,7 +2,8 @@
    PLAN DE RESPALDOS - TEMA CLARO
    Mismas reglas que planRespaldos.css, con los colores en su versión clara.
    Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: no se edita a mano.
+   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
+   en la sección AJUSTES A MANO (el script la conserva).
    ========================================================================== */
 
 @media screen {
@@ -156,16 +157,16 @@
         color: #0f172a !important;
     }
     html[data-tema="claro"] .btn-primary-sigest {
-        color: #0f172a !important;
+        color: #053ab6 !important;
         background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(255, 255, 255, 0.97)) !important;
-        border: 1px solid #0284c7 !important;
+        border: 1px solid #38bdf8 !important;
         box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12) !important;
     }
     html[data-tema="claro"] .btn-primary-sigest:hover {
-        color: #ffffff !important;
-        background: linear-gradient(135deg, #0284c7, #0369a1) !important;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(14, 165, 233, 0.15)) !important;
         border-color: #38bdf8 !important;
         box-shadow: 0 6px 16px rgba(56, 189, 248, 0.24) !important;
+        color: #363636 !important;
     }
     html[data-tema="claro"] .btn-secondary-sigest {
         color: #0f172a !important;
@@ -177,16 +178,16 @@
         background: #475569 !important;
     }
     html[data-tema="claro"] .btn-third-sigest {
-        color: #0f172a !important;
+        color: #053ab6 !important;
         background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(255, 255, 255, 0.97)) !important;
-        border: 1px solid #0284c7 !important;
+        border: 1px solid #38bdf8 !important;
         box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12) !important;
     }
     html[data-tema="claro"] .btn-third-sigest:hover {
-        color: #ffffff !important;
-        background: linear-gradient(135deg, #0284c7, #0369a1) !important;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(14, 165, 233, 0.15)) !important;
         border-color: #38bdf8 !important;
         box-shadow: 0 6px 16px rgba(56, 189, 248, 0.24) !important;
+        color: #363636 !important;
     }
     html[data-tema="claro"] .modal-content {
         background-color: #fcfdfe !important;
@@ -432,15 +433,15 @@
         color: #ffffff !important;
     }
     html[data-tema="claro"] .btn-guardar {
-        color: #ffffff;
-        background: linear-gradient(135deg, #0284c7, #0369a1);
-        border: 1px solid #38bdf8;
-        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.24);
+        color: #046497 !important;
+        background:  rgba(189, 229, 247, 0.986) !important;
+        border: 1px solid #83d1fc !important;
+        box-shadow: 0 4px 14px rgba(35, 178, 250, 0.24);
     }
     html[data-tema="claro"] .btn-guardar:hover {
-        background: linear-gradient(135deg, #0ea5e9, #0284c7);
-        box-shadow: 0 6px 20px rgba(56, 189, 248, 0.33);
-        color: #ffffff;
+        background: rgba(189, 229, 247, 0.986) !important;
+        box-shadow: 0 6px 20px rgba(16, 117, 160, 0.452);
+        color: #363636 !important;
     }
     html[data-tema="claro"] .badge-atrasado-advertencia {
         background-color: rgba(220, 38, 38, 0.2) !important;
@@ -618,14 +619,15 @@
         background: rgba(148, 163, 184, 0.15);
     }
     html[data-tema="claro"] .mer-btn-principal {
-        color: #ffffff !important;
-        background: linear-gradient(135deg, #0284c7, #0369a1) !important;
-        border: 1px solid #38bdf8 !important;
+        color: #2d4e02 !important;
+        background: linear-gradient(135deg, #b4ec4c, #d8ffb6) !important;
+        border: 1px solid #95f838 !important;
     }
     html[data-tema="claro"] .mer-btn-principal:hover {
-        background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
-        box-shadow: 0 6px 16px rgba(56, 189, 248, 0.21) !important;
-        color: #ffffff !important;
+        background: linear-gradient(135deg, #d8ffb6, #b4ec4c) !important;
+        box-shadow: 0 6px 16px rgba(142, 248, 56, 0.21) !important;
+        color: #363636 !important;
+        border-color: #95f838 !important;
     }
     html[data-tema="claro"] .mer-btn-secundario {
         color: #0369a1 !important;
@@ -643,7 +645,7 @@
     }
     html[data-tema="claro"] .mer-btn-eliminar:hover {
         color: #ffffff !important;
-        background: #dc2626 !important;
+        background: #f88a8a !important;
         border-color: #dc2626 !important;
         box-shadow: 0 4px 12px rgba(220, 38, 38, 0.21) !important;
     }

@@ -12,8 +12,6 @@
     int totalPorAutorizar = Model.Solicitudes.Count(s => s.Estatus == EstatusSolicitud.PorAutorizar);
     int totalPendientes = Model.Solicitudes.Count(s => s.Estatus == EstatusSolicitud.Pendiente);
     int totalResueltas = Model.Solicitudes.Count(s => s.Estatus == EstatusSolicitud.Resuelto);
-
-    string[] sistemas = { "Encuentro.NET", "ADMIN", "BDD", "SITA", "COA", "DNLP", "VUCEM", "ADCO" };
 }
 
 @functions {
@@ -368,10 +366,10 @@
                             </label>
                             <div id="modal_seccionSistemas" class="sol-desplegable d-none">
                                 <div class="sol-chips">
-                                    @foreach (var sistema in sistemas)
+                                    @for (int i = 0; i < Model.SistemasRequerimientos.Count; i++)
                                     {
-                                        <input type="checkbox" class="custom-modal-sistemas-chk ctrl-modal" value="@sistema" id="modal_chk_@sistema">
-                                        <label for="modal_chk_@sistema">@sistema</label>
+                                        <input type="checkbox" class="custom-modal-sistemas-chk ctrl-modal" value="@Model.SistemasRequerimientos[i]" id="modal_chkSistema_@i">
+                                        <label for="modal_chkSistema_@i">@Model.SistemasRequerimientos[i]</label>
                                     }
                                     <input type="checkbox" class="custom-modal-sistemas-chk ctrl-modal" value="Otros" id="modal_chkOtros">
                                     <label for="modal_chkOtros">Otros</label>
@@ -465,7 +463,7 @@
                                 }
                             </select>
 
-                            <label class="form-label" for="modal_AutorizaAdmin">Autorización (Administración)</label>
+                            <label class="form-label" for="modal_AutorizaAdmin">Autoriza</label>
                             <select id="modal_AutorizaAdmin" class="form-select ctrl-modal">
                                 <option value="">Sin autorización</option>
                                 @foreach (var admin in Model.AdminOptions)
@@ -494,7 +492,7 @@
                     </button>
                 }
                 <button type="button" id="btnGuardarCambiosModal" class="btn btn-guardar px-4 d-none">
-                    <i class="bi bi-save"></i> Guardar cambios
+                    <i class="bi bi-check-circle-fill"></i> Guardar cambios
                 </button>
             </div>
 

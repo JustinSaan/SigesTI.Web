@@ -351,14 +351,16 @@
 }
 
 .btn-aviso-guardar {
-    background: linear-gradient(135deg, #0284c7, #0369a1);
-    border: 1px solid #38bdf8;
-    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+    color: #ffffff !important;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(50, 166, 255, 0.8)) !important;
+    border: 1px solid var(--celeste-fuerte) !important;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
 }
 
     .btn-aviso-guardar:hover {
-        background: linear-gradient(135deg, #0ea5e9, #0284c7);
-        box-shadow: 0 6px 20px rgba(56, 189, 248, 0.55);
+        background: linear-gradient(135deg, #0284c7, #0369a1) !important;
+        border-color: var(--celeste) !important;
+        box-shadow: 0 6px 16px rgba(56, 189, 248, 0.4);
         transform: translateY(-1px);
     }
 

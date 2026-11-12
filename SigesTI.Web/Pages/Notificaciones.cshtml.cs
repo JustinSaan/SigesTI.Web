@@ -31,11 +31,14 @@ namespace SigesTI.Web.Pages
             return RedirectToPage("/Index");
         }
 
+        // Solo se muestran las notificaciones de hoy; las de días anteriores ya no aparecen
         public JsonResult OnGetListar()
         {
+            var hoy = DateTime.Today;
+
             var lista = _context.Notificaciones
                 .AsNoTracking()
-                .Where(n => n.IdUsuario == IdUsuarioActual)
+                .Where(n => n.IdUsuario == IdUsuarioActual && n.FechaCreacion >= hoy)
                 .OrderBy(n => n.Leida)
                 .ThenByDescending(n => n.FechaCreacion)
                 .Take(30)
@@ -50,7 +53,7 @@ namespace SigesTI.Web.Pages
                 })
                 .ToList();
 
-            int noLeidas = _context.Notificaciones.Count(n => n.IdUsuario == IdUsuarioActual && !n.Leida);
+            int noLeidas = _context.Notificaciones.Count(n => n.IdUsuario == IdUsuarioActual && !n.Leida && n.FechaCreacion >= hoy);
 
             return new JsonResult(new { noLeidas, lista });
         }

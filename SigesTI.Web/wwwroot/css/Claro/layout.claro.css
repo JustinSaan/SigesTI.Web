@@ -2,7 +2,8 @@
    LAYOUT - TEMA CLARO
    Mismas reglas que layout.css, con los colores en su versión clara.
    Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: no se edita a mano.
+   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
+   en la sección AJUSTES A MANO (el script la conserva).
    ========================================================================== */
 
 @media screen {
@@ -250,13 +251,78 @@
         color: #6d28d9;
     }
     html[data-tema="claro"] .btn-filtros-sigest:hover {
-        background: linear-gradient(135deg, #6d28d9, #5b21b6) !important;
-        border-color: #c4b5fd !important;
-        box-shadow: 0 0 22px rgba(167, 139, 250, 0.27);
-        color: #ffffff !important;
+        background: linear-gradient(135deg, #e2d9f3, rgba(175, 152, 247, 0.45)) !important;
+        border: 1px solid rgba(87, 5, 250, 0.5) !important;
+        box-shadow: 0 6px 16px rgba(109, 40, 217, 0.24) !important;
+        color: #363636 !important;
     }
     html[data-tema="claro"] .btn-filtros-sigest:hover i {
         color: #ffffff;
     }
+
+}
+
+/* ==========================================================================
+   AJUSTES A MANO
+   Colores elegidos a mano. Van al final para que ganen a las reglas de arriba.
+   GenerarTemaClaro.js conserva todo lo que esté debajo de esta línea.
+   ========================================================================== */
+
+@media screen {
+
+    /* Interruptor de tema activo (barra superior) */
+    html[data-tema="claro"][data-tema="claro"] .layout-tema-switch {
+        background: #93d9ff;
+    }
+
+    /* Botones Imprimir, Descargar PDF y Cambiar filtros */
+    html[data-tema="claro"] .btn-imprimir-sigest,
+    html[data-tema="claro"] .btn-pdf-sigest,
+    html[data-tema="claro"] .btn-filtros-sigest {
+        color: #363636 !important;
+    }
+
+    /* Imprimir: azul */
+    html[data-tema="claro"] .btn-imprimir-sigest {
+        background: linear-gradient(135deg, rgba(14, 86, 233, 0.15), rgba(255, 255, 255, 0.97)) !important;
+        border: 1px solid #0277c7 !important;
+        color: #1f4cb5 !important;
+        box-shadow: 0 4px 12px rgba(2, 46, 199, 0.12) !important;
+    }
+
+        html[data-tema="claro"] .btn-imprimir-sigest:hover {
+            background: linear-gradient(135deg, #dce3f9, #c2ccff) !important;
+            border-color: #0277c7 !important;
+            box-shadow: 0 6px 16px rgba(2, 64, 199, 0.24) !important;
+            color: #363636 !important;
+        }
+
+        /* El icono toma el color del texto (sin esto se pone blanco en el hover) */
+        html[data-tema="claro"] .btn-imprimir-sigest i,
+        html[data-tema="claro"] .btn-imprimir-sigest:hover i {
+            color: inherit;
+        }
+
+    /* Generar reporte: rojo */
+    html[data-tema="claro"] .btn-pdf-sigest {
+        color: #960000 !important;
+    }
+
+        html[data-tema="claro"] .btn-pdf-sigest:hover {
+            color: #363636 !important;
+        }
+
+    html[data-tema="claro"] .btn-filtros-sigest i,
+    html[data-tema="claro"] .btn-filtros-sigest:hover i {
+        color: inherit;
+    }
+    /* Cambiar filtros */
+    html[data-tema="claro"] .btn-filtros-sigest {
+        color: #5d0095 !important;
+    }
+
+        html[data-tema="claro"] .btn-filtros-sigest:hover {
+            color: #363636 !important;
+        }
 
 }

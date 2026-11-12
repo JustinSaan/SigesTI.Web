@@ -73,7 +73,8 @@
                                 data-correo="@persona.Correo"
                                 data-activo="@persona.Activo.ToString().ToLower()"
                                 data-responsable="@persona.EsResponsable.ToString().ToLower()"
-                                data-usuario="@persona.IdUsuario">
+                                data-usuario="@persona.IdUsuario"
+                                data-autoriza="@persona.PuedeAutorizar.ToString().ToLower()">
 
                                 <td class="drag-handle" title="Arrastra para reordenar"><i class="bi bi-grip-vertical fs-5"></i></td>
 
@@ -201,11 +202,20 @@
                         <i class="bi bi-info-circle"></i>
                         A este usuario le llegan las notificaciones de solicitudes cuando la persona es solicitante, autoriza o es el ejecutivo de soporte.
                     </div>
+
+                    <div class="form-check form-switch mt-3 mb-0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="chkPuedeAutorizar" />
+                        <label class="form-check-label" for="chkPuedeAutorizar">Puede autorizar solicitudes de requerimiento</label>
+                    </div>
+                    <div class="texto-ayuda-usuario">
+                        <i class="bi bi-shield-check"></i>
+                        Solo las personas marcadas aparecen en "Autorización" al generar una solicitud. Necesita un usuario del sistema.
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-guardar px-4" id="btnGuardarPersonal" onclick="guardarPersonal()">
-                    <i class="bi bi-save"></i> Guardar
+                    <i class="bi bi-check-circle-fill"></i> Guardar
                 </button>
             </div>
         </div>

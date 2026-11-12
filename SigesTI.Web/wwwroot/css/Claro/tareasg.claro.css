@@ -2,7 +2,8 @@
    TAREAS GENERALES - TEMA CLARO
    Mismas reglas que tareasg.css, con los colores en su versión clara.
    Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: no se edita a mano.
+   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
+   en la sección AJUSTES A MANO (el script la conserva).
    ========================================================================== */
 
 @media screen {
@@ -200,16 +201,17 @@
         color: #0f172a !important;
     }
     html[data-tema="claro"] .btn-primary-sigest {
-        color: #0f172a !important;
+        color: #053ab6 !important;
+        font-weight: 700 !important;
         background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(255, 255, 255, 0.97)) !important;
-        border: 1px solid #0284c7 !important;
+        border: 1px solid #38bdf8 !important;
         box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12) !important;
     }
     html[data-tema="claro"] .btn-primary-sigest:hover {
-        color: #ffffff !important;
-        background: linear-gradient(135deg, #0284c7, #0369a1) !important;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(14, 165, 233, 0.15)) !important;
         border-color: #38bdf8 !important;
         box-shadow: 0 6px 16px rgba(56, 189, 248, 0.24) !important;
+        color: #363636 !important;
     }
     html[data-tema="claro"] .btn-secondary-sigest {
         color: #0f172a !important;
@@ -292,14 +294,14 @@
     html[data-tema="claro"] .btn-imprimir-reporte {
         background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(255, 255, 255, 0.97)) !important;
         border: 1px solid rgba(248, 113, 113, 0.5) !important;
-        color: #0f172a !important;
-        box-shadow: 0 4px 18px rgba(220, 38, 38, 0.21) !important;
+        color: #960000 !important;
+        box-shadow: 0 4px 18px rgba(220, 38, 38, 0.158) !important;
     }
     html[data-tema="claro"] .btn-imprimir-reporte:hover {
         background: linear-gradient(135deg, #f9dcdc, #f7dede) !important;
         border-color: #f87171 !important;
         box-shadow: 0 0 22px rgba(248, 113, 113, 0.3) !important;
-        color: #0f172a !important;
+        color: #343434 !important;
     }
     html[data-tema="claro"] .actividades-container .filtro-label {
         color: #475569 !important;
@@ -575,14 +577,14 @@
         border-bottom: 2px solid #0284c7;
     }
     html[data-tema="claro"] #seccionImpresion .tabla-print-detalle th {
-        background: #fbfcfe !important;
-        color: #0f172a !important;
-        border: 1px solid #cdd5ea;
+        background: #dbe5fa !important;
+        color: #0f368a !important;
+        border: 1px solid #1d4ed8;
     }
     html[data-tema="claro"] #seccionImpresion .tabla-print-detalle td {
         background: #ffffff !important;
         color: #1e293b !important;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #cbd5e1;
     }
     html[data-tema="claro"] #seccionImpresion .tabla-print-detalle tbody tr:nth-child(even) td {
         background: #f1f5f9 !important;
@@ -613,15 +615,15 @@
         color: #475569 !important;
     }
     html[data-tema="claro"] .btn-guardar {
-        color: #ffffff;
-        background: linear-gradient(135deg, #0284c7, #0369a1);
-        border: 1px solid #38bdf8;
-        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.24);
+        color: #046497 !important;
+        background:  rgba(189, 229, 247, 0.986) !important;
+        border: 1px solid #83d1fc !important;
+        box-shadow: 0 4px 14px rgba(35, 178, 250, 0.24);
     }
     html[data-tema="claro"] .btn-guardar:hover {
-        background: linear-gradient(135deg, #0ea5e9, #0284c7);
-        box-shadow: 0 6px 20px rgba(56, 189, 248, 0.33);
-        color: #ffffff;
+        background: rgba(189, 229, 247, 0.986) !important;
+        box-shadow: 0 6px 20px rgba(16, 117, 160, 0.452);
+        color: #363636 !important;
     }
 
 }

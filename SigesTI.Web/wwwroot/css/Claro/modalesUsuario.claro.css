@@ -2,7 +2,8 @@
    MODALES DEL USUARIO - TEMA CLARO
    Mismas reglas que _ModalesUsuario.cshtml.css, con los colores en su versión clara.
    Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: no se edita a mano.
+   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
+   en la sección AJUSTES A MANO (el script la conserva).
    ========================================================================== */
 
 @media screen {
@@ -27,15 +28,15 @@
         border-top: 1px solid rgba(56, 189, 248, 0.2);
     }
     html[data-tema="claro"] .mi-cuenta-guardar {
-        color: #ffffff;
-        background: linear-gradient(135deg, #0284c7, #0369a1);
-        border: 1px solid #38bdf8;
-        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.24);
+        color: #046497 !important;
+        background:  rgba(189, 229, 247, 0.986) !important;
+        border: 1px solid #83d1fc !important;
+        box-shadow: 0 4px 14px rgba(35, 178, 250, 0.24);
     }
     html[data-tema="claro"] .mi-cuenta-guardar:hover {
-        background: linear-gradient(135deg, #0ea5e9, #0284c7);
-        box-shadow: 0 6px 20px rgba(56, 189, 248, 0.33);
-        color: #ffffff;
+        background: rgba(189, 229, 247, 0.986) !important;
+        box-shadow: 0 6px 20px rgba(16, 117, 160, 0.452);
+        color: #363636 !important;
     }
 
 }

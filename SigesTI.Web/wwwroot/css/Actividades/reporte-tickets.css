@@ -1202,6 +1202,18 @@ select.form-select option {
         background: #0284c7;
     }
 
+/* Firefox no entiende ::-webkit-scrollbar; ahí se usan los mismos colores con scrollbar-color */
+@supports not selector(::-webkit-scrollbar) {
+    .modal-ticket .modal-body,
+    .table-responsive,
+    .wrapper-scroll-top,
+    .box-historial-comentarios,
+    .ts-dropdown .ts-dropdown-content {
+        scrollbar-width: thin;
+        scrollbar-color: #1e293b #0f172a;
+    }
+}
+
 /* Contenedor del Historial de Observaciones en Modal */
 .box-historial-comentarios {
     background-color: #090e1a !important;
@@ -1341,8 +1353,8 @@ select.form-select option {
 }
 
     .tabla-print-detalle th {
-        background-color: #022778 !important;
-        color: #ffffff !important;
+        background-color: #dbe5fa !important;
+        color: #0f368a !important;
         font-weight: bold !important;
         text-transform: uppercase !important;
         font-size: 6.5pt !important;

@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
 // 2. MODAL REGISTRAR / EDITAR
 // ==========================================
 function abrirModalNuevoPersonal() {
-    llenarModalPersonal({ id: 0, nombre: '', area: '', puesto: '', correo: '', activo: 'true', responsable: 'false', usuario: '' });
+    llenarModalPersonal({ id: 0, nombre: '', area: '', puesto: '', correo: '', activo: 'true', responsable: 'false', usuario: '', autoriza: 'false' });
 
     document.getElementById('tituloModalPersonal').textContent = 'Registrar Personal';
     document.getElementById('subtituloModalPersonal').textContent = 'Nuevo integrante del personal';
@@ -66,6 +66,7 @@ function llenarModalPersonal(datos) {
     document.getElementById('selectActivo').value = datos.activo;
     document.getElementById('chkResponsable').checked = datos.responsable === 'true';
     document.getElementById('selectUsuario').value = datos.usuario || '';
+    document.getElementById('chkPuedeAutorizar').checked = datos.autoriza === 'true';
 }
 
 async function guardarPersonal() {
@@ -77,7 +78,8 @@ async function guardarPersonal() {
         correo: document.getElementById('txtCorreo').value.trim(),
         activo: document.getElementById('selectActivo').value === 'true',
         esResponsable: document.getElementById('chkResponsable').checked,
-        idUsuario: parseInt(document.getElementById('selectUsuario').value) || null
+        idUsuario: parseInt(document.getElementById('selectUsuario').value) || null,
+        puedeAutorizar: document.getElementById('chkPuedeAutorizar').checked
     };
 
     if (!datos.nombre || !datos.area || !datos.puesto || !datos.correo) {

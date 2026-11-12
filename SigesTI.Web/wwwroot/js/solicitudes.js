@@ -9,6 +9,30 @@ function tokenSolicitudes() {
     return $('input:hidden[name="__RequestVerificationToken"]').val();
 }
 
+/* En el modal de una solicitud, un sistema que ya se quitó del catálogo se sigue
+   mostrando solo en las solicitudes que lo tienen guardado */
+function mostrarSistemasGuardados(sistemas) {
+    $(".sistema-guardado").remove();
+
+    var $otros = $("#modal_chkOtros");
+    var existentes = $(".custom-modal-sistemas-chk").map(function () {
+        return $(this).val().toUpperCase();
+    }).get();
+
+    sistemas.forEach(function (nombre, i) {
+        if (!nombre || existentes.indexOf(nombre.toUpperCase()) > -1) return;
+
+        var id = "modal_chkGuardado_" + i;
+        var $chk = $("<input>", { type: "checkbox", id: id, value: nombre })
+            .addClass("custom-modal-sistemas-chk ctrl-modal sistema-guardado")
+            .prop("disabled", $otros.prop("disabled"));
+        var $etiqueta = $("<label>", { for: id, text: nombre }).addClass("sistema-guardado");
+
+        $otros.before($chk, $etiqueta);
+        existentes.push(nombre.toUpperCase());
+    });
+}
+
 /* Llena un combo de personal con los datos que devuelve FiltrarPersonal */
 function llenarComboPersonal($combo, personal, idSeleccionado) {
     var jefe = "";
@@ -310,7 +334,13 @@ $(document).ready(function () {
                 $("#modal_Correo").val(data.correo);
                 $("#modal_Responsable").val(data.responsableArea);
                 $("#modal_EjecutivoAsignado").val(data.ejecutivoAsignado);
-                $("#modal_AutorizaAdmin").val(data.autorizaAdmin);
+                // Si quien autorizó ya no tiene el permiso, se agrega solo para esta solicitud
+                var $autoriza = $("#modal_AutorizaAdmin");
+                $autoriza.find("option.temporal").remove();
+                if (data.autorizaAdmin && !$autoriza.find("option").filter((i, o) => o.value === data.autorizaAdmin).length) {
+                    $("<option class='temporal'>").val(data.autorizaAdmin).text(data.autorizaAdmin).appendTo($autoriza);
+                }
+                $autoriza.val(data.autorizaAdmin);
                 $("#modal_DescripcionRequisito").text(data.descripcionRequisito);
                 renderizarHistorial(document.getElementById("modal_Historial"), data.seguimiento);
 
@@ -320,8 +350,10 @@ $(document).ready(function () {
 
                 // Sistemas
                 var sistemas = data.sistemasDetalle ? data.sistemasDetalle.split(", ") : [];
+                mostrarSistemasGuardados(sistemas);
+                var sistemasMayus = sistemas.map(function (s) { return s.toUpperCase(); });
                 $(".custom-modal-sistemas-chk").each(function () {
-                    $(this).prop("checked", sistemas.indexOf($(this).val()) > -1);
+                    $(this).prop("checked", sistemasMayus.indexOf($(this).val().toUpperCase()) > -1);
                 });
                 if (data.otrosSistemas) $("#modal_chkOtros").prop("checked", true);
                 $("#modal_txtOtrosSistemas").val(data.otrosSistemas).toggleClass("d-none", !data.otrosSistemas);
@@ -496,20 +528,6 @@ $(document).ready(function () {
 
     if (!$("#formSolicitud").length) return;
 
-    /* La fecha de realización solo se captura cuando la solicitud se marca como resuelta */
-    function actualizarFechaEntrega() {
-        var $fechaEntrega = $("#txtFechaEntrega");
-
-        if ($("#estatusResuelto").is(":checked")) {
-            $fechaEntrega.prop("disabled", false);
-            if (!$fechaEntrega.val()) $fechaEntrega.val(new Date().toLocaleDateString("en-CA"));
-        } else {
-            $fechaEntrega.prop("disabled", true).val("");
-        }
-    }
-
-    actualizarFechaEntrega();
-    $("input[name='NuevaSolicitud.Estatus']").on("change", actualizarFechaEntrega);
     $("#formSolicitud").on("submit", function (e) {
         e.preventDefault();
 
@@ -532,9 +550,7 @@ $(document).ready(function () {
                 if (response.success) {
                     var irAConsultar = () => { window.location.href = "/Solicitudes/Consultar"; };
 
-                    if (!response.autorizador) {
-                        mostrarExito("La solicitud se registró correctamente.", "¡Solicitud generada!").then(irAConsultar);
-                    } else if (response.administradorNotificado) {
+                    if (response.administradorNotificado) {
                         mostrarExito(
                             "Se ha enviado la autorización a <b>" + escaparHtml(response.autorizador) +
                             "</b> para que autorice el requerimiento.",

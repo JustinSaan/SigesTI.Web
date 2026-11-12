@@ -1,7 +1,7 @@
 /* ==========================================================================
-   SISTEMAS DE LOS TICKETS (modal "Sistemas" de Control de acceso, solo Admin)
+   SISTEMAS DE TICKETS Y REQUERIMIENTOS (modal "Sistemas" de Control de acceso, solo Admin)
    Las filas se ordenan arrastrándolas. Eliminar se guarda en ese momento;
-   los demás cambios se guardan con "Guardar cambios".
+   los demás cambios (incluido deshabilitar) se guardan con "Guardar cambios".
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     document.getElementById("btnAgregarSistema").addEventListener("click", function () {
-        const fila = crearFilaSistema({ id: 0, nombre: "", fondo: "#64748B", texto: "#FFFFFF", interno: false });
+        const fila = crearFilaSistema({ id: 0, nombre: "", fondo: "#64748B", texto: "#FFFFFF", interno: false, activo: true, enTickets: true, enRequerimientos: true });
         lista.appendChild(fila);
         fila.scrollIntoView({ behavior: "smooth", block: "nearest" });
         fila.querySelector(".sis-nombre").focus();
@@ -48,6 +48,10 @@ function crearFilaSistema(sistema) {
                 <button type="button" data-tipo="externo">Externo</button>
                 <button type="button" data-tipo="interno">Interno</button>
             </div>
+            <div class="sis-uso" role="group" aria-label="Dónde se usa">
+                <button type="button" data-uso="tickets" title="Se puede elegir al registrar tickets"><i class="bi bi-ticket-perforated"></i> Tickets</button>
+                <button type="button" data-uso="requerimientos" title="Se puede elegir al generar requerimientos"><i class="bi bi-clipboard-check"></i> Requerimientos</button>
+            </div>
         </div>
         <div class="sis-colores">
             <label class="sis-color" title="Color de fondo">
@@ -59,7 +63,10 @@ function crearFilaSistema(sistema) {
                 <span>Texto</span>
             </label>
         </div>
-        <button type="button" class="sis-eliminar" title="Eliminar sistema"><i class="bi bi-trash3"></i></button>`;
+        <div class="sis-acciones">
+            <button type="button" class="sis-deshabilitar"><i class="bi"></i></button>
+            <button type="button" class="sis-eliminar" title="Eliminar sistema"><i class="bi bi-trash3"></i></button>
+        </div>`;
 
     const nombre = fila.querySelector(".sis-nombre");
     const fondo = fila.querySelector(".sis-fondo");
@@ -69,6 +76,13 @@ function crearFilaSistema(sistema) {
     fondo.value = sistema.fondo.toLowerCase();
     texto.value = sistema.texto.toLowerCase();
     elegirTipoSistema(fila, sistema.interno ? "interno" : "externo");
+    marcarActivoSistema(fila, sistema.activo !== false);
+
+    // Cada botón de uso se prende o apaga por separado
+    fila.querySelector('[data-uso="tickets"]').classList.toggle("activo", sistema.enTickets !== false);
+    fila.querySelector('[data-uso="requerimientos"]').classList.toggle("activo", sistema.enRequerimientos !== false);
+    fila.querySelectorAll(".sis-uso button").forEach(boton =>
+        boton.addEventListener("click", () => boton.classList.toggle("activo")));
 
     const pintarVista = () => {
         const vista = fila.querySelector(".sis-vista");
@@ -83,7 +97,16 @@ function crearFilaSistema(sistema) {
     fila.querySelectorAll(".sis-tipo button").forEach(boton =>
         boton.addEventListener("click", () => elegirTipoSistema(fila, boton.dataset.tipo)));
 
-    fila.querySelector(".sis-eliminar").addEventListener("click", () => confirmarEliminarSistema(fila));
+    fila.querySelector(".sis-deshabilitar").addEventListener("click", () => {
+        const habilitar = fila.classList.contains("inactivo");
+        if (!habilitar && avisarTicketsEnCurso(sistema.nombre, "deshabilitar")) return;
+        marcarActivoSistema(fila, habilitar);
+    });
+
+    fila.querySelector(".sis-eliminar").addEventListener("click", () => {
+        if (avisarTicketsEnCurso(sistema.nombre, "eliminar")) return;
+        confirmarEliminarSistema(fila);
+    });
 
     return fila;
 }
@@ -92,6 +115,28 @@ function elegirTipoSistema(fila, tipo) {
     fila.dataset.tipo = tipo;
     fila.querySelectorAll(".sis-tipo button").forEach(boton =>
         boton.classList.toggle("activo", boton.dataset.tipo === tipo));
+}
+
+// Un sistema con tickets en curso no se puede deshabilitar ni eliminar.
+// Regresa true (y muestra el aviso) si los tiene. Se revisa con el nombre guardado, no con el que se está escribiendo.
+function avisarTicketsEnCurso(nombre, accion) {
+    const enCurso = (window.ticketsEnCursoPorSistema || {})[(nombre || "").trim().toUpperCase()] || 0;
+    if (enCurso === 0) return false;
+
+    mostrarAdvertencia(
+        "No se puede " + accion + " <b>" + escaparHtml(nombre.toUpperCase()) + "</b>: tiene " +
+        enCurso + (enCurso === 1 ? " ticket" : " tickets") + " en curso.",
+        "Sistema en uso");
+    return true;
+}
+
+// El cambio se guarda con "Guardar cambios", igual que el nombre, el tipo y los colores
+function marcarActivoSistema(fila, activo) {
+    fila.classList.toggle("inactivo", !activo);
+
+    const boton = fila.querySelector(".sis-deshabilitar");
+    boton.title = activo ? "Deshabilitar sistema" : "Habilitar sistema";
+    boton.querySelector("i").className = activo ? "bi bi-eye-slash" : "bi bi-eye";
 }
 
 function confirmarEliminarSistema(fila) {
@@ -125,11 +170,20 @@ async function guardarSistemas() {
         nombre: fila.querySelector(".sis-nombre").value.trim(),
         colorFondo: fila.querySelector(".sis-fondo").value,
         colorTexto: fila.querySelector(".sis-texto").value,
-        interno: fila.dataset.tipo === "interno"
+        interno: fila.dataset.tipo === "interno",
+        activo: !fila.classList.contains("inactivo"),
+        enTickets: fila.querySelector('[data-uso="tickets"]').classList.contains("activo"),
+        enRequerimientos: fila.querySelector('[data-uso="requerimientos"]').classList.contains("activo")
     }));
 
     if (lista.some(s => s.nombre === "")) {
         mostrarAdvertencia("Escribe el nombre de todos los sistemas o elimina los que estén vacíos.", "Falta el nombre");
+        return;
+    }
+
+    const sinUso = lista.find(s => !s.enTickets && !s.enRequerimientos);
+    if (sinUso) {
+        mostrarAdvertencia("Indica si <b>" + escaparHtml(sinUso.nombre.toUpperCase()) + "</b> se usa en Tickets, en Requerimientos o en ambos.", "Falta el uso");
         return;
     }
 

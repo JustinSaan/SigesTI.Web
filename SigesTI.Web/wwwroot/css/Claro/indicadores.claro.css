@@ -2,7 +2,8 @@
    INDICADORES Y MÉTRICAS - TEMA CLARO
    Mismas reglas que indicadores.css, con los colores en su versión clara.
    Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: no se edita a mano.
+   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
+   en la sección AJUSTES A MANO (el script la conserva).
    ========================================================================== */
 
 @media screen {

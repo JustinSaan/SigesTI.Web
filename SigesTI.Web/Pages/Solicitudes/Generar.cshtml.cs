@@ -38,10 +38,17 @@ namespace SigesTI.Web.Pages.Solicitudes
         public List<SelectListItem> AreasOptions { get; set; } = new();
         public List<SelectListItem> SoporteOptions { get; set; } = new();
         public List<SelectListItem> AdminOptions { get; set; } = new();
-        public List<SelectListItem> EstatusOptions { get; set; } = new();
+
+        // Sistemas del catálogo habilitados para Requerimientos
+        public List<string> SistemasRequerimientos { get; set; } = new();
 
         public void OnGet()
         {
+            SistemasRequerimientos = _context.SistemasTicket
+                .Where(s => s.Activo && s.EnRequerimientos)
+                .OrderBy(s => s.Orden).ThenBy(s => s.Nombre)
+                .Select(s => s.Nombre)
+                .ToList();
 
             AreasOptions = new List<SelectListItem>
             {
@@ -60,19 +67,15 @@ namespace SigesTI.Web.Pages.Solicitudes
                     Text = p.Nombre
                 }).ToList();
 
+            // Solo las personas marcadas como "Puede autorizar" en Administración de Personal
             AdminOptions = _context.Personal
-                .Where(p => p.Area == "Administración")
+                .Where(p => p.PuedeAutorizar && p.Activo)
+                .OrderBy(p => p.Nombre)
                 .Select(p => new SelectListItem
                 {
                     Value = p.Nombre,
                     Text = p.Nombre
                 }).ToList();
-
-            EstatusOptions = new List<SelectListItem>
-            {
-                new SelectListItem { Value = "Pendiente", Text = "Pendiente" },
-                new SelectListItem { Value = "Resuelto", Text = "Resuelto" }
-            };
         }
 
         // Responde JSON para que el frontend muestre el resultado con SweetAlert2
@@ -88,11 +91,6 @@ namespace SigesTI.Web.Pages.Solicitudes
                 return Error("Por favor, rellene todos los campos requeridos.");
             }
 
-            if (NuevaSolicitud.Estatus != "Pendiente" && NuevaSolicitud.Estatus != "Resuelto")
-            {
-                return Error("El estatus seleccionado no es válido.");
-            }
-
             if (string.IsNullOrWhiteSpace(NuevaSolicitud.DescripcionRequisito))
             {
                 return Error("Escriba la descripción del requisito.");
@@ -104,25 +102,18 @@ namespace SigesTI.Web.Pages.Solicitudes
                 return Error("Seleccione un solicitante válido.");
             }
 
-            // La fecha de realización solo aplica cuando la solicitud ya está resuelta
-            if (NuevaSolicitud.Estatus == "Pendiente")
-            {
-                NuevaSolicitud.FechaEntrega = null;
-            }
-            else
-            {
-                NuevaSolicitud.FechaEntrega ??= DateTime.Today;
+            // Toda solicitud nueva pasa primero por la autorización de la persona elegida
+            bool autorizadorValido = _context.Personal.Any(p =>
+                p.Nombre == NuevaSolicitud.AutorizaAdmin && p.PuedeAutorizar && p.Activo);
 
-                if (NuevaSolicitud.FechaEntrega.Value.Date < NuevaSolicitud.FechaIngreso.Date)
-                {
-                    return Error("La fecha de realización no puede ser anterior a la fecha de ingreso.");
-                }
-
-                if (!string.IsNullOrWhiteSpace(NuevaSolicitud.NuevaUnidadRed))
-                {
-                    personal.AgregarUnidadRed(NuevaSolicitud.NuevaUnidadRed);
-                }
+            if (string.IsNullOrWhiteSpace(NuevaSolicitud.AutorizaAdmin) || !autorizadorValido)
+            {
+                return Error("Selecciona quién autoriza la solicitud.");
             }
+
+            // Se resuelve hasta después de autorizada, en Consultar solicitudes
+            NuevaSolicitud.Estatus = EstatusSolicitud.PorAutorizar;
+            NuevaSolicitud.FechaEntrega = null;
 
             if (NuevaSolicitud.ReqSistemas && SistemasSeleccionados.Length > 0)
             {
@@ -134,25 +125,10 @@ namespace SigesTI.Web.Pages.Solicitudes
             NuevaSolicitud.DescripcionRequisito = NuevaSolicitud.DescripcionRequisito.Trim();
             NuevaSolicitud.DescripcionProblema = null;
 
-            // Si se eligió quién autoriza, la solicitud espera su autorización antes de quedar pendiente
-            bool pideAutorizacion = NuevaSolicitud.Estatus == EstatusSolicitud.Pendiente
-                                    && !string.IsNullOrWhiteSpace(NuevaSolicitud.AutorizaAdmin);
-
-            if (pideAutorizacion)
-            {
-                NuevaSolicitud.Estatus = EstatusSolicitud.PorAutorizar;
-            }
-
             _context.Solicitudes.Add(NuevaSolicitud);
             _context.SaveChanges();
 
-            bool administradorNotificado = pideAutorizacion
-                && _notificaciones.SolicitarAutorizacion(NuevaSolicitud, personal.Nombre);
-
-            if (NuevaSolicitud.Estatus == EstatusSolicitud.Resuelto)
-            {
-                _notificaciones.NotificarResuelto(NuevaSolicitud, personal);
-            }
+            bool administradorNotificado = _notificaciones.SolicitarAutorizacion(NuevaSolicitud, personal.Nombre);
 
             _notificaciones.ActualizarPendientesSoporte(NuevaSolicitud.EjecutivoAsignado, avisar: true);
             _context.SaveChanges();
@@ -160,7 +136,7 @@ namespace SigesTI.Web.Pages.Solicitudes
             return new JsonResult(new
             {
                 success = true,
-                autorizador = pideAutorizacion ? NuevaSolicitud.AutorizaAdmin : null,
+                autorizador = NuevaSolicitud.AutorizaAdmin,
                 administradorNotificado
             });
         }

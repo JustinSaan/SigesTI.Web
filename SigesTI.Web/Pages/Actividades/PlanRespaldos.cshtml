@@ -30,12 +30,12 @@
         <div class="d-flex gap-2">
             <!-- Nuevo Botón para Consultar Respaldos Realizados -->
             <button class="btn btn-third-sigest shadow-sm px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#modalConsultarRespaldos">
-                <i class="bi bi-search me-1"></i> Consultar respaldos realizados
+                <i class="bi bi-calendar4-week me-1"></i> Consultar respaldos realizados
             </button>
             @if (puedeCrear)
             {
                 <button class="btn btn-primary-sigest shadow-sm px-3" data-bs-toggle="modal" data-bs-target="#modalNuevoRespaldo">
-                    <i class="bi bi-plus-circle-fill me-1"></i> Agregar Equipo / Respaldo
+                    <i class="bi bi-pc-display me-1"></i> Agregar Equipo / Respaldo
                 </button>
             }
         </div>
@@ -142,9 +142,10 @@
                                         else
                                         {
                                             var fechaHoy = DateTime.Today;
-                                            @* ===== MODIFICADO (Plan de Respaldos): solo fechas del mes actual, sin excepción para Desarrollo ===== *@
+                                            @* Se muestran las fechas del mes actual y las de meses pasados que no se han realizado (atrasadas) *@
                                             var programacionesMostradas = equipo.Programaciones
-                                                .Where(p => p.FechaProgramada.Month == fechaHoy.Month && p.FechaProgramada.Year == fechaHoy.Year)
+                                                .Where(p => (p.FechaProgramada.Month == fechaHoy.Month && p.FechaProgramada.Year == fechaHoy.Year)
+                                                    || (p.Estado != "Realizado" && p.FechaProgramada.Date < fechaHoy))
                                                 .ToList();
 
 

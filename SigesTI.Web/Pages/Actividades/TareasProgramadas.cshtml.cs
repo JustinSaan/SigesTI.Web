@@ -437,6 +437,23 @@ namespace SigesTI.Web.Pages.Actividades
             }
         }
 
+        /* ================================================================
+           DESCARGAR PDF
+           tareasprogramadas.js manda lo que se ve en la vista previa (en JSON)
+           y se arma en TareasProgramadasPdf.cs con QuestPDF.
+           ================================================================ */
+        [Permiso(Accion.Exportar)]
+        public IActionResult OnPostPdf(string datos)
+        {
+            var opciones = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var reporte = System.Text.Json.JsonSerializer.Deserialize<TareasProgramadasPdf.DatosReporte>(datos ?? "{}", opciones)
+                          ?? new TareasProgramadasPdf.DatosReporte();
+
+            byte[] pdf = TareasProgramadasPdf.Generar(reporte, DateTime.Now);
+
+            return File(pdf, "application/pdf", $"ReporteTareasProgramadasGenerales_{DateTime.Now:dd-MM-yyyy}.pdf");
+        }
+
         public async Task<IActionResult> OnGetResumenCampanaAsync(int mes, int anio)
         {
             var (usuarioId, _, _) = ObtenerUsuarioSesion();

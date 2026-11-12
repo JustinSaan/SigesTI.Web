@@ -2,7 +2,8 @@
    GENERAL DEL SITIO - TEMA CLARO
    Mismas reglas que site.css, con los colores en su versión clara.
    Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: no se edita a mano.
+   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
+   en la sección AJUSTES A MANO (el script la conserva).
    ========================================================================== */
 
 @media screen {
@@ -80,18 +81,36 @@
         color: #3f5879 !important;
         background: rgba(100, 116, 139, 0.35) !important;
         border: 1px solid rgba(148, 163, 184, 0.45) !important;
+        box-shadow: 0 0 18px rgba(85, 73, 73, 0.13) !important;
     }
     html[data-tema="claro"] .swal2-confirm {
-        color: #ffffff !important;
-        background: linear-gradient( 135deg, #2563eb, #38bdf8 ) !important;
-        border: none !important;
+        color: #090797 !important;
+        background: linear-gradient( 135deg, #65bee4, #ced5e7) !important;
+        border: 1px solid #65bee4 !important;
         box-shadow: 0 0 18px rgba(56, 189, 248, 0.13) !important;
     }
-    html[data-tema="claro"] .swal2-cancel {
-        color: #3f5879 !important;
-        background: rgba(100, 116, 139, 0.35) !important;
-        border: 1px solid rgba(148, 163, 184, 0.45) !important;
+
+    html[data-tema="claro"] .swal2-confirm:hover {
+        color: #090797 !important;
+        background: linear-gradient( 135deg, #ced5e7, #65bee4 ) !important;
+        border: 1px solid #65bee4 !important;
+        box-shadow: 0 0 18px rgba(56, 191, 248, 0.418) !important;
     }
+    
+    html[data-tema="claro"] .swal2-cancel {
+        color: #09101a !important;
+        background: linear-gradient( 135deg, rgba(100, 116, 139, 0.35), rgba(196, 221, 255, 0.35) ) !important;
+        border: 1px solid rgba(148, 163, 184, 0.45) !important;
+        box-shadow: 0 0 18px rgba(39, 31, 31, 0.13) !important;
+    }
+
+    html[data-tema="claro"] .swal2-cancel:hover {
+        color: #09101a !important;
+        background: linear-gradient( 135deg, rgba(196, 221, 255, 0.35), rgba(100, 116, 139, 0.35)) !important;
+        border: 1px solid rgba(148, 163, 184, 0.45) !important;
+        box-shadow: 0 0 18px rgba(39, 31, 31, 0.288) !important;
+    }
+
     html[data-tema="claro"] .swal2-input,
     html[data-tema="claro"] .swal2-textarea,
     html[data-tema="claro"] .swal2-select {

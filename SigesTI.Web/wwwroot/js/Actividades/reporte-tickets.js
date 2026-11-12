@@ -57,6 +57,18 @@ function imprimirContenidoLimpio() {
     }, 500);
 }
 
+// Descarga el PDF que arma el servidor con los filtros actuales y los puntos relevantes escritos
+function descargarPdfTickets() {
+    const form = document.getElementById("formPdfTickets");
+    if (!form) return;
+
+    form.elements["FechaReporte"].value = document.getElementById("fechaReporteConsulta")?.value || "";
+    form.elements["FiltroSistema"].value = document.getElementById("FiltroSistema")?.value || "";
+    form.elements["Busqueda"].value = document.getElementById("txtBusqueda")?.value || "";
+    form.elements["PuntosRelevantes"].value = document.getElementById("txtPuntosRelevantes")?.value || "";
+    form.submit();
+}
+
 function exportarExcelLocal() {
     if (typeof XLSX === "undefined") {
         console.error("La librería XLSX (xlsx-js-style) no está cargada.");
@@ -478,10 +490,12 @@ function abrirModalDetalleDesdeFila(filaElem) {
     // Asignación de Sistema y actualización de color
     const selectEditSistema = document.getElementById("editSistema");
     if (selectEditSistema) {
-        // Un ticket de un sistema que ya se quitó del catálogo conserva su nombre
+        // Un ticket de un sistema que ya se quitó del catálogo conserva su nombre (oculto para los demás tickets)
         const valorSistema = normalizarSistema(sistema);
         if (valorSistema && ![...selectEditSistema.options].some(o => o.value === valorSistema)) {
-            selectEditSistema.add(new Option(valorSistema, valorSistema));
+            const opcion = new Option(valorSistema, valorSistema);
+            opcion.hidden = true;
+            selectEditSistema.add(opcion);
         }
         selectEditSistema.value = valorSistema;
         aplicarColorSelectSistema(selectEditSistema);

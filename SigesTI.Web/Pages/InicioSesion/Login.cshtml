@@ -36,6 +36,11 @@
     <link rel="stylesheet"
           href="~/css/login.css"
           asp-append-version="true" />
+
+    <!-- Tema claro: solo aplica con <html data-tema="claro"> -->
+    <link rel="stylesheet"
+          href="~/css/Claro/login.claro.css"
+          asp-append-version="true" />
 </head>
 
 <body>
@@ -53,8 +58,9 @@
                 title="Cambiar aspecto"
                 aria-label="Cambiar aspecto">
 
-            <i class="bi bi-sun-fill icono-oscuro"></i>
-            <i class="bi bi-moon-stars-fill icono-claro"></i>
+            <i class="bi bi-sun-fill icono-sol"></i>
+            <i class="bi bi-moon-stars-fill icono-luna"></i>
+            <span class="tema-perilla"></span>
 
         </button>
 

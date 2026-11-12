@@ -78,6 +78,12 @@ namespace SigesTI.Web.Pages.Personal
                 return new JsonResult(new { success = false, message = "El correo electrónico no es válido." });
             }
 
+            // Para autorizar le tiene que llegar la notificación y tiene que poder entrar al sistema
+            if (dto.PuedeAutorizar && !dto.IdUsuario.HasValue)
+            {
+                return new JsonResult(new { success = false, message = "Para que pueda autorizar solicitudes, liga primero su usuario del sistema." });
+            }
+
             if (dto.IdUsuario.HasValue)
             {
                 if (!await _context.UsuariosSistema.AnyAsync(u => u.IdUsuario == dto.IdUsuario))
@@ -134,6 +140,7 @@ namespace SigesTI.Web.Pages.Personal
             persona.Activo = dto.Activo;
             persona.EsResponsable = dto.EsResponsable;
             persona.IdUsuario = dto.IdUsuario;
+            persona.PuedeAutorizar = dto.PuedeAutorizar;
 
             await _context.SaveChangesAsync();
             return new JsonResult(new { success = true });
@@ -217,5 +224,6 @@ namespace SigesTI.Web.Pages.Personal
         public bool Activo { get; set; }
         public bool EsResponsable { get; set; }
         public int? IdUsuario { get; set; }
+        public bool PuedeAutorizar { get; set; }
     }
 }

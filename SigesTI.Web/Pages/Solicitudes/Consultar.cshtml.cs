@@ -44,6 +44,9 @@ namespace SigesTI.Web.Pages.Solicitudes
         public List<SelectListItem> SoporteOptions { get; set; } = new();
         public List<SelectListItem> AdminOptions { get; set; } = new();
 
+        // Sistemas que se pueden marcar; los que ya no están se agregan en el modal solo a la solicitud que los tiene
+        public List<string> SistemasRequerimientos { get; set; } = new();
+
         public void OnGet()
         {
             CargarListadosYCombos();
@@ -95,9 +98,17 @@ namespace SigesTI.Web.Pages.Solicitudes
                 .Select(p => new SelectListItem { Value = p.Nombre, Text = p.Nombre })
                 .ToList();
 
+            // Solo las personas marcadas como "Puede autorizar" en Administración de Personal
             AdminOptions = _context.Personal
-                .Where(p => p.Area == "Administración")
+                .Where(p => p.PuedeAutorizar && p.Activo)
+                .OrderBy(p => p.Nombre)
                 .Select(p => new SelectListItem { Value = p.Nombre, Text = p.Nombre })
+                .ToList();
+
+            SistemasRequerimientos = _context.SistemasTicket
+                .Where(s => s.Activo && s.EnRequerimientos)
+                .OrderBy(s => s.Orden).ThenBy(s => s.Nombre)
+                .Select(s => s.Nombre)
                 .ToList();
         }
 
@@ -199,17 +210,23 @@ namespace SigesTI.Web.Pages.Solicitudes
                 sol.CorreoSolicitante = modelo.CorreoSolicitante;
             }
 
+            // Mientras espera autorización siempre debe haber quién autorice, y si lo cambian
+            // tiene que ser alguien marcado como "Puede autorizar"
+            if (estabaPorAutorizar && string.IsNullOrWhiteSpace(modelo.AutorizaAdmin))
+            {
+                return Error("Selecciona quién autoriza la solicitud.");
+            }
+
+            if (!string.IsNullOrWhiteSpace(modelo.AutorizaAdmin) && modelo.AutorizaAdmin != sol.AutorizaAdmin &&
+                !_context.Personal.Any(p => p.Nombre == modelo.AutorizaAdmin && p.PuedeAutorizar && p.Activo))
+            {
+                return Error($"{modelo.AutorizaAdmin} no puede autorizar solicitudes.");
+            }
+
             sol.FechaIngreso = modelo.FechaIngreso;
             sol.AutorizaAdmin = modelo.AutorizaAdmin;
 
-            if (estabaPorAutorizar)
-            {
-                // Si le quitan a quien autoriza, la solicitud pasa directo a pendiente
-                sol.Estatus = string.IsNullOrWhiteSpace(sol.AutorizaAdmin)
-                    ? EstatusSolicitud.Pendiente
-                    : EstatusSolicitud.PorAutorizar;
-            }
-            else
+            if (!estabaPorAutorizar)
             {
                 sol.Estatus = modelo.Estatus!;
             }

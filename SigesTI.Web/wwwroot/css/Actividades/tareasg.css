@@ -1167,14 +1167,14 @@
     }
 
         #seccionImpresion .tabla-print-detalle th {
-            background: #0f172a !important;
-            color: #ffffff !important;
+            background: #dbe5fa !important;
+            color: #0f368a !important;
             font-size: 6.5pt;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.3px;
             padding: 6px 4px;
-            border: 1px solid #0f172a;
+            border: 1px solid #1d4ed8;
             text-align: center;
             vertical-align: middle;
             word-wrap: break-word;
@@ -1185,7 +1185,7 @@
             color: #1e293b !important;
             font-size: 7pt;
             padding: 5px 4px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #cbd5e1;
             text-align: center;
             vertical-align: middle;
             word-wrap: break-word;
@@ -1289,11 +1289,23 @@
             visibility: visible !important;
         }
 
+    /* Al imprimir, #seccionImpresion se pasa directo al body: lo demás se quita
+       para que no ocupe espacio y no salgan hojas en blanco */
+    body > *:not(#seccionImpresion) {
+        display: none !important;
+    }
+
+    html, body {
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+    }
+
     /* En papel se quita el aspecto de "hoja" (sombra y márgenes) */
     #seccionImpresion {
-        position: absolute !important;
-        left: 0 !important;
-        top: 0 !important;
+        position: static !important;
         width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;

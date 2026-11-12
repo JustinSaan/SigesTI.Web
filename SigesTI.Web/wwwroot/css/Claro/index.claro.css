@@ -2,7 +2,8 @@
    INICIO - TEMA CLARO
    Mismas reglas que Index.cshtml.css, con los colores en su versión clara.
    Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: no se edita a mano.
+   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
+   en la sección AJUSTES A MANO (el script la conserva).
    ========================================================================== */
 
 @media screen {
@@ -196,16 +197,17 @@
         color: #0f172a;
     }
     html[data-tema="claro"] .btn-aviso-guardar {
-        background: linear-gradient(135deg, #0284c7, #0369a1);
-        border: 1px solid #38bdf8;
-        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.24);
-        color: #ffffff;
+        color: #053ab6 !important;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(255, 255, 255, 0.97)) !important;
+        border: 1px solid #38bdf8 !important;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12) !important;
     }
-    html[data-tema="claro"] .btn-aviso-guardar:hover {
-        background: linear-gradient(135deg, #0ea5e9, #0284c7);
-        box-shadow: 0 6px 20px rgba(56, 189, 248, 0.33);
-        color: #ffffff;
-    }
+        html[data-tema="claro"] .btn-aviso-guardar:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(14, 165, 233, 0.15)) !important;
+        border-color: #38bdf8 !important;
+        box-shadow: 0 6px 16px rgba(56, 189, 248, 0.24) !important;
+        color: #363636 !important;
+        }
     html[data-tema="claro"] .btn-quitar-aviso {
         color: #475569;
         background: rgba(148, 163, 184, 0.08);

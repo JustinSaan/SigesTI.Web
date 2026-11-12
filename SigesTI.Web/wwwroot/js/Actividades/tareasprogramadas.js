@@ -142,7 +142,7 @@
 
     const btnDescargarPdf = document.getElementById('btnDescargarPdfTareas');
     if (btnDescargarPdf) {
-        btnDescargarPdf.addEventListener('click', imprimirContenidoLimpioTareas);
+        btnDescargarPdf.addEventListener('click', descargarPdfTareas);
     }
 
     window.addEventListener('resize', sincronizarScrollbars);
@@ -863,6 +863,50 @@ function abrirVistaPreviaImpresionTareas() {
         const modal = bootstrap.Modal.getInstance(modalElem) || new bootstrap.Modal(modalElem);
         modal.show();
     }
+}
+
+// Descarga el PDF que arma el servidor con lo mismo que se ve en la vista previa
+function descargarPdfTareas() {
+    const form = document.getElementById('formPdfTareas');
+    if (!form) return;
+
+    const texto = (id) => document.getElementById(id)?.textContent.trim() || '';
+    const visible = (id) => !document.getElementById(id)?.classList.contains('d-none');
+
+    const datos = {
+        comentarios: visible('printSoportesContainer') ? texto('printSoportesTexto') : null,
+        campana: visible('printCampanaContainer') ? {
+            titulo: texto('printCampanaTitulo'),
+            total: texto('printCampTotal'),
+            finalizadas: texto('printCampFin'),
+            pendientes: texto('printCampPend'),
+            enCurso: texto('printCampCurso'),
+            porcentaje: texto('printCampPorcentaje'),
+            contactadosHoy: texto('printCampContactados')
+        } : null,
+        tareas: []
+    };
+
+    document.querySelectorAll('#tbodyTareasPrint tr').forEach(tr => {
+        const celdas = tr.querySelectorAll('td');
+        if (celdas.length < 9) return; // fila de "No hay tareas"
+
+        const valor = (i) => celdas[i].textContent.trim();
+        datos.tareas.push({
+            numero: valor(0),
+            tarea: valor(1),
+            tipo: valor(2),
+            asignado: valor(3),
+            fechaSolicitud: valor(4),
+            fechaRealizacion: valor(5),
+            objetivo: valor(6),
+            observaciones: valor(7),
+            estatus: valor(8)
+        });
+    });
+
+    form.elements['datos'].value = JSON.stringify(datos);
+    form.submit();
 }
 
 function imprimirContenidoLimpioTareas() {

@@ -50,7 +50,7 @@
                 bool primero = true;
                 foreach (var s in grupo)
                 {
-                    <td class="text-center @(primero ? "inicio-grupo" : "")">@d.PorSistema.GetValueOrDefault(s.IdSistema)</td>
+                    <td class="text-center @(primero ? "inicio-grupo" : "")">@d.PorSistema.GetValueOrDefault(s.Nombre)</td>
                     primero = false;
                 }
             }
@@ -123,7 +123,7 @@
                 <label class="form-label small text-muted mb-1">Sistema</label>
                 <select class="form-select form-select-sm" id="FiltroSistema" asp-for="FiltroSistema">
                     <option value="">-- Todos --</option>
-                    @foreach (var s in Model.Sistemas)
+                    @foreach (var s in Model.SistemasDelReporte)
                     {
                         <option value="@s.Nombre" style="background-color: @s.ColorFondo; color: @s.ColorTexto; font-weight: 700;">@s.Nombre</option>
                     }
@@ -437,7 +437,7 @@
                                 <td class="text-center">@item.Ejecutivo</td>
                                 <td class="text-center">@item.Reporto</td>
                                 <td class="text-center">
-                                    @if (Model.EstatusEnFecha(item) == "Cerrado")
+                                    @if (Model.EstatusActual(item) == "Cerrado")
                                     {
                                         <span class="pill-estado estado-cerrado">Cerrado</span>
                                     }
@@ -606,7 +606,7 @@
                             <div class="col-auto campo-lg">
                                 <label class="form-label small text-muted">Sistema</label>
                                 <select id="regSistema" name="Sistema" class="form-select form-select-sm" onchange="aplicarColorSelectSistema(this)" required>
-                                    @foreach (var s in Model.Sistemas)
+                                    @foreach (var s in Model.SistemasParaElegir)
                                     {
                                         <option value="@s.Nombre">@s.Nombre</option>
                                     }
@@ -672,7 +672,7 @@
                     </div>
                 </div>
                 <div class="modal-footer border-0">
-                    <button type="submit" class="btn btn-sm btn-guardar px-3"><i class="bi bi-save"></i> Guardar Ticket</button>
+                    <button type="submit" class="btn btn-sm btn-guardar px-3"><i class="bi bi-check-circle-fill"></i> Guardar Ticket</button>
                 </div>
             </form>
         </div>
@@ -698,6 +698,7 @@
             <form method="post" asp-page-handler="ActualizarTicket" class="d-flex flex-column overflow-hidden">
                 @Html.AntiForgeryToken()
                 <input type="hidden" id="editTicketId" name="TicketId" />
+                <input type="hidden" name="FechaReporte" value="@(Model.FechaReporte?.ToString("yyyy-MM-dd"))" />
 
                 <div class="modal-body p-4">
 
@@ -747,9 +748,10 @@
                             <div class="col-auto campo-lg">
                                 <label class="form-label small text-muted">Sistema</label>
                                 <select id="editSistema" name="Sistema" class="form-select form-select-sm" onchange="aplicarColorSelectSistema(this)" required>
+                                    @* Los que no se pueden elegir van ocultos, pero un ticket que ya los tiene los conserva *@
                                     @foreach (var s in Model.Sistemas)
                                     {
-                                        <option value="@s.Nombre">@s.Nombre</option>
+                                        <option value="@s.Nombre" hidden="@(!s.DisponibleEnTickets)">@s.Nombre</option>
                                     }
                                 </select>
                             </div>
@@ -815,7 +817,7 @@
                 </div>
                 <div class="modal-footer border-0">
                     <button type="submit" id="btnGuardarCambios" class="btn btn-sm btn-guardar px-3 d-none">
-                        <i class="bi bi-save"></i> Guardar Cambios
+                        <i class="bi bi-check-circle-fill"></i> Guardar Cambios
                     </button>
                 </div>
             </form>
@@ -839,9 +841,17 @@
                     <button type="button" class="btn btn-imprimir-sigest" onclick="imprimirContenidoLimpio()">
                         <i class="bi bi-printer me-1"></i> Imprimir
                     </button>
-                    <button type="button" class="btn btn-pdf-sigest" onclick="imprimirContenidoLimpio()">
+                    <button type="button" class="btn btn-pdf-sigest" onclick="descargarPdfTickets()">
                         <i class="bi bi-file-earmark-pdf-fill me-1"></i> Descargar PDF
                     </button>
+
+                    <!-- Manda los filtros y los puntos relevantes para armar el PDF (ReporteTicketsPdf.cs) -->
+                    <form method="post" asp-page-handler="Pdf" id="formPdfTickets" class="d-none">
+                        <input type="hidden" name="FechaReporte" />
+                        <input type="hidden" name="FiltroSistema" />
+                        <input type="hidden" name="Busqueda" />
+                        <input type="hidden" name="PuntosRelevantes" />
+                    </form>
                     <button type="button" class="mer-btn-cerrar ms-1" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
                 </div>
             </div>
@@ -1036,7 +1046,7 @@
                                         <td class="text-center">@item.Ejecutivo</td>
                                         <td class="text-center"><b>@item.NumeroTicket</b></td>
                                         <td class="text-center">
-                                            @if (Model.EstatusEnFecha(item) == "Cerrado")
+                                            @if (Model.EstatusActual(item) == "Cerrado")
                                             {
                                                 <span class="badge-print-cerrado">Cerrado</span>
                                             }

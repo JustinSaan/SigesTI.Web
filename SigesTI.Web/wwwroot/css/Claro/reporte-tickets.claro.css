@@ -2,7 +2,8 @@
    REPORTE DE TICKETS - TEMA CLARO
    Mismas reglas que reporte-tickets.css, con los colores en su versión clara.
    Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: no se edita a mano.
+   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
+   en la sección AJUSTES A MANO (el script la conserva).
    ========================================================================== */
 
 @media screen {
@@ -297,8 +298,8 @@
         border-bottom: 2px solid #f43f5e !important;
     }
     html[data-tema="claro"] #tablaIndicadores th.th-sistemas-ext {
-        background: linear-gradient(180deg, rgba(42, 150, 69, 0.35), rgba(255, 255, 255, 0.99)) !important;
-        color: #003727 !important;
+        background: linear-gradient(180deg, rgba(20, 235, 164, 0.07), rgba(255, 255, 255, 0.99)) !important;
+        color: #047857 !important;
         border-bottom: 2px solid #10b981 !important;
     }
     html[data-tema="claro"] #tablaIndicadores th.th-sistema-int {
@@ -318,7 +319,7 @@
     }
     html[data-tema="claro"] #tablaIndicadores th.th-estatus {
         background: linear-gradient(180deg, rgba(234, 179, 8, 0.35), rgba(255, 255, 255, 0.99)) !important;
-        color: #6f6200 !important;
+        color: #a59412 !important;
         border-bottom: 2px solid #eab308 !important;
     }
     html[data-tema="claro"] .actividades-container label {
@@ -371,48 +372,37 @@
         background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(255, 255, 255, 0.97)) !important;
         border: 1px solid rgba(248, 113, 113, 0.5) !important;
         color: #0f172a !important;
-        font-weight: 700 !important;
-        color: #960000 !important;
         box-shadow: 0 4px 18px rgba(220, 38, 38, 0.21) !important;
     }
-        html[data-tema="claro"] .btn-primary-sigest:hover {
-            background: linear-gradient(135deg, #f9dcdc, #f7dede) !important;
-            border-color: #f87171 !important;
-            box-shadow: 0 0 22px rgba(248, 113, 113, 0.3) !important;
-            color: #0f172a !important;
-            font-weight: 700 !important;
-            color: #363636 !important;
-        }
+    html[data-tema="claro"] .btn-primary-sigest:hover {
+        background: linear-gradient(135deg, #f9dcdc, #f7dede) !important;
+        border-color: #f87171 !important;
+        box-shadow: 0 0 22px rgba(248, 113, 113, 0.3) !important;
+        color: #0f172a !important;
+    }
     html[data-tema="claro"] .btn-secondary-sigest {
         background: linear-gradient(135deg, rgba(22, 163, 74, 0.15), rgba(255, 255, 255, 0.97)) !important;
         border: 1px solid rgba(74, 222, 128, 0.5) !important;
         color: #0f172a !important;
-        font-weight: 700 !important;
-        color: #0F7000 !important;
         box-shadow: 0 4px 18px rgba(22, 163, 74, 0.21) !important;
     }
-        html[data-tema="claro"] .btn-secondary-sigest:hover {
-            background: linear-gradient(135deg, #dcf9e7, #dbfaf1) !important;
-            box-shadow: 0 0 22px rgba(74, 222, 128, 0.3) !important;
-            color: #0f172a !important;
-            font-weight: 700 !important;
-            color: #363636 !important;
-        }
-    html[data-tema="claro"] .btn-third-sigest {
-        background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(255, 255, 255, 0.97)) !important;
-        border: 1px solid #02A9C7 !important;
+    html[data-tema="claro"] .btn-secondary-sigest:hover {
+        background: linear-gradient(135deg, #dcf9e7, #dbfaf1) !important;
+        box-shadow: 0 0 22px rgba(74, 222, 128, 0.3) !important;
         color: #0f172a !important;
-        font-weight: 700 !important;
-        color: #1F9CB5 !important;
+    }
+    html[data-tema="claro"] .btn-third-sigest {
+        color: #0f172a !important;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(255, 255, 255, 0.97)) !important;
+        border: 1px solid #0284c7 !important;
         box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12) !important;
     }
-        html[data-tema="claro"] .btn-third-sigest:hover {
-            background: linear-gradient(135deg, #DCF9F9, #C2EFFF) !important;
-            box-shadow: 0 6px 16px rgba(56, 189, 248, 0.24) !important;
-            color: #0f172a !important;
-            font-weight: 700 !important;
-            color: #363636 !important;
-        }
+    html[data-tema="claro"] .btn-third-sigest:hover {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, #0284c7, #0369a1) !important;
+        border-color: #38bdf8 !important;
+        box-shadow: 0 6px 16px rgba(56, 189, 248, 0.24) !important;
+    }
     html[data-tema="claro"] .modal-content {
         background-color: #fcfdfe !important;
         border: 1px solid rgba(56, 189, 248, 0.3) !important;
@@ -527,15 +517,15 @@
         box-shadow: 0 12px 40px rgba(15, 23, 41, 0.17);
     }
     html[data-tema="claro"] .btn-guardar {
-        color: #ffffff;
-        background: linear-gradient(135deg, #0284c7, #0369a1);
-        border: 1px solid #38bdf8;
-        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.24);
+        color: #046497 !important;
+        background:  rgba(189, 229, 247, 0.986) !important;
+        border: 1px solid #83d1fc !important;
+        box-shadow: 0 4px 14px rgba(35, 178, 250, 0.24);
     }
     html[data-tema="claro"] .btn-guardar:hover {
-        color: #ffffff;
-        background: linear-gradient(135deg, #0ea5e9, #0284c7);
-        box-shadow: 0 6px 20px rgba(56, 189, 248, 0.33);
+        background: rgba(189, 229, 247, 0.986) !important;
+        box-shadow: 0 6px 20px rgba(16, 117, 160, 0.452);
+        color: #363636 !important;
     }
     html[data-tema="claro"] .modal-title {
         color: #0f172a !important;
@@ -724,4 +714,64 @@
         color: #ffffff !important;
     }
 
+}
+
+/* ==========================================================================
+   AJUSTES A MANO
+   Colores elegidos a mano. Van al final para que ganen a las reglas de arriba.
+   GenerarTemaClaro.js conserva todo lo que esté debajo de esta línea.
+   ========================================================================== */
+
+@media screen {
+
+    /* Encabezados de la tabla de indicadores */
+    html[data-tema="claro"] #tablaIndicadores th.th-sistemas-ext {
+        background: linear-gradient(180deg, rgba(42, 150, 69, 0.35), rgba(255, 255, 255, 0.99)) !important;
+        color: #003727 !important;
+    }
+
+    html[data-tema="claro"] #tablaIndicadores th.th-estatus {
+        color: #6f6200 !important;
+    }
+
+    /* Generar reporte: rojo */
+    html[data-tema="claro"] .btn-primary-sigest {
+        color: #960000 !important;
+    }
+
+        html[data-tema="claro"] .btn-primary-sigest:hover {
+            color: #363636 !important;
+        }
+
+    /* Exportar Excel: verde */
+    html[data-tema="claro"] .btn-secondary-sigest {
+        color: #0F7000 !important;
+    }
+
+        html[data-tema="claro"] .btn-secondary-sigest:hover {
+            color: #363636 !important;
+        }
+
+    /* Nuevo ticket: azul turquesa */
+    html[data-tema="claro"] .btn-third-sigest {
+        border: 1px solid #02A9C7 !important;
+        color: #1F9CB5 !important;
+    }
+
+        html[data-tema="claro"] .btn-third-sigest:hover {
+            background: linear-gradient(135deg, #dcf8f9, #b8edf9) !important;
+            border-color: #02A9C7 !important;
+            color: #363636 !important;
+        }
+
+    /* Firefox no entiende ::-webkit-scrollbar; ahí se usan los colores claros con scrollbar-color */
+    @supports not selector(::-webkit-scrollbar) {
+        html[data-tema="claro"] .modal-ticket .modal-body,
+        html[data-tema="claro"] .table-responsive,
+        html[data-tema="claro"] .wrapper-scroll-top,
+        html[data-tema="claro"] .box-historial-comentarios,
+        html[data-tema="claro"] .ts-dropdown .ts-dropdown-content {
+            scrollbar-color: #7dd3fc #fbfcfe;
+        }
+    }
 }

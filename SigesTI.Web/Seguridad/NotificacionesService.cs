@@ -35,12 +35,16 @@ namespace SigesTI.Web.Seguridad
             return UsuarioDePersonal(persona);
         }
 
-        // Solo el administrador elegido puede autorizar, y solo mientras esté "Por autorizar"
+        // Solo la persona elegida puede autorizar, mientras esté "Por autorizar"
+        // y siga marcada como "Puede autorizar" en Administración de Personal
         public bool PuedeAutorizar(Solicitud sol, int? idUsuario)
         {
             if (idUsuario == null || sol.Estatus != EstatusSolicitud.PorAutorizar) return false;
 
-            return UsuarioPorNombre(sol.AutorizaAdmin)?.IdUsuario == idUsuario;
+            var persona = _context.Personal.FirstOrDefault(p => p.Nombre == sol.AutorizaAdmin);
+            if (persona == null || !persona.PuedeAutorizar) return false;
+
+            return UsuarioDePersonal(persona)?.IdUsuario == idUsuario;
         }
 
         // Aviso al administrador elegido. Devuelve false si no tiene usuario en el sistema.

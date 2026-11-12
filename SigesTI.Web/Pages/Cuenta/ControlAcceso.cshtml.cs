@@ -63,6 +63,10 @@ namespace SigesTI.Web.Pages.Cuenta
         public IList<SistemaTicket> ListaSistemas { get; set; }
             = new List<SistemaTicket>();
 
+        // Tickets en curso por sistema (nombre en mayúsculas → cantidad).
+        // Un sistema con tickets en curso no se puede deshabilitar ni eliminar.
+        public Dictionary<string, int> TicketsEnCursoPorSistema { get; set; } = new();
+
         /* ================================================================
            DATOS DEL USUARIO QUE TIENE LA SESIÓN ABIERTA
            ================================================================ */
@@ -787,6 +791,13 @@ namespace SigesTI.Web.Pages.Cuenta
                     .AsNoTracking()
                     .OrderBy(s => s.Orden).ThenBy(s => s.Nombre)
                     .ToListAsync();
+
+                var enCurso = await _context.Tickets
+                    .Where(t => t.Activo && t.Estatus == "En curso")
+                    .GroupBy(t => t.Sistema.Trim().ToUpper())
+                    .Select(g => new { Sistema = g.Key, Total = g.Count() })
+                    .ToListAsync();
+                TicketsEnCursoPorSistema = enCurso.ToDictionary(e => e.Sistema, e => e.Total);
             }
         }
 
@@ -974,11 +985,26 @@ namespace SigesTI.Web.Pages.Cuenta
             if (repetido != null)
                 return new JsonResult(new { exito = false, mensaje = $"El sistema {repetido.Key} está repetido." });
 
+            var sinUso = lista.FirstOrDefault(s => !s.EnTickets && !s.EnRequerimientos);
+            if (sinUso != null)
+                return new JsonResult(new { exito = false, mensaje = $"Indica si {sinUso.Nombre} se usa en Tickets, en Requerimientos o en ambos." });
+
             var colorValido = new Regex("^#[0-9A-F]{6}$");
             if (lista.Any(s => !colorValido.IsMatch(s.ColorFondo) || !colorValido.IsMatch(s.ColorTexto)))
                 return new JsonResult(new { exito = false, mensaje = "Hay un color que no es válido." });
 
             var actuales = await _context.SistemasTicket.ToListAsync();
+
+            // No se puede deshabilitar un sistema que tiene tickets en curso
+            foreach (var s in lista.Where(s => !s.Activo))
+            {
+                var existente = actuales.FirstOrDefault(a => a.IdSistema == s.IdSistema);
+                if (existente == null || !existente.Activo) continue;
+
+                int enCurso = await ContarTicketsEnCursoAsync(existente.Nombre);
+                if (enCurso > 0)
+                    return new JsonResult(new { exito = false, mensaje = MensajeTicketsEnCurso("deshabilitar", existente.Nombre, enCurso) });
+            }
 
             for (int i = 0; i < lista.Count; i++)
             {
@@ -993,6 +1019,9 @@ namespace SigesTI.Web.Pages.Cuenta
                         ColorFondo = s.ColorFondo,
                         ColorTexto = s.ColorTexto,
                         Interno = s.Interno,
+                        Activo = s.Activo,
+                        EnTickets = s.EnTickets,
+                        EnRequerimientos = s.EnRequerimientos,
                         Orden = i + 1
                     });
                     continue;
@@ -1009,6 +1038,9 @@ namespace SigesTI.Web.Pages.Cuenta
                 existente.ColorFondo = s.ColorFondo;
                 existente.ColorTexto = s.ColorTexto;
                 existente.Interno = s.Interno;
+                existente.Activo = s.Activo;
+                existente.EnTickets = s.EnTickets;
+                existente.EnRequerimientos = s.EnRequerimientos;
                 existente.Orden = i + 1;
             }
 
@@ -1027,10 +1059,25 @@ namespace SigesTI.Web.Pages.Cuenta
             if (sistema == null)
                 return new JsonResult(new { exito = false, mensaje = "El sistema ya no existe." });
 
+            int enCurso = await ContarTicketsEnCursoAsync(sistema.Nombre);
+            if (enCurso > 0)
+                return new JsonResult(new { exito = false, mensaje = MensajeTicketsEnCurso("eliminar", sistema.Nombre, enCurso) });
+
             _context.SistemasTicket.Remove(sistema);
             await RegistrarBitacora("Cuenta", "Eliminación", $"Eliminó el sistema {sistema.Nombre}");
             await _context.SaveChangesAsync();
             return new JsonResult(new { exito = true });
+        }
+
+        private Task<int> ContarTicketsEnCursoAsync(string nombre)
+        {
+            return _context.Tickets.CountAsync(t => t.Activo && t.Estatus == "En curso" && t.Sistema.Trim() == nombre);
+        }
+
+        // "No se puede deshabilitar SITA: tiene 3 tickets en curso."
+        private static string MensajeTicketsEnCurso(string accion, string nombre, int enCurso)
+        {
+            return $"No se puede {accion} {nombre}: tiene {enCurso} {(enCurso == 1 ? "ticket" : "tickets")} en curso.";
         }
 
         /* ================================================================

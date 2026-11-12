@@ -2,7 +2,8 @@
    CONTROL DE ACCESO - TEMA CLARO
    Mismas reglas que controlAcceso.css, con los colores en su versión clara.
    Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: no se edita a mano.
+   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
+   en la sección AJUSTES A MANO (el script la conserva).
    ========================================================================== */
 
 @media screen {
@@ -157,6 +158,8 @@
     html[data-tema="claro"] .btn-limpiar-filtros:hover {
         color: #0f172a !important;
         border-color: var(--celeste) !important;
+        background: linear-gradient(135deg, #f5f7fa, #a9c6ff) !important;
+        box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
     }
     html[data-tema="claro"] .tabla-cuenta {
         --linea-vertical: rgba(56, 189, 248, 0.16);
@@ -257,36 +260,43 @@
         box-shadow: 0 2px 5px rgba(15, 23, 41, 0.15);
     }
     html[data-tema="claro"] .btn-accion-tabla.btn-editar {
-        background-color: #dcecfa;
-        border: 1px solid #1d6fa5;
-        color: #145385;
+        background-color: #dcecfa !important;
+        color: #145385 !important;
+        border: 1px solid #1d6fa5 !important;
+    }
+    html[data-tema="claro"] .btn-accion-tabla.btn-editar i {
+        color: #145385 !important;
     }
     html[data-tema="claro"] .btn-accion-tabla.btn-editar:hover {
-        background-color: var(--celeste-fuerte);
-        border-color: var(--celeste);
-        box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+        background-color: #dbeffa !important;
+        border-color: #38bdf8 !important;
+        box-shadow: 0 0 8px rgba(56, 189, 248, 0.3) !important;
+        color: #0f608a !important;
     }
     html[data-tema="claro"] .btn-accion-tabla.btn-llave {
-        background-color: #faeedb;
+        background-color: #fae5dc !important;
         border: 1px solid #a16207;
         color: #8a5b0f;
     }
     html[data-tema="claro"] .btn-accion-tabla.btn-llave:hover {
         background-color: #fae9db;
-        border-color: var(--ambar);
-        box-shadow: 0 0 8px rgba(251, 191, 36, 0.3);
+        border-color: #ffa92f !important;
+        box-shadow: 0 0 8px rgba(250, 209, 107, 0.63);
         color: #8a440f;
     }
     html[data-tema="claro"] .btn-accion-tabla.btn-eliminar {
-        background-color: #f8dde0;
-        border: 1px solid #a82431;
-        color: #801924;
+        background-color: #f8dde0 !important;
+        color: #801924 !important;
+        border: 1px solid #a82431 !important;
+    }
+    html[data-tema="claro"] .btn-accion-tabla.btn-eliminar i {
+        color: #801924 !important;
     }
     html[data-tema="claro"] .btn-accion-tabla.btn-eliminar:hover {
-        background-color: #fadcdc;
-        border-color: var(--rojo);
-        box-shadow: 0 0 8px rgba(248, 113, 113, 0.3);
-        color: #851414;
+        background-color: #fadcdc !important;
+        border-color: #f87171 !important;
+        box-shadow: 0 0 8px rgba(248, 113, 113, 0.3) !important;
+        color: #851414 !important;
     }
     html[data-tema="claro"] .paginacion-tabla button {
         color: #435a74;
@@ -344,8 +354,8 @@
         border-color: #d4dae2;
     }
     html[data-tema="claro"] .modal-cuenta .form-switch .form-check-input:checked {
-        background-color: var(--celeste);
-        border-color: var(--celeste);
+        background-color: #a1e0ff;
+        border-color: #6ecfff;
     }
     html[data-tema="claro"] .modal-cuenta .form-check-label {
         color: var(--texto);
@@ -366,15 +376,15 @@
         color: var(--celeste);
     }
     html[data-tema="claro"] .btn-guardar {
-        color: #ffffff !important;
-        background: linear-gradient(135deg, #0284c7, #0369a1) !important;
-        border: 1px solid var(--celeste) !important;
-        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.24);
+        color: #046497 !important;
+        background:  rgba(189, 229, 247, 0.986) !important;
+        border: 1px solid #83d1fc !important;
+        box-shadow: 0 4px 14px rgba(35, 178, 250, 0.24);
     }
     html[data-tema="claro"] .btn-guardar:hover {
-        background: linear-gradient(135deg, #0ea5e9, #0284c7) !important;
-        box-shadow: 0 6px 20px rgba(56, 189, 248, 0.33);
-        color: #ffffff !important;
+        background: rgba(189, 229, 247, 0.986) !important;
+        box-shadow: 0 6px 20px rgba(16, 117, 160, 0.452);
+        color: #363636 !important;
     }
     html[data-tema="claro"] .cuenta-aviso-admin {
         color: #7e22ce;
@@ -412,21 +422,21 @@
         box-shadow: none;
     }
     html[data-tema="claro"] .permisos-grupo-titulo {
-        color: #0f172a;
+        color: #343434;
     }
     html[data-tema="claro"] .permisos-grupo-titulo small {
         color: var(--texto-tenue);
     }
     html[data-tema="claro"] .switch-permiso span {
-        background: rgba(100, 116, 139, 0.35);
+        background: rgba(211, 225, 243, 0.35);
         border: 1px solid rgba(148, 163, 184, 0.45);
     }
     html[data-tema="claro"] .switch-permiso span::before {
         background: #cbd5e1;
     }
     html[data-tema="claro"] .switch-permiso input:checked + span {
-        background: linear-gradient(135deg, var(--celeste-fuerte), var(--celeste));
-        border-color: var(--celeste);
+        background-color: #a1e0ff;
+        border-color: #6ecfff;
     }
     html[data-tema="claro"] .switch-permiso input:checked + span::before {
         background: #ffffff;
@@ -547,6 +557,19 @@
         background: #fbbf24;
         color: #ffffff;
     }
+    html[data-tema="claro"] .sis-uso button {
+        color: #64748b;
+        background: transparent;
+        border: 1px dashed rgba(148, 163, 184, 0.45);
+    }
+    html[data-tema="claro"] .sis-uso button:hover {
+        color: #3f5879;
+    }
+    html[data-tema="claro"] .sis-uso button.activo {
+        color: #15803d;
+        background: rgba(34, 197, 94, 0.12);
+        border: 1px solid rgba(74, 222, 128, 0.45);
+    }
     html[data-tema="claro"] .sis-color input[type="color"] {
         background: none;
         border: 2px solid rgba(15, 23, 41, 0.3);
@@ -574,6 +597,28 @@
         border-color: #f87171;
         box-shadow: 0 4px 12px rgba(220, 38, 38, 0.24);
     }
+    html[data-tema="claro"] .sis-deshabilitar {
+        color: #b45309;
+        background: rgba(245, 158, 11, 0.1);
+        border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    html[data-tema="claro"] .sis-deshabilitar:hover {
+        color: #0f172a;
+        background: #f59e0b;
+        border-color: #fbbf24;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.24);
+    }
+    html[data-tema="claro"] .sis-fila.inactivo .sis-deshabilitar {
+        color: #15803d;
+        background: rgba(34, 197, 94, 0.1);
+        border-color: rgba(74, 222, 128, 0.35);
+    }
+    html[data-tema="claro"] .sis-fila.inactivo .sis-deshabilitar:hover {
+        color: #17823e;
+        background: #dcf9e7;
+        border-color: #4ade80;
+        box-shadow: 0 4px 12px rgba(34, 197, 94, 0.24);
+    }
     html[data-tema="claro"] .sis-agregar {
         color: var(--celeste);
         background: rgba(56, 189, 248, 0.06);
@@ -587,4 +632,116 @@
         color: #475569;
     }
 
+}
+
+/* ==========================================================================
+   AJUSTES A MANO
+   Colores elegidos a mano. Van al final para que ganen a las reglas de arriba.
+   GenerarTemaClaro.js conserva todo lo que esté debajo de esta línea.
+   ========================================================================== */
+
+@media screen {
+
+    /* Nuevo usuario: azul turquesa */
+    html[data-tema="claro"] .btn-primary-sigest {
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(255, 255, 255, 0.97)) !important;
+        border: 1px solid #02A9C7 !important;
+        color: #1F9CB5 !important;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12) !important;
+    }
+
+        html[data-tema="claro"] .btn-primary-sigest:hover {
+            background: linear-gradient(135deg, #DCF9F9, #C2EFFF) !important;
+            box-shadow: 0 6px 16px rgba(56, 189, 248, 0.24) !important;
+            border: 1px solid #02A9C7 !important;
+            color: #363636 !important;
+        }
+
+    /* Roles y permisos: morado */
+    html[data-tema="claro"] .btn-permisos-sigest {
+    background: linear-gradient(135deg, rgba(147, 112, 219, 0.22), rgba(255, 255, 255, 0.97)) !important;
+    border: 1px solid rgba(159, 122, 234, 0.5) !important;
+    color: #5b21b6 !important;
+    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.15) !important;
+}
+
+html[data-tema="claro"] .btn-permisos-sigest:hover {
+    background: linear-gradient(135deg, #e2d9f3, rgba(167, 139, 250, 0.45)) !important;
+    border: 1px solid rgba(87, 5, 250, 0.5) !important;
+    box-shadow: 0 6px 16px rgba(109, 40, 217, 0.24) !important;
+    color: #363636 !important;
+}
+
+    /* Sistemas: verde */
+    html[data-tema="claro"] .btn-sistemas-sigest {
+        background: linear-gradient(135deg, rgba(14, 233, 47, 0.15), rgba(255, 255, 255, 0.97)) !important;
+        border: 1px solid #50cf7d !important;
+        color: #078b0c !important;
+        box-shadow: 0 4px 12px rgba(2, 199, 24, 0.12) !important;
+    }
+
+        html[data-tema="claro"] .btn-sistemas-sigest:hover {
+            background: linear-gradient(135deg, #dcf9e2, #c8ffe2) !important;
+            box-shadow: 0 6px 16px rgba(94, 248, 56, 0.24) !important;
+            color: #363636 !important;
+        }
+
+    /*
+     * El icono toma el mismo color que el texto del botón (normal y al pasar el mouse).
+     * Sin esto ganan las reglas del icono de arriba, que lo pintan de blanco en el hover.
+     */
+    html[data-tema="claro"] .btn-primary-sigest i,
+    html[data-tema="claro"] .btn-permisos-sigest i,
+    html[data-tema="claro"] .btn-sistemas-sigest i,
+    html[data-tema="claro"] .btn-primary-sigest:hover i,
+    html[data-tema="claro"] .btn-permisos-sigest:hover i,
+    html[data-tema="claro"] .btn-sistemas-sigest:hover i {
+        color: inherit;
+    }
+
+    /* Sistemas: botón Deshabilitar en ámbar */
+    html[data-tema="claro"] .sis-deshabilitar {
+        color: #b45309;
+        background: rgba(245, 158, 11, 0.1);
+        border: 1px solid rgba(217, 119, 6, 0.4);
+    }
+
+        html[data-tema="claro"] .sis-deshabilitar:hover {
+            color: #ffffff;
+            background: #d97706;
+            border-color: #f59e0b;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.24);
+        }
+
+    html[data-tema="claro"] .sis-fila.inactivo .sis-deshabilitar {
+        color: #15803d;
+        background: rgba(34, 197, 94, 0.1);
+        border-color: rgba(22, 163, 74, 0.4);
+    }
+
+        html[data-tema="claro"] .sis-fila.inactivo .sis-deshabilitar:hover {
+            color: #ffffff;
+            background: #16a34a;
+            border-color: #22c55e;
+        }
+
+    html[data-tema="claro"] .sis-fila.inactivo {
+        background: rgba(241, 245, 249, 0.98);
+    }
+
+    /* Sistemas: botones Tickets / Requerimientos */
+    html[data-tema="claro"] .sis-uso button {
+        color: #64748b;
+        border-color: rgba(100, 116, 139, 0.4);
+    }
+
+        html[data-tema="claro"] .sis-uso button:hover {
+            color: #334155;
+        }
+
+        html[data-tema="claro"] .sis-uso button.activo {
+            color: #15803d;
+            background: rgba(34, 197, 94, 0.12);
+            border-color: rgba(22, 163, 74, 0.5);
+        }
 }

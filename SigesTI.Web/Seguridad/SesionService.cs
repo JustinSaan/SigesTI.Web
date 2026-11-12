@@ -46,7 +46,8 @@ namespace SigesTI.Web.Seguridad
             }
 
             if (ultimaActividad != null
-                && DateTime.Now - new DateTime(long.Parse(ultimaActividad)) > _sesionesActivas.TiempoInactividad)
+                && _sesionesActivas.TiempoInactividad is TimeSpan limite
+                && DateTime.Now - new DateTime(long.Parse(ultimaActividad)) > limite)
             {
                 httpContext.Session.Clear();
                 _sesionesActivas.Quitar(idUsuario.Value);

@@ -2,7 +2,6 @@
 @model SigesTI.Web.Pages.Solicitudes.GenerarModel
 @{
     ViewData["Title"] = "Nueva Solicitud";
-    string[] sistemas = { "Encuentro.NET", "ADMIN", "BDD", "SITA", "COA", "DNLP", "VUCEM", "ADCO" };
 }
 
 <link rel="stylesheet" href="~/css/Solicitudes/solicitudes.css" asp-append-version="true" />
@@ -90,10 +89,10 @@
 
                     <div id="seccionSistemas" class="sol-desplegable d-none">
                         <div class="sol-chips">
-                            @foreach (var sistema in sistemas)
+                            @for (int i = 0; i < Model.SistemasRequerimientos.Count; i++)
                             {
-                                <input type="checkbox" name="SistemasSeleccionados" value="@sistema" id="chk_@sistema">
-                                <label for="chk_@sistema">@sistema</label>
+                                <input type="checkbox" name="SistemasSeleccionados" value="@Model.SistemasRequerimientos[i]" id="chkSistema_@i">
+                                <label for="chkSistema_@i">@Model.SistemasRequerimientos[i]</label>
                             }
                             <input type="checkbox" name="SistemasSeleccionados" value="Otros" id="chkOtros">
                             <label for="chkOtros">Otros</label>
@@ -148,16 +147,13 @@
                         <input type="date" asp-for="NuevaSolicitud.FechaIngreso" id="txtFechaIngreso" class="form-control mb-3" required />
 
                         <label class="form-label d-block">Estatus</label>
-                        <div class="sol-segmentos mb-3">
-                            <input type="radio" asp-for="NuevaSolicitud.Estatus" value="Pendiente" id="estatusPendiente" class="seg-pendiente">
-                            <label for="estatusPendiente"><i class="bi bi-hourglass-split"></i> Pendiente</label>
-                            <input type="radio" asp-for="NuevaSolicitud.Estatus" value="Resuelto" id="estatusResuelto" class="seg-resuelto">
-                            <label for="estatusResuelto"><i class="bi bi-check2-circle"></i> Resuelto</label>
+                        <div class="sol-aviso-autorizacion">
+                            <i class="bi bi-shield-exclamation"></i>
+                            <span>
+                                <strong>Pendiente por autorizar</strong><br />
+                                Se podrá atender y marcar como resuelta en Consultar solicitudes, después de que la autoricen.
+                            </span>
                         </div>
-
-                        <label class="form-label" for="txtFechaEntrega">Fecha de realización</label>
-                        <input type="date" asp-for="NuevaSolicitud.FechaEntrega" id="txtFechaEntrega" class="form-control" />
-                        <div class="form-text text-secondary small mt-1">Solo aplica cuando la solicitud está resuelta.</div>
                     </div>
 
                     <div class="sol-tarjeta">
@@ -168,20 +164,27 @@
                             <option value="">Sin asignar</option>
                         </select>
 
-                        <label class="form-label" for="ddlAutoriza">Autorización (Administración)</label>
-                        <select asp-for="NuevaSolicitud.AutorizaAdmin" asp-items="Model.AdminOptions" id="ddlAutoriza" class="form-select">
-                            <option value="">Sin autorización</option>
+                        <label class="form-label" for="ddlAutoriza">Autoriza</label>
+                        <select asp-for="NuevaSolicitud.AutorizaAdmin" asp-items="Model.AdminOptions" id="ddlAutoriza" class="form-select" required>
+                            <option value="">Selecciona quién autoriza</option>
                         </select>
                         <div class="sol-ayuda">
                             <i class="bi bi-info-circle"></i>
-                            Si eliges a alguien, la solicitud queda pendiente por autorizar y le llega una notificación.
+                            @if (Model.AdminOptions.Any())
+                            {
+                                <span>Le llega una notificación para que autorice. Solo aparecen las personas marcadas como "Puede autorizar" en Administración de Personal.</span>
+                            }
+                            else
+                            {
+                                <span>Nadie puede autorizar todavía. Marca "Puede autorizar" en Administración de Personal.</span>
+                            }
                         </div>
                     </div>
 
                     @if (await Permisos.PuedeAsync(Modulos.GenerarSolicitud, Accion.Crear))
                     {
                         <button type="submit" class="btn btn-guardar sol-btn-generar">
-                            <i class="bi bi-save"></i> Generar solicitud
+                            <i class="bi bi-file-earmark-plus-fill"></i> Generar solicitud
                         </button>
                     }
                 </div>

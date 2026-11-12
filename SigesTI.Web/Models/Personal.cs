@@ -35,6 +35,9 @@ namespace SigesTI.Web.Models
         // Usuario del sistema de la persona (a él le llegan las notificaciones de solicitudes)
         public int? IdUsuario { get; set; }
 
+        // Puede autorizar solicitudes de requerimiento (aparece en "Autorización" al generar)
+        public bool PuedeAutorizar { get; set; }
+
         // Agrega una unidad de red a la lista separada por comas, sin repetirla
         public void AgregarUnidadRed(string unidad)
         {

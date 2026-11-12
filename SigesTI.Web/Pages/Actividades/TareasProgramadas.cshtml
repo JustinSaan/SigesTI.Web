@@ -1,7 +1,7 @@
 @page
 @model SigesTI.Web.Pages.Actividades.TareasProgramadasModel
 @{
-    ViewData["Title"] = "Tareas Programadas Generales";
+    ViewData["Title"] = "Tareas y Actividades Generales";
     var meses = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat;
 
     bool puedeCrear = await Permisos.PuedeAsync(Modulos.TareasGenerales, Accion.Crear);
@@ -17,7 +17,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3 class="fw-bold text-white mb-1">
-                <i class="bi bi-list-task me-2 text-info"></i>Tareas Generales
+                <i class="bi bi-list-task me-2 text-info"></i>Tareas y Actividades Generales
             </h3>
             <p class="text-muted small mb-0">Programa de tareas pendientes y actividades del día del área de Soporte Técnico.</p>
         </div>
@@ -423,7 +423,7 @@
                     </div>
                 </div>
                 <div class="modal-footer border-0 bg-transparent pt-0">
-                    <button type="submit" id="btnGuardarTarea" class="btn btn-sm btn-guardar px-3" data-bs-dismiss="modal"><i class="bi bi-save"></i> Guardar Tarea</button>
+                    <button type="submit" id="btnGuardarTarea" class="btn btn-sm btn-guardar px-3" data-bs-dismiss="modal"><i class="bi bi-check-circle-fill"></i> Guardar Tarea</button>
                 </div>
             </form>
         </div>
@@ -539,6 +539,11 @@
                         <span>SigesST - Sistema de Gestión de Soporte Técnico</span>
                     </div>
                 </div>
+
+                <!-- Lo usa el botón Descargar PDF: manda la vista previa al servidor -->
+                <form method="post" asp-page-handler="Pdf" id="formPdfTareas" class="d-none">
+                    <input type="hidden" name="datos" />
+                </form>
             </div>
         </div>
     </div>

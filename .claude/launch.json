@@ -5,7 +5,7 @@
       "name": "SigesTI.Web",
       "runtimeExecutable": "dotnet",
       "runtimeArgs": [
-        "C:/Users/Soporte2/AppData/Local/Temp/claude/C--Users-Soporte2-source-repos-JustinSaan-SigesTI-Web/0c374fb4-f84f-4dc3-8198-68c341073ef6/scratchpad/build9/SigesTI.Web.dll",
+        "C:/Users/Soporte2/AppData/Local/Temp/claude/C--Users-Soporte2-source-repos-JustinSaan-SigesTI-Web/0c374fb4-f84f-4dc3-8198-68c341073ef6/scratchpad/build12/SigesTI.Web.dll",
         "--urls",
         "http://localhost:5238",
         "--environment",
@@ -89,6 +89,36 @@
         "C:/Users/Soporte2/source/repos/JustinSaan/SigesTI.Web/SigesTI.Web"
       ],
       "port": 5243,
+      "autoPort": false
+    },
+    {
+      "name": "SigesTI.Web Login",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "C:/Users/Soporte2/AppData/Local/Temp/claude/220725f03a844969/5510bb31-bdc9-42a8-895c-75ed297d22cf/scratchpad/build/SigesTI.Web.dll",
+        "--urls",
+        "http://localhost:5244",
+        "--environment",
+        "Development",
+        "--contentRoot",
+        "C:/Users/Soporte2/source/repos/JustinSaan/SigesTI.Web/SigesTI.Web"
+      ],
+      "port": 5244,
+      "autoPort": false
+    },
+    {
+      "name": "SigesTI.Web Pdf",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "C:/Users/Soporte2/AppData/Local/Temp/claude/e73e08ed5b068acb/84c01d47-e510-4019-91f1-fb81ffb28124/scratchpad/build/SigesTI.Web.dll",
+        "--urls",
+        "http://localhost:5245",
+        "--environment",
+        "Development",
+        "--contentRoot",
+        "C:/Users/Soporte2/source/repos/JustinSaan/SigesTI.Web/SigesTI.Web"
+      ],
+      "port": 5245,
       "autoPort": false
     }
   ]
