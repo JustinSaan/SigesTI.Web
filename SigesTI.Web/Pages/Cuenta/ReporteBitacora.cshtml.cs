@@ -41,21 +41,12 @@ namespace SigesTI.Web.Pages.Cuenta
 
         public DateTime FechaGeneracion { get; set; }
 
-        /* ================================================================
-           VISTA PREVIA (se muestra dentro del modal y desde ahí se imprime)
-           ================================================================ */
-
         [Permiso(Accion.Exportar)]
         public async Task OnGetAsync()
         {
             FechaGeneracion = DateTime.Now;
             Registros = await CargarRegistrosAsync();
         }
-
-        /* ================================================================
-           DESCARGAR PDF
-           El PDF se arma en ReporteBitacoraPdf.cs con QuestPDF.
-           ================================================================ */
 
         [Permiso(Accion.Exportar)]
         public async Task<IActionResult> OnGetPdfAsync()
@@ -65,18 +56,13 @@ namespace SigesTI.Web.Pages.Cuenta
 
             byte[] pdf = ReporteBitacoraPdf.Generar(registros, ahora);
 
-            return File(pdf, "application/pdf", $"ReporteBitacoraDeActividades_{ahora:dd-MM-yyyy}.pdf");
+            return File(pdf, "application/pdf", $"BitacoraDeActividades_{ahora:dd-MM-yyyy}.pdf");
         }
-
-        /* ================================================================
-           REGISTROS CON LOS FILTROS ELEGIDOS
-           ================================================================ */
 
         private async Task<List<BitacoraUsuario>> CargarRegistrosAsync()
         {
             var consulta = _context.BitacoraUsuarios
-                .AsNoTracking()
-                .AsQueryable();
+                .AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(FiltroNombre))
             {
@@ -115,11 +101,6 @@ namespace SigesTI.Web.Pages.Cuenta
                 .ToListAsync();
         }
 
-        /* ================================================================
-           COLOR DE CADA ACCIÓN
-           Lo usan la tabla de Control de acceso, la vista previa y el PDF.
-           ================================================================ */
-
         public static string ObtenerClaseAccion(string accion)
         {
             string texto = accion.ToLower();
@@ -142,7 +123,7 @@ namespace SigesTI.Web.Pages.Cuenta
             return "acceso";
         }
 
-        // Título de cada día: "Lunes, 26 de octubre de 2026"
+        // "Lunes, 26 de octubre de 2026"
         public static string TituloDia(DateTime fecha)
         {
             string texto = fecha.ToString("dddd, d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-MX"));

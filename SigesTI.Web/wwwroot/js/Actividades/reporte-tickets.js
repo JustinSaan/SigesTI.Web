@@ -1,6 +1,4 @@
-﻿/* ==========================================================================
-   MÓDULO REPORTE DE TICKETS - IMPRESIÓN Y EXPORTACIÓN EXCEL ESTILIZADA
-   ========================================================================== */
+﻿// impresion y excel
 
 function abrirVistaPreviaImpresion() {
     const txtPuntos = document.getElementById("txtPuntosRelevantes")?.value;
@@ -57,7 +55,7 @@ function imprimirContenidoLimpio() {
     }, 500);
 }
 
-// Descarga el PDF que arma el servidor con los filtros actuales y los puntos relevantes escritos
+// el PDF lo arma el servidor con los filtros actuales y los puntos relevantes
 function descargarPdfTickets() {
     const form = document.getElementById("formPdfTickets");
     if (!form) return;
@@ -79,7 +77,6 @@ function exportarExcelLocal() {
         const fecha = typeof fechaReporteActual !== 'undefined' ? fechaReporteActual : "Reporte";
         const wb = XLSX.utils.book_new();
 
-        // Estilos Reutilizables
         const borderNegro = {
             top: { style: 'thin', color: { rgb: '000000' } },
             bottom: { style: 'thin', color: { rgb: '000000' } },
@@ -93,20 +90,18 @@ function exportarExcelLocal() {
         const alignCenter = { vertical: 'center', horizontal: 'center' };
         const alignLeft = { vertical: 'top', horizontal: 'left', wrapText: true };
 
-        // Color de encabezado ajustado a Azul Cobalto
         const colorHeaderExcel = '2563eb';
 
         let rows = [];
 
-        // ENCABEZADOS DEL DOCUMENTO
         rows.push([{ v: 'REPORTE DIARIO DE TICKETS - ' + fecha, s: { font: { name: 'Segoe UI', sz: 14, bold: true, color: { rgb: '0F172A' } } } }]);
         rows.push([{ v: 'Área de Soporte Técnico', s: { font: { name: 'Segoe UI', sz: 10, italic: true, color: { rgb: '475569' } } } }]);
         rows.push([]);
 
-        // SECCIÓN 1: INDICADORES
+        // 1. indicadores
         rows.push([{ v: '1. RESUMEN DE INDICADORES', s: { font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: '0F172A' } } } }]);
 
-        // Encabezados copiados de la tabla de la página; el color depende del grupo de cada columna
+        // encabezados copiados de la tabla de la pagina, el color depende del grupo
         const coloresGrupo = {
             'th-tickets': '8EA9DB', 'th-total': '8EA9DB', 'th-tipo': 'DB6E6E', 'th-sistemas-ext': 'A9D18E',
             'th-sistema-int': 'FFD966', 'th-origen': 'FCE4D6', 'th-escalados': 'B4A7D6', 'th-estatus': 'FFF2CC'
@@ -115,7 +110,7 @@ function exportarExcelLocal() {
         const encabezado = (texto, color) => ({ v: texto, s: { fill: { fgColor: { rgb: color } }, font: fontBlackBold, alignment: alignCenter, border: borderNegro } });
 
         const filasEncabezado = document.querySelectorAll('#tablaIndicadores thead tr');
-        // Celdas combinadas de los encabezados (fila 5 y 6 del Excel)
+        // celdas combinadas de los encabezados (filas 5 y 6)
         const headerInd1 = [];
         const combinadasIndicadores = [];
         filasEncabezado[0].querySelectorAll('th').forEach(th => {
@@ -158,13 +153,13 @@ function exportarExcelLocal() {
 
         rows.push([]);
 
-        // SECCIÓN 2: PUNTOS RELEVANTES
+        // 2. puntos relevantes
         const txtPuntos = document.getElementById('txtPuntosRelevantes')?.value || 'Sin observaciones registradas.';
         rows.push([{ v: '2. PUNTOS RELEVANTES DEL DÍA', s: { font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: '0F172A' } } } }]);
         rows.push([{ v: txtPuntos, s: { font: fontGeneral, alignment: { wrapText: true, vertical: 'top' }, fill: { fgColor: { rgb: 'F1F5F9' } }, border: borderNegro } }]);
         rows.push([]);
 
-        // SECCIÓN 3: ACTIVIDADES ADICIONALES
+        // 3. actividades adicionales
         const chkActividades = document.getElementById("chkActividades")?.checked;
         const txtActividades = document.getElementById("txtSoportesInternos")?.value;
         if (chkActividades && txtActividades) {
@@ -173,10 +168,10 @@ function exportarExcelLocal() {
             rows.push([]);
         }
 
-        // SECCIÓN 4: DETALLE COMPLETO DE TICKETS
+        // 4. detalle completo
         rows.push([{ v: 'DETALLE COMPLETO DE TICKETS', s: { font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: '0F172A' } } } }]);
 
-        // Mismo orden de columnas que el reporte manual que se usaba en Excel
+        // mismo orden de columnas que el reporte que se hacia a mano en excel
         const headersDetalle = [
             'Fecha de apertura del Ticket', 'Fecha de Solución', 'Hora del reporte', 'No. de Cliente', 'Nombre del Cliente',
             'Ejecutivo', 'Ticket', 'Estatus', 'Contacto', 'Sistema', 'Entrada', 'Tipo',
@@ -241,28 +236,28 @@ function exportarExcelLocal() {
         ];
 
         ws['!cols'] = [
-            { wch: 12 }, // Fecha de apertura
-            { wch: 12 }, // Fecha de solución
-            { wch: 11 }, // Hora del reporte
-            { wch: 10 }, // No. de cliente
-            { wch: 26 }, // Nombre del cliente
-            { wch: 18 }, // Ejecutivo
-            { wch: 8 },  // Ticket
-            { wch: 10 }, // Estatus
-            { wch: 18 }, // Contacto
-            { wch: 14 }, // Sistema
-            { wch: 9 },  // Entrada
-            { wch: 10 }, // Tipo
-            { wch: 45 }, // Descripción
-            { wch: 45 }, // Comentarios
-            { wch: 45 }, // Solución
-            { wch: 9 },  // Escalado
-            { wch: 13 }  // Área escalada
+            { wch: 12 },
+            { wch: 12 },
+            { wch: 11 },
+            { wch: 10 },
+            { wch: 26 },
+            { wch: 18 },
+            { wch: 8 },
+            { wch: 10 },
+            { wch: 18 },
+            { wch: 14 },
+            { wch: 9 },
+            { wch: 10 },
+            { wch: 45 },
+            { wch: 45 },
+            { wch: 45 },
+            { wch: 9 },
+            { wch: 13 }
         ];
 
         XLSX.utils.book_append_sheet(wb, ws, 'Reporte Diario');
 
-        /* HOJA 2: CONCENTRADO POR SISTEMA (MISMAS COLUMNAS QUE LA PANTALLA) */
+        // hoja 2: concentrado por sistema, mismas columnas que la pantalla
         const ws2_rows = [];
         ws2_rows.push([{ v: 'CONCENTRADO DE TICKETS POR SISTEMA - ' + fecha, s: { font: { name: 'Segoe UI', sz: 12, bold: true, color: { rgb: '0F172A' } } } }]);
         ws2_rows.push([]);
@@ -276,7 +271,7 @@ function exportarExcelLocal() {
         ];
         ws2_rows.push(headersWs2.map(h => ({ v: h, s: { fill: { fgColor: { rgb: colorHeaderExcel } }, font: fontHeader, alignment: { ...alignCenter, wrapText: true }, border: borderNegro } })));
 
-        // Columnas de estatus pintadas con los colores de la gráfica
+        // columnas de estatus con los colores de la grafica
         const colorEstatusColumna = {
             8: colorPaleta('--estatus-tiempo'),
             9: colorPaleta('--estatus-atrasado'),
@@ -332,16 +327,13 @@ function exportarExcelLocal() {
 
         const nombreArchivo = nombreReporte("ReporteDiarioDeTickets") + ".xlsx";
         XLSX.writeFile(wb, nombreArchivo);
-
     } catch (err) {
         console.error('Error al exportar Excel estilizado:', err);
         alert('Ocurrió un error al generar la exportación a Excel.');
     }
 }
 
-/* ==========================================================================
-   MÓDULO REPORTE DE TICKETS - REGISTRO
-   ========================================================================== */
+// registro de tickets
 
 function cambiarCliente(elem) {
     const boxNuevo = document.getElementById("boxClienteNuevo");
@@ -397,11 +389,7 @@ function cambiarEscalado(elem) {
     }
 }
 
-/* ==========================================================================
-   MÓDULO REPORTE DE TICKETS - FUNCIONALIDAD DE FECHAS Y MODALES
-   ========================================================================== */
-
-// Fecha de hoy en formato yyyy-MM-dd según la hora local (no UTC)
+// hoy en yyyy-MM-dd con la hora local, no UTC
 function fechaLocalHoy() {
     const hoy = new Date();
     const mes = String(hoy.getMonth() + 1).padStart(2, "0");
@@ -487,10 +475,9 @@ function abrirModalDetalleDesdeFila(filaElem) {
     seleccionarClienteDetalle(cliente, reporto);
     document.getElementById("editEjecutivo").value = ejecutivo || "";
 
-    // Asignación de Sistema y actualización de color
     const selectEditSistema = document.getElementById("editSistema");
     if (selectEditSistema) {
-        // Un ticket de un sistema que ya se quitó del catálogo conserva su nombre (oculto para los demás tickets)
+        // si el sistema ya se quito del catalogo el ticket conserva su nombre
         const valorSistema = normalizarSistema(sistema);
         if (valorSistema && ![...selectEditSistema.options].some(o => o.value === valorSistema)) {
             const opcion = new Option(valorSistema, valorSistema);
@@ -531,7 +518,7 @@ function abrirModalDetalleDesdeFila(filaElem) {
 
     const btnGuardar = document.getElementById("btnGuardarCambios");
 
-    // Sin el permiso "Editar" del rol el ticket solo se puede consultar
+    // sin permiso Editar solo se consulta; el Admin edita todo y los demas solo sus tickets abiertos
     const editable = permisoEditarTickets && (esAdmin || (estaAbierto && esMio));
 
     if (editable) {
@@ -555,7 +542,7 @@ function abrirModalDetalleDesdeFila(filaElem) {
         if (btnGuardar) btnGuardar.classList.add("d-none");
     }
 
-    // Los combos con búsqueda se activan o bloquean junto con el resto de campos
+    // los combos con busqueda se bloquean junto con los demas campos
     [comboEditCliente, comboEditReporto].forEach(combo => {
         if (combo) editable ? combo.enable() : combo.disable();
     });
@@ -566,15 +553,11 @@ function abrirModalDetalleDesdeFila(filaElem) {
     }
 }
 
-/* ==========================================================================
-   MÓDULO REPORTE DE TICKETS - COMBOS CON BÚSQUEDA (CLIENTE Y PERSONA QUE REPORTÓ)
-   ========================================================================== */
-
 let comboNuevoCliente = null;
 let comboEditCliente = null;
 let comboEditReporto = null;
 
-// Convierte un <select> en un combo donde se puede escribir para buscar
+// convierte un <select> en combo donde se puede escribir para buscar
 function crearComboBuscable(select, opciones) {
     if (!select || typeof TomSelect === 'undefined') return null;
 
@@ -598,7 +581,7 @@ function inicializarCombosCliente() {
         placeholder: 'Escribe para buscar el cliente...'
     });
 
-    // Permite escribir un nombre que no esté en la lista de contactos
+    // se puede escribir un nombre que no este en los contactos
     comboEditReporto = crearComboBuscable(document.getElementById('editReporto'), {
         placeholder: 'Escribe o elige quien reporta...',
         create: true,
@@ -609,7 +592,7 @@ function inicializarCombosCliente() {
         }
     });
 
-    // Al cambiar de empresa se quita la persona anterior y se cargan los contactos de la nueva
+    // al cambiar de empresa se quita la persona y se cargan los contactos de la nueva
     if (comboEditCliente) {
         comboEditCliente.on('change', (valor) => cargarContactosDetalle(idClienteDetalle(valor), ''));
     }
@@ -642,7 +625,7 @@ async function cargarContactosDetalle(clienteId, reportoActual) {
     }
 }
 
-// Coloca el cliente y la persona del ticket sin disparar el borrado de la persona
+// pone cliente y persona sin que se borre la persona al cambiar el cliente
 function seleccionarClienteDetalle(cliente, reporto) {
     if (!comboEditCliente) {
         document.getElementById('editCliente').value = cliente || '';
@@ -657,17 +640,12 @@ function seleccionarClienteDetalle(cliente, reporto) {
     cargarContactosDetalle(idClienteDetalle(cliente), reporto || '');
 }
 
-/* ==========================================================================
-   MÓDULO REPORTE DE TICKETS - GRÁFICAS, ESTILOS Y FILTROS AUTOMÁTICOS
-   ========================================================================== */
-
-// Lee un color de la paleta definida en reporte-tickets.css
+// color de la paleta de reporte-tickets.css
 function colorPaleta(nombreVariable) {
     return getComputedStyle(document.documentElement).getPropertyValue(nombreVariable).trim();
 }
 
-// Clave de la paleta de cada sistema (equivale a ClaseSistema del servidor):
-// el id del catálogo, o "otro" si el sistema ya no existe
+// igual que ClaseSistema del servidor: el id del catalogo o "otro" si ya no existe
 function claveSistema(sistema) {
     const valor = normalizarSistema(sistema).toUpperCase();
     const encontrado = (window.catalogoSistemas || []).find(s => s.nombre.toUpperCase() === valor);
@@ -682,7 +660,6 @@ function colorTextoSistema(sistema) {
     return colorPaleta(`--sis-${claveSistema(sistema)}-texto`);
 }
 
-// Pinta el <select> de Sistema con el color del sistema elegido
 function aplicarColorSelectSistema(selectElement) {
     if (!selectElement) return;
 
@@ -693,12 +670,11 @@ function aplicarColorSelectSistema(selectElement) {
     selectElement.classList.add(`badge-sistema-${claveSistema(selectElement.value)}`);
 }
 
-// Variables globales para las instancias
 window.chartSistemasInstance = null;
 window.chartEstatusInstance = null;
 
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. FILTROS AUTOMÁTICOS: Enviar el formulario en cuanto cambie algún filtro
+    // los filtros se mandan solos al cambiar
     const formFiltros = document.getElementById('formFiltros');
     if (formFiltros) {
         const inputsFiltro = formFiltros.querySelectorAll('select, input[type="date"]');
@@ -711,7 +687,6 @@ document.addEventListener('DOMContentLoaded', function () {
         inicializarBuscador(formFiltros);
     }
 
-    // 2. Inicializar color del select al cargar
     const regSys = document.getElementById('regSistema');
     const editSys = document.getElementById('editSistema');
     if (regSys) aplicarColorSelectSistema(regSys);
@@ -719,7 +694,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     inicializarCombosCliente();
 
-    // Puntos Relevantes: se guardan en el navegador por fecha consultada
+    // los puntos relevantes se guardan en el navegador por fecha consultada
     const inputFecha = document.getElementById("fechaReporteConsulta");
     const txtPuntos = document.getElementById("txtPuntosRelevantes");
     if (inputFecha && txtPuntos) {
@@ -736,7 +711,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const btnExcel = document.getElementById("btnExportarExcel");
     if (btnExcel) btnExcel.addEventListener("click", exportarExcelLocal);
 
-    // Hora actual por defecto al abrir el modal de nuevo ticket
+    // hora actual por defecto en el ticket nuevo
     const modalNuevoElem = document.getElementById("modalNuevoTicket");
     if (modalNuevoElem) {
         modalNuevoElem.addEventListener("show.bs.modal", function () {
@@ -750,7 +725,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 3. Registrar plugin para datalabels
     if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
         Chart.register(ChartDataLabels);
     }
@@ -759,12 +733,7 @@ document.addEventListener('DOMContentLoaded', function () {
     inicializarFiltroPorSistema();
 });
 
-/* ==========================================================================
-   MÓDULO REPORTE DE TICKETS - GRÁFICAS DEL CONCENTRADO
-   ========================================================================== */
-
-// Las gráficas del reporte impreso se dibujan en SVG desde el servidor (GraficasSvg.cs)
-// Colores de textos y líneas de las gráficas en pantalla, según el aspecto (oscuro o claro)
+// colores de las graficas segun el tema oscuro o claro
 function temaGrafica() {
     return document.documentElement.getAttribute('data-tema') === 'claro'
         ? { texto: '#0f172a', rejilla: 'rgba(15, 23, 42, 0.1)', borde: '#ffffff' }
@@ -776,9 +745,7 @@ function porcentajeDe(valor, datos) {
     return total === 0 ? 0 : Math.round(valor * 100 / total);
 }
 
-// Dibuja el total de tickets en el centro de la dona
-// Con la leyenda a la derecha, deja el mismo espacio a la izquierda
-// para que la dona quede centrada bajo el título
+// total en el centro de la dona; con la leyenda a la derecha se deja el mismo espacio a la izquierda para que quede centrada
 const pluginCentrarDona = {
     id: 'centrarDona',
     afterLayout(chart) {
@@ -815,7 +782,7 @@ function cursorDeClic(evento, elementos) {
     evento.native.target.style.cursor = elementos.length ? 'pointer' : 'default';
 }
 
-// Leyenda a un lado si hay espacio; abajo en pantallas angostas
+// leyenda a un lado si cabe, abajo en pantallas angostas
 function posicionLeyendaDona(ancho) {
     return ancho < 520 ? 'bottom' : 'right';
 }
@@ -948,17 +915,12 @@ function inicializarGraficasConcentrado() {
     if (canvasEstatus) window.chartEstatusInstance = crearGraficaEstatus(canvasEstatus);
 }
 
-// Al cambiar el aspecto se vuelven a dibujar con los nuevos colores
+// al cambiar el tema se vuelven a dibujar con los colores nuevos
 document.addEventListener('temaCambiado', () => {
     window.chartSistemasInstance?.destroy();
     window.chartEstatusInstance?.destroy();
     inicializarGraficasConcentrado();
 });
-
-
-/* ==========================================================================
-   MÓDULO REPORTE DE TICKETS - FILTRO DEL DETALLE POR SISTEMA
-   ========================================================================== */
 
 window.sistemaFiltrado = '';
 
@@ -966,7 +928,7 @@ function claveFiltroSistema(sistema) {
     return normalizarSistema(sistema).trim().toUpperCase() || 'SIN SISTEMA';
 }
 
-// Muestra solo los tickets del sistema elegido; un segundo clic quita el filtro
+// filtra el detalle por sistema, un segundo clic quita el filtro
 function filtrarDetallePorSistema(sistema) {
     const tabla = document.getElementById('tablaDetalleTickets');
     if (!tabla) return;
@@ -1009,14 +971,10 @@ function activarChipFiltroSistema() {
     if (chip) chip.addEventListener('click', () => filtrarDetallePorSistema(window.sistemaFiltrado));
 }
 
-/* ==========================================================================
-   MÓDULO REPORTE DE TICKETS - BÚSQUEDA EN VIVO
-   ========================================================================== */
-
 let temporizadorBusqueda = null;
 let peticionBusqueda = null;
 
-// Busca mientras se escribe: pide la página con el término y reemplaza solo el Detalle
+// busca mientras se escribe: pide la pagina con el termino y solo reemplaza el detalle
 function inicializarBuscador(formFiltros) {
     const txtBusqueda = document.getElementById('txtBusqueda');
     const btnLimpiar = document.getElementById('btnLimpiarBusqueda');
@@ -1061,7 +1019,7 @@ async function buscarTickets(formFiltros) {
         const html = await respuesta.text();
         const pagina = new DOMParser().parseFromString(html, 'text/html');
 
-        // Detalle en pantalla y su copia para el PDF
+        // el detalle de pantalla y su copia para imprimir
         ['panelDetalle', 'tablaDetallePrint'].forEach(id => {
             const nuevo = pagina.getElementById(id);
             const actual = document.getElementById(id);

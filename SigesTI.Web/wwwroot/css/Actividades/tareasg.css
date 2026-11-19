@@ -1,11 +1,4 @@
-﻿/* ==========================================================================
-                        SECCIÓN TAREAS PROGRAMADAS GENERALES
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   1. CONTENEDOR PRINCIPAL Y ESTRUCTURA BASE
-   -------------------------------------------------------------------------- */
-.actividades-container {
+﻿.actividades-container {
     padding: 24px;
     background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.25), transparent 40%), radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.15), transparent 35%), #0b132b !important;
     min-height: calc(100vh - 120px);
@@ -21,7 +14,6 @@
         color: #ffffff !important;
     }
 
-/* Paneles y Tarjetas estilo Glassmorphism con relieve definido */
 .glass-panel {
     background: linear-gradient(145deg, #172a45, #0f172a) !important;
     border: 1px solid rgba(56, 189, 248, 0.28) !important;
@@ -39,7 +31,6 @@
         background-color: transparent !important;
     }
 
-/* Encabezados de Paneles / Tarjetas */
 .glass-header {
     background: rgba(15, 23, 42, 0.85) !important;
     border-bottom: 1px solid rgba(56, 189, 248, 0.3) !important;
@@ -57,7 +48,6 @@
     color: #94a3b8 !important;
 }
 
-/* Containers de Gráficas e Indicadores */
 .chart-container-box {
     position: relative;
     height: 280px;
@@ -70,11 +60,7 @@
     filter: drop-shadow(0px 4px 10px rgba(0, 0, 0, 0.35));
 }
 
-/* ==========================================================================
-   2. TABLAS INTERACTIVAS DEL SISTEMA (PANTALLA PRINCIPAL)
-   ========================================================================== */
-
-/* La tabla tiene su propio scroll vertical para que el encabezado quede fijo */
+/* scroll propio para que el encabezado quede fijo */
 #scrollTableContainer {
     max-height: 65vh;
     overflow-y: auto;
@@ -87,7 +73,6 @@
     table-layout: auto !important;
 }
 
-    /* Encabezado fijo con degradado azul (mismo estilo que Campaña de Renovación) */
     .tabla-sigest thead th,
     .tabla-sigest th {
         position: sticky;
@@ -107,7 +92,6 @@
         white-space: nowrap !important;
     }
 
-    /* Celdas: solo línea horizontal entre filas para que se vea más limpio */
     .tabla-sigest tbody td {
         padding: 12px !important;
         color: #f1f5f9 !important;
@@ -124,7 +108,6 @@
             border-right: none !important;
         }
 
-    /* Hover de filas: se ilumina y aparece una línea azul a la izquierda */
     .tabla-sigest tbody tr.fila-tarea:hover td {
         background: rgba(56, 189, 248, 0.14) !important;
         color: #ffffff !important;
@@ -134,13 +117,11 @@
             box-shadow: inset 4px 0 0 #38bdf8;
         }
 
-    /* Número de fila */
     .tabla-sigest .text-index {
         color: #38bdf8 !important;
         font-size: 0.8rem !important;
     }
 
-/* Contador de pendientes en el encabezado */
 .badge-contador {
     display: inline-flex;
     align-items: center;
@@ -152,7 +133,6 @@
     color: #fde68a;
 }
 
-/* ".glass-panel" se agrega para ganarle a ".glass-panel span { background-color: transparent }" */
 .glass-panel .badge-contador {
     background: rgba(217, 119, 6, 0.18) !important;
     border: 1px solid rgba(251, 191, 36, 0.45);
@@ -167,7 +147,6 @@
         box-shadow: 0 0 8px #fbbf24;
     }
 
-/* Título con icono cuadrado (Programa de Actividades, Comentarios, Campaña) */
 .panel-titulo {
     display: flex;
     align-items: center;
@@ -204,7 +183,6 @@
     background: rgba(45, 212, 191, 0.15) !important;
 }
 
-/* Paneles de Comentarios Adicionales y Avances de Campaña */
 .panel-resumen {
     overflow: hidden;
 }
@@ -235,7 +213,6 @@
     transition: color 0.3s ease;
 }
 
-/* CONTROL DE COLUMNA OBSERVACIONES RESUMIDA EN PANTALLA */
 .col-observaciones-pantalla {
     max-width: 220px !important;
     min-width: 160px !important;
@@ -256,12 +233,10 @@
     word-break: break-word !important;
 }
 
-/* PROTECCIÓN PARA BANDERAS Y BOTONES EN CELDA */
 .celda-sin-recorte {
     white-space: nowrap !important;
 }
 
-/* RESTAURACIÓN DE SOMBREADOS / INSIGNIAS EN TABLAS DE PANTALLA */
 .actividades-container .badge,
 .tabla-sigest .badge,
 .modal-content .badge {
@@ -329,9 +304,6 @@
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2) !important;
 }
 
-/* --------------------------------------------------------------------------
-   3. INPUTS, SELECTS Y BARRAS DE PROGRESO
-   -------------------------------------------------------------------------- */
 .actividades-container label {
     color: #cbd5e1 !important;
     font-size: 0.82rem !important;
@@ -398,9 +370,6 @@
     color: #f1f5f9 !important;
 }
 
-/* --------------------------------------------------------------------------
-   4. BOTONES Y ACCIONES
-   -------------------------------------------------------------------------- */
 .btn-primary-sigest {
     color: #ffffff !important;
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(15, 23, 42, 0.8)) !important;
@@ -436,9 +405,6 @@
         transform: translateY(-1px) !important;
     }
 
-/* --------------------------------------------------------------------------
-   5. VENTANAS MODALES
-   -------------------------------------------------------------------------- */
 .modal-content {
     background-color: #0b132b !important;
     border: 1px solid rgba(56, 189, 248, 0.3) !important;
@@ -505,7 +471,6 @@
     background-color: #0f172a !important;
 }
 
-/* Icono cuadrado junto al título del modal */
 .modal-icono {
     width: 44px;
     height: 44px;
@@ -525,7 +490,6 @@
     font-size: 0.8rem;
 }
 
-/* Secciones dentro del modal (Datos generales, Fechas, Seguimiento) */
 .modal-seccion {
     background: rgba(30, 41, 59, 0.35);
     border: 1px solid rgba(148, 163, 184, 0.12);
@@ -547,7 +511,6 @@
         margin-right: 8px;
     }
 
-/* Campo desactivado (Fecha de Realización mientras no esté Resuelta) */
 .modal-content input:disabled {
     background-color: #0f172a !important;
     border-style: dashed !important;
@@ -555,15 +518,11 @@
     cursor: not-allowed;
 }
 
-/* Flecha azul claro en los combobox del modal */
 .modal-content .form-select {
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2338bdf8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
     cursor: pointer;
 }
 
-/* Botones */
-
-/* Botón de Imprimir Reporte Rediseñado */
 .btn-imprimir-reporte {
     background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(15, 23, 42, 0.8)) !important;
     border: 1px solid rgba(248, 113, 113, 0.5) !important;
@@ -585,9 +544,6 @@
         color: #ffffff !important;
     }
 
-/* --------------------------------------------------------------------------
-   FILTROS DE BÚSQUEDA
-   -------------------------------------------------------------------------- */
 .actividades-container .filtro-label {
     color: #94a3b8 !important;
     font-size: 0.7rem !important;
@@ -597,7 +553,6 @@
     margin-bottom: 6px !important;
 }
 
-/* Campo con icono a la izquierda */
 .filtro-campo {
     position: relative;
 }
@@ -632,7 +587,6 @@
             box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
         }
 
-/* Botón Limpiar: mismo alto y fondo que los campos; al pasar el cursor se ilumina y el icono gira */
 .btn-limpiar-filtros {
     height: 40px;
     display: inline-flex;
@@ -670,7 +624,6 @@
         transform: scale(0.96);
     }
 
-/* ComboBox Personalizado para Campaña */
 .select-campana-custom {
     background-color: #0b132b !important;
     color: #38bdf8 !important;
@@ -682,7 +635,6 @@
     outline: none !important;
     cursor: pointer;
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5) !important;
-    /* Flecha azul claro para que se note que se puede desplegar */
     appearance: none;
     -webkit-appearance: none;
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2338bdf8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
@@ -696,7 +648,6 @@
         box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3) !important;
     }
 
-/* Avances de Campaña: porcentaje con barra arriba y los indicadores abajo */
 .campana-avance-etiqueta {
     color: #94a3b8;
     font-size: 0.7rem;
@@ -774,7 +725,6 @@
 .ind-pendiente { --color-indicador: #f87171; }
 .ind-contactados { --color-indicador: #fb923c; }
 
-/* Select de Estatus en Fila de Tabla */
 .ddl-estatus-tabla {
     font-size: 0.75rem !important;
     border-radius: 6px !important;
@@ -784,7 +734,6 @@
     min-width: 105px !important;
 }
 
-/* Flecha blanca sobre el fondo de color del estatus */
 .form-select.ddl-estatus-tabla {
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
     background-position: right 8px center;
@@ -810,7 +759,6 @@
         border: 1px solid #4ade80 !important;
     }
 
-/* Insignias de Tipo de Tarea - Base Genérica con Texto Blanco Puro */
 .badge-tipo-tabla,
 [class*="badge-tipo-"] {
     font-size: 0.75rem !important;
@@ -826,9 +774,6 @@
     border: 1px solid transparent;
 }
 
-/* Los colores de cada tipo se asignan en tareasprogramadas.js (aplicarColoresTiposTarea) */
-
-/* Botones de Acción (Editar y Eliminar) - Relleno Sólido como el de Estatus */
 .btn-accion-tabla {
     font-size: 0.75rem !important;
     font-weight: 700 !important;
@@ -841,7 +786,6 @@
     justify-content: center !important;
 }
 
-    /* Botón Editar - Relleno Azul Oscuro Sólido */
     .btn-accion-tabla.btn-editar {
         background-color: #0f3d61 !important;
         color: #ffffff !important;
@@ -859,7 +803,6 @@
             transform: translateY(-1px);
         }
 
-    /* Botón Eliminar - Relleno Rojo Vinoso Oscuro Sólido */
     .btn-accion-tabla.btn-eliminar {
         background-color: #61131b !important;
         color: #ffffff !important;
@@ -877,7 +820,6 @@
             transform: translateY(-1px);
         }
 
-/* Barras de Desplazamiento Sincronizadas */
 .wrapper-scroll-top {
     width: 100%;
     overflow-x: auto;
@@ -919,7 +861,6 @@
         background: #0284c7;
     }
 
-/* Contenedor del Historial de Observaciones en Modal */
 .box-historial-comentarios {
     background-color: #090e1a !important;
     border: 1px solid #1e293b !important;
@@ -932,7 +873,6 @@
     line-height: 1.5 !important;
 }
 
-/* Cada comentario del historial como tarjeta */
 .comentario-item {
     background: rgba(30, 41, 59, 0.6);
     border: 1px solid rgba(148, 163, 184, 0.15);
@@ -967,13 +907,6 @@
     word-break: break-word;
 }
 
-/* ==========================================================================
-   7. REPORTE IMPRESO Y VISTA PREVIA
-   Todo va dentro de #seccionImpresion para que la vista previa y el PDF se vean
-   igual (el id le gana a ".glass-panel span" del modal, que quitaba los fondos).
-   ========================================================================== */
-
-/* Fondo gris del modal: el reporte se ve como una hoja */
 .modal-body.reporte-fondo {
     background: #cbd5e1 !important;
     padding: 24px !important;
@@ -993,8 +926,6 @@
         text-shadow: none !important;
     }
 
-    /* Encabezado: fondo blanco, título a la izquierda y fecha en recuadro,
-       con una raya azul oscuro y otra azul claro debajo (igual que el reporte de solicitudes) */
     #seccionImpresion .rep-encabezado {
         display: flex;
         justify-content: space-between;
@@ -1055,7 +986,6 @@
             font-size: 10.5pt;
         }
 
-    /* Resumen: cuatro recuadros con el conteo por estatus */
     #seccionImpresion .rep-resumen {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -1091,7 +1021,6 @@
     #seccionImpresion .rep-encurso { --rep-color: #0284c7; }
     #seccionImpresion .rep-resuelta { --rep-color: #15803d; }
 
-    /* Bloques de Comentarios Adicionales y Campaña */
     #seccionImpresion .rep-bloque {
         border: 1px solid #e2e8f0;
         border-left: 4px solid #0284c7;
@@ -1159,7 +1088,6 @@
         border-bottom: 2px solid #0284c7;
     }
 
-    /* Tabla principal de tareas */
     #seccionImpresion .tabla-print-detalle {
         width: 100%;
         border-collapse: collapse;
@@ -1192,7 +1120,6 @@
             overflow-wrap: break-word;
         }
 
-        /* Filas alternadas */
         #seccionImpresion .tabla-print-detalle tbody tr:nth-child(even) td {
             background: #f1f5f9 !important;
         }
@@ -1206,7 +1133,6 @@
             font-weight: 700;
         }
 
-        /* Objetivo y Observaciones: a la izquierda pero centrados de arriba a abajo */
         #seccionImpresion .tabla-print-detalle td.rep-col-texto {
             text-align: left;
             vertical-align: middle;
@@ -1219,7 +1145,6 @@
             padding: 14px;
         }
 
-    /* Ancho de las columnas (suma 100%) */
     #seccionImpresion .col-print-num { width: 3%; }
     #seccionImpresion .col-print-tarea { width: 13%; }
     #seccionImpresion .col-print-tipo { width: 8%; }
@@ -1229,7 +1154,6 @@
     #seccionImpresion .col-print-obs { width: 23%; }
     #seccionImpresion .col-print-estatus { width: 7%; }
 
-    /* Estatus: mismos colores que en la tabla de la pantalla */
     #seccionImpresion .badge-print-pendiente,
     #seccionImpresion .badge-print-encurso,
     #seccionImpresion .badge-print-cerrado {
@@ -1289,8 +1213,7 @@
             visibility: visible !important;
         }
 
-    /* Al imprimir, #seccionImpresion se pasa directo al body: lo demás se quita
-       para que no ocupe espacio y no salgan hojas en blanco */
+    /* al imprimir solo queda #seccionImpresion para que no salgan hojas en blanco */
     body > *:not(#seccionImpresion) {
         display: none !important;
     }
@@ -1303,7 +1226,6 @@
         overflow: visible !important;
     }
 
-    /* En papel se quita el aspecto de "hoja" (sombra y márgenes) */
     #seccionImpresion {
         position: static !important;
         width: 100% !important;
@@ -1318,7 +1240,6 @@
         }
 }
 
-/* Botones de cancelar y guardar */
 .btn-guardar {
     display: inline-flex;
     align-items: center;

@@ -21,10 +21,10 @@ namespace SigesTI.Web.Pages
             _env = env;
         }
 
-        // El layout (plantilla) se guarda en la carpeta App_Data del proyecto, fuera de wwwroot
+        // el layout se guarda en App_Data, fuera de wwwroot
         private string RutaLayout => Path.Combine(_env.ContentRootPath, "App_Data", "Layouts", "LayoutCampanaRenovacion.xlsx");
 
-        // Encabezados del Excel (se usan al exportar y al validar la carga)
+        // encabezados del excel, se usan al exportar y al validar la carga
         private static readonly string[] Encabezados = new[] {
             "Tipo de Cliente", "No Cliente", "Empresa", "Nombre del Cliente",
             "Correo Electrónico", "Teléfono", "Sistema(s)", "N. de serie",
@@ -40,16 +40,13 @@ namespace SigesTI.Web.Pages
         public bool ExisteLayout { get; set; }
         public DateTime? FechaLayout { get; set; }
 
-        [BindProperty]
-        public CargaCampanaInput Input { get; set; } = new();
-
         public class MetricasAvance
         {
             public int TotalClientes { get; set; }
             public int Finalizadas { get; set; }
             public int Pendientes { get; set; }
             public int EnCurso { get; set; }
-            public int PorcentajeAvance { get; set; } // Porcentaje como entero
+            public int PorcentajeAvance { get; set; }
         }
 
         public class CargaCampanaInput
@@ -70,7 +67,7 @@ namespace SigesTI.Web.Pages
             ExisteLayout = System.IO.File.Exists(RutaLayout);
             if (ExisteLayout) FechaLayout = System.IO.File.GetLastWriteTime(RutaLayout);
 
-            // Años con campañas cargadas + el año actual + el seleccionado
+            // años con campaña + el actual + el seleccionado
             AniosDisponibles = await _context.CampanaRenovacion
                 .Select(c => c.Anio)
                 .Distinct()
@@ -107,18 +104,15 @@ namespace SigesTI.Web.Pages
             Metricas.Finalizadas = listaDetalles.Count(d => NormalizarEstatus(d.Estatus) == "Cerrado");
             Metricas.EnCurso = listaDetalles.Count(d => NormalizarEstatus(d.Estatus) == "En curso");
 
-            // Todo lo que no está cerrado ni en curso cuenta como pendiente, así los totales siempre cuadran
+            // lo que no esta cerrado ni en curso cuenta como pendiente, asi los totales cuadran
             Metricas.Pendientes = Metricas.TotalClientes - Metricas.Finalizadas - Metricas.EnCurso;
 
-            // Porcentaje entero sin decimales
             Metricas.PorcentajeAvance = Metricas.TotalClientes > 0
                 ? (int)Math.Round(((double)Metricas.Finalizadas / Metricas.TotalClientes) * 100)
                 : 0;
         }
 
-        /// <summary>
-        /// Convierte cualquier texto de estatus a uno de los 3 valores oficiales.
-        /// </summary>
+        // cualquier texto de estatus queda como Cerrado, En curso o Pendiente
         private string NormalizarEstatus(string? estatusRaw)
         {
             string st = (estatusRaw ?? "").Trim().ToLower();
@@ -131,7 +125,7 @@ namespace SigesTI.Web.Pages
 
         private const string EtiquetaAtendida = "Encuesta atendida";
 
-        // Quita todas las líneas "Encuesta atendida" del historial
+        // quita las lineas "Encuesta atendida" del historial
         private string QuitarEncuestaAtendida(string? historial)
         {
             var lineas = (historial ?? "").Split('\n')
@@ -140,7 +134,7 @@ namespace SigesTI.Web.Pages
             return string.Join("\n", lineas).Trim();
         }
 
-        // Si el registro está cerrado, pone "Encuesta atendida" una sola vez al inicio del historial
+        // si esta cerrado pone "Encuesta atendida" una sola vez al inicio del historial
         private string AgregarEncuestaAtendida(string historial, string estatus)
         {
             historial = QuitarEncuestaAtendida(historial);
@@ -156,7 +150,7 @@ namespace SigesTI.Web.Pages
             return noCliente.Contains("-") ? noCliente : $"{noCliente}-0";
         }
 
-        // Pone cada línea de contactos en formato "Nombre Apellido"
+        // cada contacto queda como "Nombre Apellido"
         private string FormatearContactos(string? nombres)
         {
             string[] lineas = (nombres ?? "").Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
@@ -167,11 +161,8 @@ namespace SigesTI.Web.Pages
             return string.Join("\n", lineas);
         }
 
-        /// <summary>
-        /// Exporta el Excel desglosando licencias separadas por coma en celdas individuales,
-        /// combinando el sistema correspondiente. Se respeta la estructura (título en fila 1,
-        /// encabezados en fila 2 y datos desde la fila 3) para que el archivo se pueda volver a cargar.
-        /// </summary>
+        // cada serie separada por coma va en su propia fila y el sistema se combina
+        // titulo en fila 1, encabezados en fila 2 y datos desde la 3 para que se pueda volver a cargar
         [Permiso(Accion.Exportar)]
         public async Task<IActionResult> OnGetExportarExcelAsync(int mes, int anio)
         {
@@ -191,7 +182,6 @@ namespace SigesTI.Web.Pages
             string nombreMes = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(mes).ToUpper();
             string nombreArchivo = $"CAMPAÑA DE RENOVACIÓN - {nombreMes} {anio}.xlsx";
 
-            // Colores del archivo (los mismos tonos que la página)
             var colorTitulo = XLColor.FromHtml("#082F49");
             var colorEncabezado = XLColor.FromHtml("#0C4A6E");
             var colorAcento = XLColor.FromHtml("#38BDF8");
@@ -200,15 +190,12 @@ namespace SigesTI.Web.Pages
 
             using (var workbook = new XLWorkbook())
             {
-                // =========================================================
-                // HOJA 1: CAMPAÑA DE RENOVACIÓN
-                // =========================================================
+                // hoja 1: campaña
                 var ws1 = workbook.Worksheets.Add("Campaña de Renovación");
                 ws1.ShowGridLines = false;
                 ws1.SetTabColor(colorEncabezado);
                 ws1.Style.Font.FontName = "Calibri";
 
-                // 1. TÍTULO PRINCIPAL (Fila 1)
                 var rangoTitulo = ws1.Range(1, 1, 1, 12);
                 rangoTitulo.Merge();
                 rangoTitulo.Value = $"CAMPAÑA DE RENOVACIÓN {nombreMes} {anio}";
@@ -220,7 +207,6 @@ namespace SigesTI.Web.Pages
                 rangoTitulo.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
                 ws1.Row(1).Height = 34;
 
-                // 2. ENCABEZADOS DE COLUMNA (Fila 2)
                 var rangoEncabezados = ws1.Range(2, 1, 2, Encabezados.Length);
                 for (int i = 0; i < Encabezados.Length; i++)
                 {
@@ -242,7 +228,7 @@ namespace SigesTI.Web.Pages
                 int filaInicioEmpresa = 3;
                 int numeroCliente = 0;
 
-                // 3. RECORRIDO Y FORMATEO DE REGISTROS POR CLIENTE
+                // un cliente ocupa una fila por cada serie, lo demas se combina
                 foreach (var item in listaDetalles)
                 {
                     numeroCliente++;
@@ -277,14 +263,13 @@ namespace SigesTI.Web.Pages
                     int filaFinEmpresa = filaInicioEmpresa + filasTotalesEmpresa - 1;
                     var rangoEmpresa = ws1.Range(filaInicioEmpresa, 1, filaFinEmpresa, 12);
 
-                    // Estilo base del cliente (los colores de sistema, VIP y estatus se aplican encima)
                     rangoEmpresa.Style.Font.FontSize = 9;
                     rangoEmpresa.Style.Font.SetFontColor(XLColor.FromHtml("#1E293B"));
                     rangoEmpresa.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                     rangoEmpresa.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
                     rangoEmpresa.Style.Alignment.WrapText = true;
 
-                    // Un cliente sí y otro no con fondo gris claro para distinguirlos
+                    // clientes intercalados con fondo gris
                     if (numeroCliente % 2 == 0)
                     {
                         rangoEmpresa.Style.Fill.BackgroundColor = colorFilaAlterna;
@@ -312,7 +297,7 @@ namespace SigesTI.Web.Pages
                         if (!string.IsNullOrWhiteSpace(sistemaInfo.NombreSistema))
                         {
                             var sistema = SistemasCampana.Buscar(sistemaInfo.NombreSistema);
-                            string colorFondo = sistema != null ? sistema.ColorExcel : "#64748B"; // Gris por defecto
+                            string colorFondo = sistema != null ? sistema.ColorExcel : "#64748B";
                             string colorTexto = sistema != null ? sistema.ColorTexto : "#FFFFFF";
 
                             rangoSys.Style.Fill.BackgroundColor = XLColor.FromHtml(colorFondo);
@@ -323,7 +308,6 @@ namespace SigesTI.Web.Pages
                         filaCursor += cantSeries;
                     }
 
-                    // Las series en letra de ancho fijo para leerlas mejor
                     ws1.Range(filaInicioEmpresa, 8, filaFinEmpresa, 8).Style.Font.FontName = "Consolas";
 
                     ws1.Cell(filaInicioEmpresa, 1).Value = item.TipoCliente;
@@ -345,15 +329,12 @@ namespace SigesTI.Web.Pages
                         }
                     }
 
-                    // Datos importantes en negrita
                     ws1.Cell(filaInicioEmpresa, 2).Style.Font.Bold = true;
                     ws1.Cell(filaInicioEmpresa, 3).Style.Font.Bold = true;
                     ws1.Cell(filaInicioEmpresa, 11).Style.Font.Bold = true;
 
-                    // Comentarios alineados a la izquierda
                     ws1.Cell(filaInicioEmpresa, 10).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
 
-                    // VIP en amarillo dorado
                     if (item.TipoCliente?.ToUpper() == "VIP")
                     {
                         var rangoVip = ws1.Range(filaInicioEmpresa, 1, filaFinEmpresa, 1);
@@ -362,14 +343,12 @@ namespace SigesTI.Web.Pages
                         rangoVip.Style.Font.Bold = true;
                     }
 
-                    // Estatus con su color (verde, amarillo o rojo)
                     var (fondoEstatus, textoEstatus) = ObtenerColoresEstatus(item.Estatus);
                     var rangoEstatus = ws1.Range(filaInicioEmpresa, 12, filaFinEmpresa, 12);
                     rangoEstatus.Style.Fill.BackgroundColor = XLColor.FromHtml(fondoEstatus);
                     rangoEstatus.Style.Font.SetFontColor(XLColor.FromHtml(textoEstatus));
                     rangoEstatus.Style.Font.Bold = true;
 
-                    // Bordes: líneas grises suaves dentro y una línea más marcada entre clientes
                     rangoEmpresa.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
                     rangoEmpresa.Style.Border.InsideBorderColor = colorBorde;
                     rangoEmpresa.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
@@ -391,10 +370,9 @@ namespace SigesTI.Web.Pages
                 ws1.Column(11).Width = 10;
                 ws1.Column(12).Width = 12;
 
-                // El título y los encabezados quedan fijos al bajar
                 ws1.SheetView.FreezeRows(2);
 
-                // Impresión: horizontal, a lo ancho de una hoja y repitiendo encabezados en cada página
+                // al imprimir: horizontal, a lo ancho de una hoja y repitiendo encabezados
                 ws1.PageSetup.PageOrientation = XLPageOrientation.Landscape;
                 ws1.PageSetup.PaperSize = XLPaperSize.LegalPaper;
                 ws1.PageSetup.FitToPages(1, 0);
@@ -406,15 +384,12 @@ namespace SigesTI.Web.Pages
                 ws1.PageSetup.Margins.Bottom = 0.5;
                 ws1.PageSetup.Footer.Center.AddText("Página &P de &N");
 
-                // =========================================================
-                // HOJA 2: TABLA DE AVANCES Y MÉTRICAS
-                // =========================================================
+                // hoja 2: avances
                 var ws2 = workbook.Worksheets.Add("Avances");
                 ws2.ShowGridLines = false;
                 ws2.SetTabColor(XLColor.FromHtml("#15803D"));
                 ws2.Style.Font.FontName = "Calibri";
 
-                // Título
                 var rangoTituloAvance = ws2.Range(1, 1, 1, 5);
                 rangoTituloAvance.Merge();
                 rangoTituloAvance.Value = $"AVANCE DE LA CAMPAÑA {nombreMes} {anio}";
@@ -426,7 +401,6 @@ namespace SigesTI.Web.Pages
                 rangoTituloAvance.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
                 ws2.Row(1).Height = 30;
 
-                // Encabezados
                 string[] encabezadosMetricas = new[] {
                     "Total de clientes", "Encuestas finalizadas", "Seguimiento pendiente",
                     "Encuestas en Curso", "Porcentaje"
@@ -447,7 +421,7 @@ namespace SigesTI.Web.Pages
                 rangoEncabezadosAvance.Style.Border.BottomBorderColor = colorAcento;
                 ws2.Row(2).Height = 24;
 
-                // Valores (el porcentaje se guarda como número para poder usarlo en fórmulas)
+                // el porcentaje va como numero para poder usarlo en formulas
                 ws2.Cell(3, 1).Value = Metricas.TotalClientes;
                 ws2.Cell(3, 2).Value = Metricas.Finalizadas;
                 ws2.Cell(3, 3).Value = Metricas.Pendientes;
@@ -462,7 +436,6 @@ namespace SigesTI.Web.Pages
                 rangoValores.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
                 ws2.Row(3).Height = 34;
 
-                // Cada métrica con su color
                 ws2.Cell(3, 1).Style.Font.SetFontColor(XLColor.FromHtml("#1E293B"));
                 ws2.Cell(3, 2).Style.Font.SetFontColor(XLColor.FromHtml("#166534"));
                 ws2.Cell(3, 2).Style.Fill.BackgroundColor = XLColor.FromHtml("#DCFCE7");
@@ -490,7 +463,6 @@ namespace SigesTI.Web.Pages
             }
         }
 
-        // Colores de fondo y texto del estatus para el Excel
         private (string Fondo, string Texto) ObtenerColoresEstatus(string? estatus)
         {
             switch (NormalizarEstatus(estatus))
@@ -514,7 +486,7 @@ namespace SigesTI.Web.Pages
             return val.Replace("\r\n", "\n").Replace("\r", "\n").Trim();
         }
 
-        // Revisa que la fila 2 tenga los encabezados de la campaña. Regresa el error o null si está bien.
+        // regresa el error, o null si la fila 2 trae los encabezados correctos
         private string? ValidarEncabezados(IXLWorksheet worksheet)
         {
             for (int col = 1; col <= Encabezados.Length; col++)
@@ -528,9 +500,6 @@ namespace SigesTI.Web.Pages
             return null;
         }
 
-        /// <summary>
-        /// Descarga el layout (plantilla) de la campaña que se cargó previamente.
-        /// </summary>
         [Permiso(Accion.Crear)]
         public IActionResult OnGetDescargarLayout()
         {
@@ -541,9 +510,6 @@ namespace SigesTI.Web.Pages
             return File(contenido, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "LAYOUT CAMPAÑA DE RENOVACIÓN.xlsx");
         }
 
-        /// <summary>
-        /// Guarda (o reemplaza) el layout de la campaña. Se valida que tenga los encabezados correctos.
-        /// </summary>
         [Permiso(Accion.Crear)]
         public async Task<IActionResult> OnPostCargarLayoutAsync(IFormFile? archivo)
         {
@@ -559,7 +525,6 @@ namespace SigesTI.Web.Pages
                 {
                     await archivo.CopyToAsync(memoria);
 
-                    // Validar que sea un layout de campaña antes de guardarlo
                     memoria.Position = 0;
                     using (var workbook = new XLWorkbook(memoria))
                     {
@@ -584,6 +549,7 @@ namespace SigesTI.Web.Pages
             }
         }
 
+        // busca el nombre del excel en el personal de soporte, si no lo encuentra deja el del excel
         private string NormalizarEjecutivo(string nombreExcel, List<string> personalSoporte)
         {
             if (string.IsNullOrWhiteSpace(nombreExcel)) return string.Empty;
@@ -603,7 +569,7 @@ namespace SigesTI.Web.Pages
             return nombreExcel;
         }
 
-        // Quita "Ing." y "Lic." del nombre para poder compararlo
+        // quita Ing. y Lic. para poder comparar
         private string QuitarTitulo(string nombre)
         {
             return nombre.ToLower()
@@ -616,7 +582,7 @@ namespace SigesTI.Web.Pages
             if (input.Archivo == null || input.Archivo.Length == 0)
                 return new JsonResult(new { exito = false, mensaje = "Por favor selecciona un archivo." });
 
-            // ClosedXML solo puede leer .xlsx
+            // ClosedXML solo lee .xlsx
             var extension = Path.GetExtension(input.Archivo.FileName).ToLower();
             if (extension != ".xlsx")
                 return new JsonResult(new { exito = false, mensaje = "El archivo debe tener formato .xlsx. Si es .xls, ábrelo en Excel y guárdalo como .xlsx." });
@@ -632,6 +598,7 @@ namespace SigesTI.Web.Pages
             var campanaExistente = await _context.CampanaRenovacion
                 .FirstOrDefaultAsync(c => c.Mes == input.Mes && c.Anio == input.Anio);
 
+            // si ya hay campaña de ese mes se pide confirmar antes de sobrescribir
             if (campanaExistente != null && !input.ConfirmarSobrescritura)
             {
                 string nombreMes = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(input.Mes);
@@ -672,6 +639,7 @@ namespace SigesTI.Web.Pages
                                 continue;
                             }
 
+                            // si la empresa esta combinada, todas esas filas son del mismo cliente
                             int numFilasBloque = 1;
                             if (celdaEmpresa.IsMerged())
                             {
@@ -697,6 +665,7 @@ namespace SigesTI.Web.Pages
                                 string sysSub = ObtenerTextoCelda(worksheet.Cell(filaActual, 7));
                                 string serieSub = ObtenerTextoCelda(worksheet.Cell(filaActual, 8));
 
+                                // si no trae sistema se deduce por la serie
                                 if (string.IsNullOrWhiteSpace(sysSub) && !string.IsNullOrWhiteSpace(serieSub))
                                 {
                                     sysSub = SistemasCampana.DeducirPorSerie(serieSub);
@@ -752,7 +721,7 @@ namespace SigesTI.Web.Pages
                     }
                 }
 
-                // Transacción: si algo falla, no se borra la campaña anterior
+                // si algo falla no se borra la campaña anterior
                 using (var transaccion = await _context.Database.BeginTransactionAsync())
                 {
                     if (campanaExistente != null)
@@ -830,12 +799,11 @@ namespace SigesTI.Web.Pages
 
             string estatusNuevo = string.IsNullOrWhiteSpace(nuevoEstatus) ? detalle.Estatus : NormalizarEstatus(nuevoEstatus);
 
-            // Se quita la etiqueta para trabajar solo con los comentarios
             historial = QuitarEncuestaAtendida(historial);
 
             if (texto != "")
             {
-                // Solo se revisa el último bloque para saber si ya hay notas de hoy
+                // si el ultimo bloque ya es de hoy la nota va abajo, si no se abre otro bloque con la fecha
                 string ultimoBloque = historial.Split("\n\n").Last();
 
                 if (historial == "")

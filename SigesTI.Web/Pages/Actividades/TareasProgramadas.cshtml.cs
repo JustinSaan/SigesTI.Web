@@ -33,7 +33,6 @@ namespace SigesTI.Web.Pages.Actividades
         public List<int> AniosCampana { get; set; } = new();
 
         public string RolUsuario { get; set; } = string.Empty;
-        public string NombreUsuarioSesion { get; set; } = string.Empty;
 
         [BindProperty]
         public TareaInputModel TareaInput { get; set; } = new();
@@ -83,7 +82,6 @@ namespace SigesTI.Web.Pages.Actividades
                       ?? string.Empty;
 
             RolUsuario = rol;
-            NombreUsuarioSesion = nombreUsuario;
 
             return (userId, nombreUsuario, rol);
         }
@@ -105,18 +103,14 @@ namespace SigesTI.Web.Pages.Actividades
         {
             var queryTareas = _context.TareasProgramadas.AsNoTracking().AsQueryable();
 
-            if (!FiltroFechaInicio.HasValue && !FiltroFechaFin.HasValue)
-            {
-                
-            }
-            else
+            if (FiltroFechaInicio.HasValue || FiltroFechaFin.HasValue)
             {
                 bool soloFechaSolicitud = FiltroFechaInicio.HasValue && !FiltroFechaFin.HasValue;
                 bool soloFechaRealizacion = !FiltroFechaInicio.HasValue && FiltroFechaFin.HasValue;
 
                 if (soloFechaSolicitud)
                 {
-                    // Filtrar exclusivamente por el día exacto de la Fecha de Solicitud
+                    // solo fecha de solicitud: ese dia exacto
                     var diaInicio = FiltroFechaInicio.Value.Date;
                     var diaFin = diaInicio.AddDays(1).AddTicks(-1);
 
@@ -124,7 +118,7 @@ namespace SigesTI.Web.Pages.Actividades
                 }
                 else if (soloFechaRealizacion)
                 {
-                    // Filtrar exclusivamente por el día exacto de la Fecha de Realización
+                    // solo fecha de realizacion: ese dia exacto
                     var diaInicio = FiltroFechaFin.Value.Date;
                     var diaFin = diaInicio.AddDays(1).AddTicks(-1);
 
@@ -132,9 +126,9 @@ namespace SigesTI.Web.Pages.Actividades
                 }
                 else
                 {
-                    // Rango completo habitual (Fecha Inicio y Fecha Fin proporcionadas)
-                    var inicio = FiltroFechaInicio ?? DateTime.MinValue;
-                    var fin = FiltroFechaFin.HasValue ? FiltroFechaFin.Value.Date.AddDays(1).AddTicks(-1) : DateTime.MaxValue;
+                    // las dos fechas: rango completo
+                    var inicio = FiltroFechaInicio.Value.Date;
+                    var fin = FiltroFechaFin.Value.Date.AddDays(1).AddTicks(-1);
 
                     queryTareas = queryTareas.Where(t =>
                         (t.FechaSolicitud >= inicio && t.FechaSolicitud <= fin) ||
@@ -184,7 +178,7 @@ namespace SigesTI.Web.Pages.Actividades
 
             SelectPersonal = new SelectList(personalList, "Nombre", "Nombre");
 
-            // Persona Asignada: solo el personal del área de Soporte Técnico
+            // solo el personal de Soporte Tecnico
             var personalSoporte = await _context.Personal
                 .AsNoTracking()
                 .Where(p => p.Activo == true && (p.Area == "Soporte Técnico" || p.Area == "Soporte Tecnico"))
@@ -194,7 +188,7 @@ namespace SigesTI.Web.Pages.Actividades
 
             SelectUsuarios = new SelectList(personalSoporte, "Id", "Nombre");
 
-            // Años con campañas cargadas + el año actual
+            // años con campaña + el actual
             AniosCampana = await _context.CampanaRenovacion
                 .Select(c => c.Anio)
                 .Distinct()
@@ -218,7 +212,7 @@ namespace SigesTI.Web.Pages.Actividades
                 });
             }
 
-            // Id = 0 es una tarea nueva; si no, es una edición
+            // Id = 0 es nueva, si no es edicion
             var accion = TareaInput.Id == 0 ? Accion.Crear : Accion.Editar;
             if (!await _permisos.PuedeAsync(Modulos.TareasGenerales, accion))
             {
@@ -232,6 +226,7 @@ namespace SigesTI.Web.Pages.Actividades
 
             try
             {
+                // -1 = tipo nuevo escrito a mano, si ya existe con ese nombre se usa el que hay
                 if (TareaInput.TipoTareaId == -1)
                 {
                     string nombreTipoLimpio = TareaInput.NuevoTipo.Trim();
@@ -294,6 +289,7 @@ namespace SigesTI.Web.Pages.Actividades
                         existente.Objetivo = TareaInput.Objetivo;
                         existente.Estatus = estatusFinal;
 
+                        // la fecha de realizacion solo existe si esta Resuelta
                         if (estatusFinal.Equals("Resuelta", StringComparison.OrdinalIgnoreCase))
                         {
                             existente.FechaRealizacion = TareaInput.FechaRealizacion ?? existente.FechaRealizacion ?? DateTime.Today;
@@ -303,6 +299,7 @@ namespace SigesTI.Web.Pages.Actividades
                             existente.FechaRealizacion = null;
                         }
 
+                        // el comentario nuevo va arriba con la fecha y quien lo agrego
                         if (!string.IsNullOrWhiteSpace(TareaInput.NuevoComentario))
                         {
                             var fechaHora = DateTime.Now.ToString("dd/MM/yyyy hh:mm:ss tt");
@@ -341,7 +338,7 @@ namespace SigesTI.Web.Pages.Actividades
             var tarea = await _context.TareasProgramadas.FindAsync(id);
             if (tarea == null) return NotFound();
 
-            // El nombre se usa si la persona asignada ya no es de Soporte Técnico (tareas antiguas)
+            // el nombre sirve si la persona ya no es de Soporte (tareas antiguas)
             string? personaAsignadaNombre = await _context.Personal
                 .Where(p => p.Id == tarea.PersonaAsignadaId)
                 .Select(p => p.Nombre)
@@ -421,6 +418,7 @@ namespace SigesTI.Web.Pages.Actividades
                 var tarea = await _context.TareasProgramadas.FindAsync(id);
                 if (tarea == null) return NotFound();
 
+                // una tarea resuelta solo la puede borrar un Admin
                 if (tarea.Estatus == "Resuelta" && rol != Roles.Admin)
                 {
                     return new JsonResult(new { success = false, message = "No tienes permisos para eliminar tareas marcadas como resueltas." });
@@ -437,11 +435,7 @@ namespace SigesTI.Web.Pages.Actividades
             }
         }
 
-        /* ================================================================
-           DESCARGAR PDF
-           tareasprogramadas.js manda lo que se ve en la vista previa (en JSON)
-           y se arma en TareasProgramadasPdf.cs con QuestPDF.
-           ================================================================ */
+        // el js manda en JSON lo que se ve en la vista previa
         [Permiso(Accion.Exportar)]
         public IActionResult OnPostPdf(string datos)
         {

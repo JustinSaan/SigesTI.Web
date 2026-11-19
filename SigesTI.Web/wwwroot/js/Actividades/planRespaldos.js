@@ -1,16 +1,10 @@
 ﻿"use strict";
 
-// ==========================================
-// 1. OBTENER TOKEN DE VERIFICACIÓN
-// ==========================================
 function getAntiForgeryToken() {
     const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
     return tokenInput ? tokenInput.value : '';
 }
 
-// ==========================================
-// 2. INICIALIZACIÓN DE TOOLTIPS Y EVENTOS
-// ==========================================
 document.addEventListener('DOMContentLoaded', function () {
     inicializarDragAndDrop();
     aplicarColoresAreas();
@@ -18,18 +12,13 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('selectEstadoEquipoNuevo')?.addEventListener('change', alternarFechasNuevo);
     document.getElementById('selectEstadoEquipoEditar')?.addEventListener('change', alternarFechasEditar);
 
-    // Inicializar tooltips de Bootstrap para los mensajes flotantes de respaldo
     var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
     });
 });
 
-// ==========================================
-// 3. CARGA DINÁMICA DE EJECUTIVOS POR ÁREA
-// ==========================================
-// ===== MODIFICADO (Plan de Respaldos): opción "Otro (escribir nombre)" para ejecutivos que no están en Personal =====
-// tipo = 'Nuevo' o 'Editar' (sufijo de los ids del modal)
+// ejecutivos por area, con la opcion "Otro (escribir nombre)" para quien no esta en Personal
 async function cargarEjecutivos(tipo, personalIdSeleccionado = null, ejecutivoManual = '') {
     const areaSelect = document.getElementById(`selectArea${tipo}`);
     const selectEjecutivo = document.getElementById(`selectEjecutivo${tipo}`);
@@ -40,14 +29,14 @@ async function cargarEjecutivos(tipo, personalIdSeleccionado = null, ejecutivoMa
     const area = areaSelect.value;
     selectEjecutivo.innerHTML = '<option value="">Sin Ejecutivo Asignado</option>';
 
-    // La opción "manual" siempre está disponible, aunque no haya área seleccionada
+    // "Otro" siempre esta aunque no haya area
     const opcionManual = document.createElement('option');
     opcionManual.value = 'manual';
     opcionManual.textContent = 'Otro (escribir nombre)...';
     selectEjecutivo.appendChild(opcionManual);
     selectEjecutivo.disabled = false;
 
-    // Si el equipo ya tenía un nombre escrito a mano, se deja seleccionado "Otro" con ese nombre
+    // si el equipo tenia un nombre a mano queda seleccionado "Otro" con ese nombre
     if (txtManual) txtManual.value = ejecutivoManual || '';
     if (!personalIdSeleccionado && ejecutivoManual) selectEjecutivo.value = 'manual';
     alternarEjecutivoManual(tipo);
@@ -67,14 +56,14 @@ async function cargarEjecutivos(tipo, personalIdSeleccionado = null, ejecutivoMa
             if (personalIdSeleccionado && e.id == personalIdSeleccionado) {
                 option.selected = true;
             }
-            selectEjecutivo.insertBefore(option, opcionManual); // la opción "Otro" queda al final
+            selectEjecutivo.insertBefore(option, opcionManual);
         });
     } catch (error) {
         console.error('Error al cargar ejecutivos:', error);
     }
 }
 
-// Muestra la caja de texto del nombre solo cuando se elige "Otro (escribir nombre)"
+// la caja del nombre solo se ve con "Otro"
 function alternarEjecutivoManual(tipo) {
     const selectEjecutivo = document.getElementById(`selectEjecutivo${tipo}`);
     const txtManual = document.getElementById(`txtEjecutivoManual${tipo}`);
@@ -88,7 +77,7 @@ function alternarEjecutivoManual(tipo) {
     }
 }
 
-// Regresa lo que se manda al servidor: el id de Personal o el nombre escrito a mano (nunca los dos)
+// se manda el id de Personal o el nombre a mano, nunca los dos
 function obtenerEjecutivoSeleccionado(tipo) {
     const valor = document.getElementById(`selectEjecutivo${tipo}`).value;
     const nombreManual = document.getElementById(`txtEjecutivoManual${tipo}`).value.trim();
@@ -98,11 +87,7 @@ function obtenerEjecutivoSeleccionado(tipo) {
     }
     return { personalId: valor ? parseInt(valor) : null, ejecutivoManual: null };
 }
-// ===== FIN MODIFICADO =====
 
-// ==========================================
-// 4. ALTERNAR VISIBILIDAD DE FECHAS
-// ==========================================
 function alternarFechasNuevo() {
     const estadoSelect = document.getElementById('selectEstadoEquipoNuevo');
     const contFechas = document.getElementById('contenedorSeccionFechasNuevo');
@@ -133,9 +118,6 @@ function alternarFechasEditar() {
     }
 }
 
-// ==========================================
-// 5. ABRIR MODAL DESDE FILA
-// ==========================================
 function abrirModalEditarDesdeFila(elemento) {
     const tr = elemento.closest('tr');
     if (!tr || !tr.dataset.id) return;
@@ -185,9 +167,7 @@ function abrirModalEditarDesdeFila(elemento) {
     modal.show();
 }
 
-// ==========================================
-// 6. GESTIÓN DE FECHAS Y ESTATUS CON SWEETALERT
-// ==========================================
+// fechas y estatus de cada respaldo
 function cargarFechaSeleccionadaParaEditar() {
     const select = document.getElementById('selectFechaProgramacion');
     const divFecha = document.getElementById('divEditarFechaDirecta');
@@ -444,7 +424,6 @@ async function agregarFechaAEquipoExistente() {
         console.error(e);
     }
 }
-// ===== NUEVO (Plan de Respaldos): eliminar equipo desde el modal de edición =====
 async function eliminarEquipo() {
     const equipoId = document.getElementById('txtEquipoIdEditar').value;
     const hostname = document.getElementById('txtHostnameEditar').value.trim();
@@ -487,15 +466,11 @@ async function eliminarEquipo() {
         console.error(e);
     }
 }
-// ===== FIN NUEVO =====
 
-// ==========================================
-// 7. CONSULTA DE RESPALDOS (MODAL) - CALENDARIO
-// ===== MODIFICADO (Plan de Respaldos): filtrado automático (sin botón Filtrar) y vista de calendario =====
-// ==========================================
+// consulta de respaldos: calendario que se filtra solo al cambiar algo
 const NOMBRES_MESES = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
-// Colores e iconos de cada estatus (el orden aquí es el orden del resumen de arriba del calendario)
+// el orden de aqui es el orden del resumen de arriba del calendario
 const ESTATUS_CALENDARIO = {
     'Realizado': { clase: 'chip-realizado', icono: 'bi-check-circle-fill', plural: 'Realizados' },
     'En Curso': { clase: 'chip-encurso', icono: 'bi-clock-history', plural: 'En Curso' },
@@ -503,7 +478,7 @@ const ESTATUS_CALENDARIO = {
     'Atrasado': { clase: 'chip-atrasado', icono: 'bi-exclamation-triangle-fill', plural: 'Atrasados' }
 };
 
-// Cuántos respaldos se ven por día antes de mostrar el botón "+N más"
+// respaldos visibles por dia antes del boton "+N mas"
 const MAX_CHIPS_POR_DIA = 3;
 
 let consultaRespaldosActual = 0;
@@ -517,7 +492,7 @@ function escaparHtml(texto) {
         .replace(/'/g, '&#39;');
 }
 
-// Llena el filtro de Ejecutivo con los ejecutivos de la tabla principal (solo los del área elegida, si hay una)
+// ejecutivos de la tabla principal, solo los del area elegida si hay una
 function cargarEjecutivosFiltroConsulta() {
     const areaSeleccionada = document.getElementById('filtroConsultaArea').value.toLowerCase();
     const selectEjecutivo = document.getElementById('filtroConsultaEjecutivo');
@@ -561,7 +536,7 @@ async function ejecutarFiltroConsultaRespaldos() {
         if (!response.ok) throw new Error('Error al consultar respaldos');
 
         const respaldos = await response.json();
-        if (idConsulta !== consultaRespaldosActual) return; // Llegó una consulta más reciente
+        if (idConsulta !== consultaRespaldosActual) return; // ya llego una consulta mas reciente, esta se ignora
 
         dibujarCalendarioRespaldos(anio, mes, respaldos, !!personalId);
     } catch (error) {
@@ -578,7 +553,7 @@ function dibujarCalendarioRespaldos(anio, mes, respaldos, ejecutivoSeleccionado)
     });
 
     const diasEnMes = new Date(anio, mes, 0).getDate();
-    const primerDiaSemana = (new Date(anio, mes - 1, 1).getDay() + 6) % 7; // 0 = Lunes
+    const primerDiaSemana = (new Date(anio, mes - 1, 1).getDay() + 6) % 7; // 0 = lunes
     const hoy = new Date();
 
     document.getElementById('lblMesCalendario').textContent = `${NOMBRES_MESES[mes]} ${anio}`;
@@ -595,7 +570,7 @@ function dibujarCalendarioRespaldos(anio, mes, respaldos, ejecutivoSeleccionado)
 
     for (let dia = 1; dia <= diasEnMes; dia++) {
         const esHoy = hoy.getFullYear() === anio && hoy.getMonth() + 1 === mes && hoy.getDate() === dia;
-        const diaSemana = (primerDiaSemana + dia - 1) % 7; // 5 = Sábado, 6 = Domingo
+        const diaSemana = (primerDiaSemana + dia - 1) % 7; // 5 = sabado, 6 = domingo
         const clases = 'cal-dia' + (esHoy ? ' cal-hoy' : '') + (diaSemana >= 5 ? ' cal-finde' : '');
         const respaldosDelDia = respaldosPorDia[dia] || [];
 
@@ -603,13 +578,13 @@ function dibujarCalendarioRespaldos(anio, mes, respaldos, ejecutivoSeleccionado)
 
         respaldosDelDia.forEach((r, indice) => {
             const estatus = ESTATUS_CALENDARIO[r.estatus] || ESTATUS_CALENDARIO['Pendiente'];
-            // Con un ejecutivo filtrado se muestra el estatus; sin filtro, el nombre del ejecutivo
+            // con ejecutivo filtrado se ve el estatus, sin filtro el nombre del ejecutivo
             const texto = ejecutivoSeleccionado ? r.estatus : r.ejecutivo;
-            // Detalle del tooltip (se escapa cada dato porque el tooltip acepta HTML)
+            // se escapa cada dato porque el tooltip acepta HTML
             const detalle = `<b>${escaparHtml(r.estatus)}</b> - ${escaparHtml(r.ejecutivo)} (${escaparHtml(r.area)})`
                 + `<br/>Equipo: ${escaparHtml(r.hostname)} (${escaparHtml(r.ip)})`
                 + (r.observaciones ? `<br/>Observaciones: ${escaparHtml(r.observaciones)}` : '');
-            // Los que pasan del máximo se ocultan hasta que se da clic en "+N más"
+            // los que pasan del maximo se ocultan hasta dar clic en "+N mas"
             const oculto = indice >= MAX_CHIPS_POR_DIA ? ' chip-oculto' : '';
 
             html += `<div class="chip-cal ${estatus.clase}${oculto}" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="${escaparHtml(detalle)}">`
@@ -635,7 +610,6 @@ function dibujarCalendarioRespaldos(anio, mes, respaldos, ejecutivoSeleccionado)
     activarTooltipsCalendario();
 }
 
-// Resumen de arriba: cuántos respaldos hay de cada estatus en el mes
 function dibujarResumenCalendario(respaldos) {
     const resumen = document.getElementById('resumenCalendario');
     let html = '';
@@ -648,14 +622,13 @@ function dibujarResumenCalendario(respaldos) {
     resumen.innerHTML = html;
 }
 
-// Muestra / oculta los respaldos extra de un día ("+N más" / "Ver menos")
 function alternarChipsDia(boton) {
     const dia = boton.closest('.cal-dia');
     const expandido = dia.classList.toggle('cal-expandido');
     boton.textContent = expandido ? 'Ver menos' : `+${boton.dataset.restantes} más`;
 }
 
-// Tooltips de Bootstrap del calendario (se quitan antes de redibujar para que no queden "colgados")
+// se quitan antes de redibujar para que no se queden colgados
 function activarTooltipsCalendario() {
     document.querySelectorAll('#calendarioRespaldos [data-bs-toggle="tooltip"]').forEach(el => {
         new bootstrap.Tooltip(el, { customClass: 'tooltip-respaldo', container: '#modalConsultarRespaldos' });
@@ -668,7 +641,6 @@ function limpiarTooltipsCalendario() {
     });
 }
 
-// Flechas ‹ ›: avanza o retrocede un mes (cambia de año si hace falta)
 function cambiarMesConsulta(cambio) {
     const selectAnio = document.getElementById('filtroConsultaAnio');
     const selectMes = document.getElementById('filtroConsultaMes');
@@ -677,7 +649,6 @@ function cambiarMesConsulta(cambio) {
     seleccionarMesConsulta(fecha.getFullYear(), fecha.getMonth() + 1);
 }
 
-// Botón "Hoy": regresa al mes actual
 function irAMesActualConsulta() {
     const hoy = new Date();
     seleccionarMesConsulta(hoy.getFullYear(), hoy.getMonth() + 1);
@@ -686,7 +657,7 @@ function irAMesActualConsulta() {
 function seleccionarMesConsulta(anio, mes) {
     const selectAnio = document.getElementById('filtroConsultaAnio');
 
-    // Si el año no está en la lista (por navegar con las flechas), se agrega
+    // si el año no esta en la lista (por las flechas) se agrega
     if (!Array.from(selectAnio.options).some(o => o.value === String(anio))) {
         const option = document.createElement('option');
         option.value = anio;
@@ -706,7 +677,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const modalConsulta = document.getElementById('modalConsultarRespaldos');
     if (!modalConsulta) return;
 
-    // El año y mes actuales ya vienen seleccionados desde la vista
     cargarEjecutivosFiltroConsulta();
 
     document.getElementById('filtroConsultaArea').addEventListener('change', function () {
@@ -717,16 +687,11 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById(id).addEventListener('change', ejecutarFiltroConsultaRespaldos);
     });
 
-    // Al abrir el modal se carga el calendario con los filtros actuales
     modalConsulta.addEventListener('shown.bs.modal', ejecutarFiltroConsultaRespaldos);
-    // Al cerrar se quitan los tooltips para que no se queden visibles
+    // al cerrar se quitan los tooltips para que no se queden visibles
     modalConsulta.addEventListener('hide.bs.modal', limpiarTooltipsCalendario);
 });
-// ===== FIN MODIFICADO =====
 
-// ==========================================
-// 8. DRAG & DROP Y COLORES DE ÁREA
-// ==========================================
 function inicializarDragAndDrop() {
     const el = document.getElementById('tablaEquiposBody');
     if (!el || typeof Sortable === 'undefined') return;
@@ -735,8 +700,7 @@ function inicializarDragAndDrop() {
         handle: '.drag-handle',
         animation: 150,
         ghostClass: 'sortable-ghost',
-        // forceFallback hace que Sortable mueva la fila con el mouse (no con el arrastre nativo del navegador),
-        // así sí se puede mostrar el cursor de "mano agarrando" mientras se arrastra
+        // forceFallback para poder mostrar el cursor de mano agarrando al arrastrar
         forceFallback: true,
         onStart: function () {
             document.body.classList.add('arrastrando-fila');
@@ -760,9 +724,7 @@ function inicializarDragAndDrop() {
     });
 }
 
-// ==========================================
-// 8. ASIGNACIÓN DINÁMICA DE CLASES POR ÁREA
-// ==========================================
+// color de cada area, igual que en Administracion de Personal
 function aplicarColoresAreas() {
     const badges = document.querySelectorAll('.badge-area-sigest');
 
@@ -783,24 +745,3 @@ function aplicarColoresAreas() {
         badge.classList.add(clase);
     });
 }
-
-// ==========================================
-// 9. EXPONER FUNCIONES A WINDOW
-// (los eventos de inicio están en la sección 2)
-// ==========================================
-window.cargarEjecutivos = cargarEjecutivos;
-window.abrirModalEditarDesdeFila = abrirModalEditarDesdeFila;
-window.cargarFechaSeleccionadaParaEditar = cargarFechaSeleccionadaParaEditar;
-window.guardarCambioFechaIndividual = guardarCambioFechaIndividual;
-window.agregarCampoFechaNuevo = agregarCampoFechaNuevo;
-window.guardarNuevoEquipo = guardarNuevoEquipo;
-window.evaluarEstadoProgramacion = evaluarEstadoProgramacion;
-window.guardarEstatusRespaldo = guardarEstatusRespaldo;
-window.guardarEdicionEquipo = guardarEdicionEquipo;
-window.agregarFechaAEquipoExistente = agregarFechaAEquipoExistente;
-window.ejecutarFiltroConsultaRespaldos = ejecutarFiltroConsultaRespaldos;
-window.alternarEjecutivoManual = alternarEjecutivoManual;
-window.eliminarEquipo = eliminarEquipo;
-window.cambiarMesConsulta = cambiarMesConsulta;
-window.irAMesActualConsulta = irAMesActualConsulta;
-window.alternarChipsDia = alternarChipsDia;

@@ -27,14 +27,14 @@ namespace SigesTI.Web.Pages.Actividades
         public IList<Ticket> ListaTickets { get; set; } = new List<Ticket>();
         public IList<Cliente> ListaClientes { get; set; } = new List<Cliente>();
         public IList<PersonalModel> ListaEjecutivosSoporte { get; set; } = new List<PersonalModel>();
-        // Catálogo completo: se usa para los colores de los tickets
+        // catalogo completo, se usa para los colores de los tickets
         public IList<SistemaTicket> Sistemas { get; set; } = new List<SistemaTicket>();
 
-        // Los que se pueden elegir al registrar un ticket
+        // los que se pueden elegir al registrar un ticket
         public IEnumerable<SistemaTicket> SistemasParaElegir => Sistemas.Where(s => s.DisponibleEnTickets);
 
-        // Columnas de los indicadores y opciones del filtro: los que se pueden elegir
-        // más los que tienen tickets en la fecha consultada (aunque ya estén deshabilitados o eliminados)
+        // columnas de los indicadores y opciones del filtro: los que se pueden elegir
+        // mas los que tienen tickets ese dia aunque ya esten deshabilitados o eliminados
         public List<SistemaTicket> SistemasDelReporte { get; set; } = new List<SistemaTicket>();
         public IEnumerable<SistemaTicket> SistemasExternos => SistemasDelReporte.Where(s => !s.Interno);
         public IEnumerable<SistemaTicket> SistemasInternos => SistemasDelReporte.Where(s => s.Interno);
@@ -50,7 +50,7 @@ namespace SigesTI.Web.Pages.Actividades
         [BindProperty(SupportsGet = true)]
         public string? FiltroSistema { get; set; }
 
-        // Busca por número de ticket, nombre o clave de cliente en todas las fechas
+        // busca por numero de ticket, nombre o clave de cliente en todas las fechas
         [BindProperty(SupportsGet = true)]
         public string? Busqueda { get; set; }
 
@@ -63,11 +63,7 @@ namespace SigesTI.Web.Pages.Actividades
             await CargarAsync();
         }
 
-        /* ================================================================
-           DESCARGAR PDF
-           Se arma en ReporteTicketsPdf.cs con QuestPDF con los mismos datos de la página.
-           Es POST para poder mandar los puntos relevantes escritos.
-           ================================================================ */
+        // es POST para poder mandar los puntos relevantes escritos
         [Permiso(Accion.Exportar)]
         public async Task<IActionResult> OnPostPdfAsync(string? puntosRelevantes)
         {
@@ -96,17 +92,16 @@ namespace SigesTI.Web.Pages.Actividades
             var inicioDia = FechaReporte.Value.Date;
             var finDia = inicioDia.AddDays(1);
 
-            // LÓGICA DE VISIBILIDAD DE TICKETS SEGÚN LA FECHA CONSULTADA (inicioDia)
+            // tickets que se ven en la fecha consultada:
             var query = _context.Tickets
                 .Where(t => t.Activo && (
-                    // 1. Tickets creados/abiertos en la fecha consultada
+                    // 1. los que entraron ese dia
                     (t.FechaEntrada >= inicioDia && t.FechaEntrada < finDia) ||
 
-                    // 2. Tickets cuya FECHA DE SOLUCIÓN sea la fecha consultada (sin importar cuándo se abrieron)
+                    // 2. los que se solucionaron ese dia, sin importar cuando entraron
                     (t.FechaSolucion.HasValue && t.FechaSolucion.Value >= inicioDia && t.FechaSolucion.Value < finDia) ||
 
-                    // 3. Tickets que se abrieron ANTES del día consultado y que en ese día AÚN SEGUÍAN "En curso"
-                    // (Si ya se cerraron, solo aplican si su FechaSolucion fue posterior al día consultado)
+                    // 3. los que entraron antes y ese dia seguian en curso
                     (t.FechaEntrada < inicioDia && (
                         t.Estatus == "En curso" ||
                         (t.FechaSolucion.HasValue && t.FechaSolucion.Value >= finDia)
@@ -122,7 +117,6 @@ namespace SigesTI.Web.Pages.Actividades
                 .ThenByDescending(t => t.FechaEntrada)
                 .ToListAsync();
 
-            // Separación para los indicadores del panel superior
             var ticketsDelDia = ListaTickets
                 .Where(t => t.FechaEntrada >= inicioDia && t.FechaEntrada < finDia)
                 .ToList();
@@ -149,7 +143,7 @@ namespace SigesTI.Web.Pages.Actividades
                 EnCurso = ConcentradoSistemas.Sum(c => c.EnCurso)
             };
 
-            // Con búsqueda, indicadores y gráficas siguen siendo del día; solo el Detalle muestra los resultados
+            // con busqueda los indicadores y graficas siguen siendo del dia, solo el detalle cambia
             if (EnBusqueda)
             {
                 ListaTickets = await BuscarTicketsAsync(Busqueda!.Trim(), clientes);
@@ -171,11 +165,12 @@ namespace SigesTI.Web.Pages.Actividades
                 .Distinct()
                 .ToList();
 
+            // los que se pueden elegir mas los que ya se usaron aunque esten deshabilitados
             var lista = Sistemas
                 .Where(s => s.DisponibleEnTickets || nombres.Contains(s.Nombre.ToUpper()))
                 .ToList();
 
-            // Los que ya no están en el catálogo van al final, en gris
+            // los que ya no estan en el catalogo van al final, en gris
             foreach (var nombre in nombres.OrderBy(n => n))
             {
                 if (SistemaTicket.Buscar(Sistemas, nombre) == null)
@@ -195,6 +190,7 @@ namespace SigesTI.Web.Pages.Actividades
             return query;
         }
 
+        // tambien encuentra los tickets por la clave o el nombre del cliente del catalogo
         private async Task<List<Ticket>> BuscarTicketsAsync(string termino, List<Cliente> clientes)
         {
             var terminoMayus = termino.ToUpper();
@@ -220,20 +216,13 @@ namespace SigesTI.Web.Pages.Actividades
             return _clavesPorNombre.TryGetValue(nombre, out var clave) ? clave : "";
         }
 
-        // "451-0 KENWORTH MEXICANA"; si el cliente no está en el catálogo solo muestra el nombre
-        public string ClienteConClave(string? nombreCliente)
-        {
-            var clave = ClaveCliente(nombreCliente);
-            return clave == "" ? nombreCliente ?? "" : $"{clave} {nombreCliente}";
-        }
-
-        // Clase CSS de la insignia del sistema; un sistema que ya no está en el catálogo se ve gris
+        // si el sistema ya no esta en el catalogo se ve gris
         public string ClaseSistema(string? sistema)
         {
             return SistemaTicket.Buscar(Sistemas, sistema)?.ClaseCss ?? "badge-sistema-otro";
         }
 
-        // Estatus actual del ticket: si ya se cerró se ve "Cerrado" aunque se consulte una fecha anterior al cierre
+        // si ya se cerro se ve Cerrado aunque se consulte una fecha anterior al cierre
         public string EstatusActual(Ticket ticket)
         {
             return ticket.Estatus == "Cerrado" ? "Cerrado" : "En curso";
@@ -253,6 +242,7 @@ namespace SigesTI.Web.Pages.Actividades
                     Telefono = g.Count(t => t.Origen == "Llamada"),
                     Correo = g.Count(t => t.Origen == "Correo"),
                     Interno = g.Count(t => t.Origen == "Interno"),
+                    // en tiempo = se cerro y entro el mismo dia consultado, atrasado = entro antes
                     TiempoForma = g.Count(t => EstatusActual(t) == "Cerrado" && t.FechaEntrada.Date == inicioDia),
                     CerradosAtrasados = g.Count(t => EstatusActual(t) == "Cerrado" && t.FechaEntrada.Date < inicioDia),
                     EnCurso = g.Count(t => EstatusActual(t) == "En curso")
@@ -261,6 +251,7 @@ namespace SigesTI.Web.Pages.Actividades
                 .ToList();
         }
 
+        // el Admin edita todo, los demas solo sus tickets mientras no esten cerrados
         private bool PuedeEditar(Ticket ticket)
         {
             string rol = HttpContext.Session.GetString("Rol") ?? "";
@@ -325,6 +316,7 @@ namespace SigesTI.Web.Pages.Actividades
                 string personaReportoFinal = "";
                 bool seEscala = Escalado == "true" || Escalado == "1";
 
+                // "OTRO" = cliente nuevo, se da de alta junto con quien reporto
                 if (ClienteId == "OTRO" && !string.IsNullOrEmpty(NuevoNombreCliente))
                 {
                     var nuevoCliente = new Cliente
@@ -356,6 +348,7 @@ namespace SigesTI.Web.Pages.Actividades
                     if (clienteExistente != null)
                     {
                         nombreClienteFinal = clienteExistente.Nombre;
+                        // contacto nuevo: se guarda en los contactos del cliente
                         if (Reporto == "OTRO" && !string.IsNullOrEmpty(ReportoManual))
                         {
                             _context.ContactosCliente.Add(new ContactoCliente
@@ -448,6 +441,7 @@ namespace SigesTI.Web.Pages.Actividades
                     ticket.Escalado = seEscala;
                     ticket.AreaEscalada = seEscala ? AreaEscalada : null;
 
+                    // la fecha de solucion solo existe si esta Cerrado
                     if (Estatus == "Cerrado")
                     {
                         ticket.FechaSolucion = FechaSolucion?.Date ?? ticket.FechaSolucion?.Date ?? DateTime.Today;
@@ -488,7 +482,7 @@ namespace SigesTI.Web.Pages.Actividades
             public int CerradosAtrasados { get; set; }
             public int EnCurso { get; set; }
 
-            // Porcentaje de tickets cerrados que se atendieron el mismo día
+            // porcentaje de cerrados que se atendieron el mismo dia
             public int? PorcentajeEnTiempo
             {
                 get
@@ -507,7 +501,6 @@ namespace SigesTI.Web.Pages.Actividades
             public int Ajuste { get; set; }
             public int Mejora { get; set; }
 
-            // Tickets por sistema (nombre → cantidad)
             public Dictionary<string, int> PorSistema { get; set; } = new();
             public int Llamada { get; set; }
             public int Correo { get; set; }

@@ -1,9 +1,3 @@
-/* ==========================================================================
-   SISTEMAS DE TICKETS Y REQUERIMIENTOS (modal "Sistemas" de Control de acceso, solo Admin)
-   Las filas se ordenan arrastrándolas. Eliminar se guarda en ese momento;
-   los demás cambios (incluido deshabilitar) se guardan con "Guardar cambios".
-   ========================================================================== */
-
 document.addEventListener("DOMContentLoaded", function () {
     const modal = document.getElementById("modalSistemas");
     if (!modal) return;
@@ -78,7 +72,6 @@ function crearFilaSistema(sistema) {
     elegirTipoSistema(fila, sistema.interno ? "interno" : "externo");
     marcarActivoSistema(fila, sistema.activo !== false);
 
-    // Cada botón de uso se prende o apaga por separado
     fila.querySelector('[data-uso="tickets"]').classList.toggle("activo", sistema.enTickets !== false);
     fila.querySelector('[data-uso="requerimientos"]').classList.toggle("activo", sistema.enRequerimientos !== false);
     fila.querySelectorAll(".sis-uso button").forEach(boton =>
@@ -117,8 +110,7 @@ function elegirTipoSistema(fila, tipo) {
         boton.classList.toggle("activo", boton.dataset.tipo === tipo));
 }
 
-// Un sistema con tickets en curso no se puede deshabilitar ni eliminar.
-// Regresa true (y muestra el aviso) si los tiene. Se revisa con el nombre guardado, no con el que se está escribiendo.
+// se revisa con el nombre guardado, no con el que se esta escribiendo
 function avisarTicketsEnCurso(nombre, accion) {
     const enCurso = (window.ticketsEnCursoPorSistema || {})[(nombre || "").trim().toUpperCase()] || 0;
     if (enCurso === 0) return false;
@@ -130,7 +122,6 @@ function avisarTicketsEnCurso(nombre, accion) {
     return true;
 }
 
-// El cambio se guarda con "Guardar cambios", igual que el nombre, el tipo y los colores
 function marcarActivoSistema(fila, activo) {
     fila.classList.toggle("inactivo", !activo);
 
@@ -150,7 +141,7 @@ function confirmarEliminarSistema(fila) {
         textoConfirmar: "Sí, eliminar",
         textoCancelar: "Cancelar",
         alConfirmar: async function () {
-            // Una fila nueva todavía no existe en la base
+            // una fila nueva todavia no esta en la base
             if (id > 0) {
                 const resultado = await enviarSistemas("EliminarSistema", "idSistema=" + id, "application/x-www-form-urlencoded");
                 if (!resultado) return;
@@ -198,7 +189,6 @@ async function guardarSistemas() {
     window.location.reload();
 }
 
-// Envía al servidor; regresa false (y muestra el aviso) si algo falla
 async function enviarSistemas(handler, cuerpo, tipoContenido) {
     try {
         const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || "";
@@ -216,7 +206,7 @@ async function enviarSistemas(handler, cuerpo, tipoContenido) {
             return false;
         }
         return true;
-    } catch (err) {
+    } catch {
         mostrarError("No fue posible guardar los sistemas.");
         return false;
     }

@@ -2,7 +2,6 @@
     aplicarColoresTiposTarea();
     sincronizarScrollbars();
 
-    // 1. Botón Nueva Tarea
     const btnNuevaTarea = document.getElementById('btnNuevaTarea');
     if (btnNuevaTarea) {
         btnNuevaTarea.addEventListener('click', function () {
@@ -10,13 +9,12 @@
         });
     }
 
-    // 2. Control dinámico de Fecha de Realización en la Modal
+    // la fecha de realizacion solo se ve si esta Resuelta
     const ddlEstatusModal = document.getElementById('ddlEstatusModal');
     if (ddlEstatusModal) {
         ddlEstatusModal.addEventListener('change', evaluarEstadoFechaRealizacion);
     }
 
-    // 3. Switch de Comentarios Adicionales
     const switchActividades = document.getElementById('switchActividadesAdicionales');
     if (switchActividades) {
         switchActividades.addEventListener('change', function () {
@@ -28,7 +26,6 @@
         });
     }
 
-    // 4. Switch de Campaña de Renovación y combobox de Mes / Año
     const switchCampana = document.getElementById('switchCampanaRenovacion');
     if (switchCampana) {
         switchCampana.addEventListener('change', function () {
@@ -54,7 +51,6 @@
         ddlAnio.addEventListener('change', actualizarAvances);
     }
 
-    // 5. Agregar nuevo tipo de tarea
     const ddlTipo = document.getElementById('ddlTipo');
     if (ddlTipo) {
         ddlTipo.addEventListener('change', function () {
@@ -66,13 +62,11 @@
         });
     }
 
-    // 6. Submit Formulario Modal
     const formTarea = document.getElementById('formTarea');
     if (formTarea) {
         formTarea.addEventListener('submit', guardarTareaHandler);
     }
 
-    // 7. Clics en Filas (Editar Tarea)
     document.querySelectorAll('.fila-tarea').forEach(row => {
         row.addEventListener('click', function (e) {
             if (e.target.closest('select') || e.target.closest('button')) return;
@@ -81,7 +75,6 @@
         });
     });
 
-    // 8. Botones Editar y Eliminar
     document.querySelectorAll('.btn-editar-tarea').forEach(btn => {
         btn.addEventListener('click', function (e) {
             e.stopPropagation();
@@ -98,7 +91,7 @@
         });
     });
 
-    // 9. Cambio de Estatus en la Tabla (se guarda el valor anterior para regresarlo si falla)
+    // se guarda el estatus anterior para regresarlo si falla
     document.querySelectorAll('.ddl-estatus-tabla').forEach(select => {
         select.dataset.anterior = select.value;
         aplicarEstiloSelectEstatus(select);
@@ -109,14 +102,13 @@
         });
     });
 
-    // 10. Comentarios Adicionales
     cargarSoportesDelDia();
     const txtAreaSoportes = document.getElementById('txtSoportesInternos');
     if (txtAreaSoportes) {
         txtAreaSoportes.addEventListener('blur', guardarSoportesAuto);
     }
 
-    // 11. Filtros Automáticos
+    // filtros automaticos
     document.querySelectorAll('.filtro-auto').forEach(input => {
         input.addEventListener('change', aplicarFiltrosTabla);
         input.addEventListener('input', aplicarFiltrosTabla);
@@ -129,7 +121,6 @@
 
     aplicarFiltrosTabla();
 
-    // 12. Impresión Reporte
     const btnImprimir = document.getElementById('btnImprimirReporte');
     if (btnImprimir) {
         btnImprimir.addEventListener('click', abrirVistaPreviaImpresionTareas);
@@ -182,7 +173,7 @@ function limpiarFiltros() {
     const fSolicitud = document.getElementById('filtroFechaSolicitud');
     const fRealizacion = document.getElementById('filtroFechaRealizacion');
 
-    // Las fechas filtran en el servidor, así que hay que recargar la página sin ellas
+    // las fechas filtran en el servidor, hay que recargar sin ellas
     if ((fSolicitud && fSolicitud.value) || (fRealizacion && fRealizacion.value)) {
         window.location.href = window.location.pathname;
         return;
@@ -209,24 +200,20 @@ function aplicarFiltrosTabla() {
         const selectEstatus = row.querySelector('.ddl-estatus-tabla');
         const valEstatus = (selectEstatus ? selectEstatus.value : '').trim().toLowerCase();
 
-        // Obtenemos de forma segura las fechas de los atributos data-fecha
         const valSolicitud = row.querySelector('.text-fechasolicitud')?.getAttribute('data-fecha') || '';
         const valRealizacion = row.querySelector('.text-fechareal')?.getAttribute('data-fecha') || '';
 
-        // Texto completo de la fila para la búsqueda general (abarca nombre, tipo, personal, observaciones, etc.)
         const textoFila = row.innerText.toLowerCase();
 
-        // 1. Búsqueda general por palabras (permite buscar varias palabras ej. "Juan ESET")
+        // busqueda por palabras, cada una debe aparecer (ej. "Juan ESET")
         let cumpleGeneral = true;
         if (fGeneral !== '') {
             const palabras = fGeneral.split(/\s+/);
             cumpleGeneral = palabras.every(palabra => textoFila.includes(palabra));
         }
 
-        // 2. Filtro por Estatus
         let cumpleEstatus = !fEstatus || valEstatus === fEstatus;
 
-        // 3. Filtro por Fechas
         let cumpleFechas = true;
         if (hayFechasActivas) {
             if (fSolicitud && valSolicitud && valSolicitud < fSolicitud) {
@@ -236,21 +223,20 @@ function aplicarFiltrosTabla() {
                 cumpleFechas = false;
             }
 
-            // si hay texto en la búsqueda general, se muestran tareas de cualquier estatus
+            // con busqueda se ven tareas de cualquier estatus
         } else if (fGeneral === '') {
-            // Sin búsqueda: las tareas que solo se cargan para la búsqueda (Resueltas) quedan ocultas como antes
+            // sin busqueda las que solo se cargan para buscar (resueltas) quedan ocultas
             if (row.getAttribute('data-solo-busqueda') === 'true') {
                 cumpleFechas = false;
             }
 
-            // Si no hay fechas activas, oculta las resueltas antiguas por defecto para limpiar la vista diaria
+            // sin fechas se ocultan las resueltas de dias pasados
             const esResuelta = valEstatus === 'resuelta';
             if (esResuelta && valRealizacion !== hoy && valRealizacion !== '') {
                 cumpleFechas = false;
             }
         }
 
-        // Aplicar visibilidad final
         if (cumpleGeneral && cumpleEstatus && cumpleFechas) {
             row.classList.remove('d-none');
             visibles++;
@@ -259,7 +245,7 @@ function aplicarFiltrosTabla() {
         }
     });
 
-    // Mensaje cuando hay tareas pero ninguna coincide con los filtros
+    // mensaje cuando ninguna coincide con los filtros
     const rowSinResultados = document.getElementById('rowSinResultados');
     if (rowSinResultados) {
         if (filas.length > 0 && visibles === 0) rowSinResultados.classList.remove('d-none');
@@ -287,7 +273,7 @@ function cambiarEstatusTarea(id, nuevoEstatus, selectElement) {
     formData.append('id', id);
     formData.append('nuevoEstatus', nuevoEstatus);
 
-    // Si algo falla, el combobox regresa al estatus que tenía
+    // si falla el combo regresa al estatus que tenia
     const regresarEstatus = () => {
         selectElement.value = selectElement.dataset.anterior;
         aplicarEstiloSelectEstatus(selectElement);
@@ -313,7 +299,7 @@ function cambiarEstatusTarea(id, nuevoEstatus, selectElement) {
 
             const row = selectElement.closest('tr');
             if (row) {
-                // Al cambiar el estatus hoy, la tarea deja de ser "solo para búsqueda" y se queda visible
+                // al cambiar el estatus hoy la tarea se queda visible
                 row.setAttribute('data-solo-busqueda', 'false');
 
                 const tdFechaReal = row.querySelector('.text-fechareal');
@@ -370,7 +356,7 @@ function renderizarHistorial(contenedor, texto) {
         return;
     }
 
-    // Cada comentario empieza con "Agregado el: {fecha} Por: {usuario}" seguido del texto
+    // cada comentario empieza con "Agregado el: {fecha} Por: {usuario}"
     const bloques = texto.split(/(?=Agregado el: )/).map(b => b.trim()).filter(b => b !== '');
 
     bloques.forEach(bloque => {
@@ -407,7 +393,7 @@ function renderizarHistorial(contenedor, texto) {
     });
 }
 
-// Si la tarea es antigua y la persona asignada no es de Soporte Técnico, se agrega como opción temporal para no perderla
+// si la persona ya no es de Soporte (tareas antiguas) se agrega como opcion temporal para no perderla
 function establecerPersonaAsignada(id, nombre) {
     const ddlUsuario = document.getElementById('ddlUsuario');
     if (!ddlUsuario) return;
@@ -443,7 +429,7 @@ function abrirModalTarea(id) {
     const subtitulo = document.getElementById('modalTareaSubtitulo');
     const contHistorial = document.getElementById('contenedorHistorialComentarios');
 
-    // Una tarea existente solo se puede guardar si el rol tiene permiso de editar
+    // una tarea existente solo se guarda si el rol puede editar
     const contenedor = document.querySelector('.actividades-container');
     const puedeEditar = !contenedor || contenedor.dataset.puedeEditar !== 'false';
     const btnGuardar = document.getElementById('btnGuardarTarea');
@@ -514,7 +500,7 @@ function abrirModalTarea(id) {
 function guardarTareaHandler(e) {
     e.preventDefault();
 
-    // Si eligió "+ Agregar tipo..." tiene que escribir el nombre del nuevo tipo
+    // con "+ Agregar tipo..." tiene que escribir el nombre
     const ddlTipo = document.getElementById('ddlTipo');
     const txtNuevoTipo = document.getElementById('txtNuevoTipo');
     if (ddlTipo && ddlTipo.value === '-1' && txtNuevoTipo && txtNuevoTipo.value.trim() === '') {
@@ -700,7 +686,7 @@ function cargarAvancesCampana(mes, anio) {
 }
 
 function aplicarColoresTiposTarea() {
-    // Tipos conocidos con su color fijo
+    // tipos conocidos con color fijo
     const coloresFijos = {
         'Red': { bg: '#0f3d61', border: '#1d6fa5' },
         'Interno': { bg: '#3d2b0f', border: '#855b18' },
@@ -709,14 +695,14 @@ function aplicarColoresTiposTarea() {
         'Licenciamiento': { bg: '#521f3a', border: '#942b65' }
     };
 
-    // Tipos nuevos: el color sale del nombre, así siempre les toca el mismo
+    // tipos nuevos: el color sale del nombre para que siempre les toque el mismo
     const coloresExtra = [
-        { bg: '#0f4044', border: '#166e75' }, // Cyan
-        { bg: '#1e1b4b', border: '#4338ca' }, // Índigo
-        { bg: '#3a3f0f', border: '#6b7a1b' }, // Oliva
-        { bg: '#4a1d0f', border: '#9a3412' }, // Óxido
-        { bg: '#1e293b', border: '#64748b' }, // Gris pizarra
-        { bg: '#0c3b2e', border: '#0f766e' }  // Verde azulado
+        { bg: '#0f4044', border: '#166e75' },
+        { bg: '#1e1b4b', border: '#4338ca' },
+        { bg: '#3a3f0f', border: '#6b7a1b' },
+        { bg: '#4a1d0f', border: '#9a3412' },
+        { bg: '#1e293b', border: '#64748b' },
+        { bg: '#0c3b2e', border: '#0f766e' }
     ];
 
     document.querySelectorAll('.badge-tipo-tabla').forEach(badge => {
@@ -729,7 +715,7 @@ function aplicarColoresTiposTarea() {
             config = coloresExtra[suma % coloresExtra.length];
         }
 
-        // 'important' para ganarle a ".glass-panel span { background-color: transparent !important }"
+        // important para ganarle a .glass-panel span { background-color: transparent !important }
         badge.style.setProperty('background-color', config.bg, 'important');
         badge.style.setProperty('border-color', config.border, 'important');
     });
@@ -787,7 +773,7 @@ function abrirVistaPreviaImpresionTareas() {
     const tbodyPrint = document.getElementById('tbodyTareasPrint');
     const filasOriginales = document.querySelectorAll('#tablaTareasOriginal tbody tr.fila-tarea:not(.d-none)');
 
-    // Resumen del reporte: se cuenta cada estatus de las tareas que se van a imprimir
+    // resumen: cuantas tareas de cada estatus se van a imprimir
     const conteo = { 'Pendiente': 0, 'En Curso': 0, 'Resuelta': 0 };
     filasOriginales.forEach(tr => {
         const estatus = tr.querySelector('.ddl-estatus-tabla')?.value || 'Pendiente';
@@ -813,7 +799,6 @@ function abrirVistaPreviaImpresionTareas() {
                 const fechaMax = tr.querySelector('.text-fechasolicitud')?.innerText.trim() || '-';
                 const fechaReal = tr.querySelector('.text-fechareal')?.innerText.trim() || '-';
 
-                // Intenta obtener el objetivo desde el elemento con la clase .text-objetivo o desde el atributo data-objetivo de la fila
                 const elemObjetivo = tr.querySelector('.text-objetivo');
                 const objetivo = elemObjetivo ? elemObjetivo.innerText.trim() : (tr.getAttribute('data-objetivo') || '-');
 
@@ -826,7 +811,7 @@ function abrirVistaPreviaImpresionTareas() {
                 if (estatusText === 'Resuelta') badgeClass = 'badge-print-cerrado';
                 else if (estatusText === 'En Curso') badgeClass = 'badge-print-encurso';
 
-                // Se usa textContent para que el texto escrito por el usuario nunca se interprete como HTML
+                // textContent para que lo que escribe el usuario no se interprete como HTML
                 const celdas = [
                     [index, 'rep-col-num'],
                     [tarea, 'rep-col-tarea'],
@@ -865,7 +850,7 @@ function abrirVistaPreviaImpresionTareas() {
     }
 }
 
-// Descarga el PDF que arma el servidor con lo mismo que se ve en la vista previa
+// el PDF lo arma el servidor con lo mismo que se ve en la vista previa
 function descargarPdfTareas() {
     const form = document.getElementById('formPdfTareas');
     if (!form) return;

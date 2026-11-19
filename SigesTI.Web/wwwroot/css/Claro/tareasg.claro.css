@@ -1,13 +1,5 @@
-﻿/* ==========================================================================
-   TAREAS GENERALES - TEMA CLARO
-   Mismas reglas que tareasg.css, con los colores en su versión clara.
-   Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
-   en la sección AJUSTES A MANO (el script la conserva).
-   ========================================================================== */
-
+﻿/* generado con Scripts/GenerarTemaClaro.js */
 @media screen {
-
     html[data-tema="claro"] .actividades-container {
         background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.25), transparent 40%), radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.15), transparent 35%), #fcfdfe !important;
         color: #3f5879;

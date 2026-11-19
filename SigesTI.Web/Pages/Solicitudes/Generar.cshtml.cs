@@ -5,9 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using SigesTI.Web.Data;
 using SigesTI.Web.Seguridad;
 using SigesTI.Web.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace SigesTI.Web.Pages.Solicitudes
 {
@@ -39,7 +36,6 @@ namespace SigesTI.Web.Pages.Solicitudes
         public List<SelectListItem> SoporteOptions { get; set; } = new();
         public List<SelectListItem> AdminOptions { get; set; } = new();
 
-        // Sistemas del catálogo habilitados para Requerimientos
         public List<string> SistemasRequerimientos { get; set; } = new();
 
         public void OnGet()
@@ -67,7 +63,7 @@ namespace SigesTI.Web.Pages.Solicitudes
                     Text = p.Nombre
                 }).ToList();
 
-            // Solo las personas marcadas como "Puede autorizar" en Administración de Personal
+            // solo las personas marcadas como "Puede autorizar" en Personal
             AdminOptions = _context.Personal
                 .Where(p => p.PuedeAutorizar && p.Activo)
                 .OrderBy(p => p.Nombre)
@@ -78,11 +74,11 @@ namespace SigesTI.Web.Pages.Solicitudes
                 }).ToList();
         }
 
-        // Responde JSON para que el frontend muestre el resultado con SweetAlert2
+        // responde JSON para mostrar el resultado con SweetAlert
         [Permiso(Accion.Crear)]
         public IActionResult OnPost()
         {
-            // Campos auxiliares que no forman parte de la solicitud
+            // campos auxiliares que no son de la solicitud
             ModelState.Remove("AreaAuxiliar");
             ModelState.Remove("ImpresoraConfiguradaAux");
 
@@ -102,7 +98,7 @@ namespace SigesTI.Web.Pages.Solicitudes
                 return Error("Seleccione un solicitante válido.");
             }
 
-            // Toda solicitud nueva pasa primero por la autorización de la persona elegida
+            // toda solicitud nueva pasa primero por la autorizacion de la persona elegida
             bool autorizadorValido = _context.Personal.Any(p =>
                 p.Nombre == NuevaSolicitud.AutorizaAdmin && p.PuedeAutorizar && p.Activo);
 
@@ -111,7 +107,7 @@ namespace SigesTI.Web.Pages.Solicitudes
                 return Error("Selecciona quién autoriza la solicitud.");
             }
 
-            // Se resuelve hasta después de autorizada, en Consultar solicitudes
+            // se resuelve hasta despues de autorizada, en Consultar
             NuevaSolicitud.Estatus = EstatusSolicitud.PorAutorizar;
             NuevaSolicitud.FechaEntrega = null;
 
@@ -139,13 +135,6 @@ namespace SigesTI.Web.Pages.Solicitudes
                 autorizador = NuevaSolicitud.AutorizaAdmin,
                 administradorNotificado
             });
-        }
-
-        private string NombreUsuarioSesion()
-        {
-            return HttpContext.Session.GetString("NombreCompleto")
-                ?? HttpContext.Session.GetString("NombreUsuario")
-                ?? "Sistema";
         }
 
         private JsonResult Error(string mensaje)

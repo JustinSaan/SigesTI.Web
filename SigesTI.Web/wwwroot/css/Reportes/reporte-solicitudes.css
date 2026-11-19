@@ -1,10 +1,4 @@
-﻿/* ==========================================================================
-   REPORTE DE SOLICITUDES Y FORMATO DE REQUERIMIENTO
-   Mismo diseño que el reporte de Bitácora: en pantalla se ve como una hoja
-   carta sobre fondo gris; al imprimir ocupa la hoja completa.
-   ========================================================================== */
-
-:root {
+﻿:root {
     --azul-oscuro: #0f2a52;
     --azul: #2563eb;
     --texto: #0f172a;
@@ -39,9 +33,6 @@ body {
     padding: 24px;
 }
 
-/* --------------------------------------------------------------------------
-   1. HOJA
-   -------------------------------------------------------------------------- */
 .hoja {
     max-width: 216mm;
     min-height: 279mm;
@@ -52,7 +43,6 @@ body {
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
 }
 
-/* Filtros aplicados al reporte */
 .filtros {
     display: flex;
     flex-wrap: wrap;
@@ -66,9 +56,6 @@ body {
         color: var(--texto);
     }
 
-/* --------------------------------------------------------------------------
-   2. RESUMEN
-   -------------------------------------------------------------------------- */
 .resumen {
     display: flex;
     gap: 10px;
@@ -105,9 +92,6 @@ body {
     letter-spacing: 0.6px;
 }
 
-/* --------------------------------------------------------------------------
-   3. TABLA DEL REPORTE
-   -------------------------------------------------------------------------- */
 .tabla {
     width: 100%;
     border-collapse: collapse;
@@ -142,7 +126,6 @@ body {
         background: var(--fondo-suave);
     }
 
-/* Separador de cada día */
 .dia-titulo td {
     padding: 14px 10px 6px;
     background: #ffffff !important;
@@ -175,7 +158,6 @@ body {
     text-align: center;
 }
 
-/* Fechas de ingreso y realización, una en cada renglón con su etiqueta */
 .col-fecha {
     width: 145px;
     color: var(--texto-suave);
@@ -217,7 +199,6 @@ body {
     color: var(--texto-tenue);
 }
 
-/* Estatus: texto de color con un punto a la izquierda */
 .estatus {
     --color: var(--ambar);
     display: inline-flex;
@@ -256,9 +237,6 @@ body {
         font-size: 14px;
     }
 
-/* --------------------------------------------------------------------------
-   4. FORMATO DE UN REQUERIMIENTO
-   -------------------------------------------------------------------------- */
 .seccion {
     margin-top: 18px;
     break-inside: avoid;
@@ -275,7 +253,6 @@ body {
     border-bottom: 2px solid var(--azul);
 }
 
-/* Datos en recuadros que se ajustan a su contenido */
 .ficha {
     display: flex;
     flex-wrap: wrap;
@@ -309,7 +286,6 @@ body {
         white-space: nowrap;
     }
 
-/* Sistemas requeridos */
 .etiquetas {
     display: flex;
     flex-wrap: wrap;
@@ -330,7 +306,6 @@ body {
     border-radius: 999px;
 }
 
-/* Descripción del requisito: lo que escribió el solicitante */
 .descripcion {
     padding: 10px 12px;
     white-space: pre-wrap;
@@ -340,7 +315,6 @@ body {
     border-radius: 6px;
 }
 
-/* Seguimiento: comentarios de quien atiende o autoriza */
 .comentario {
     padding: 8px 12px;
     background: var(--fondo-suave);
@@ -376,7 +350,6 @@ body {
     word-break: break-word;
 }
 
-/* Firmas */
 .firmas {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -403,9 +376,6 @@ body {
         letter-spacing: 0.6px;
     }
 
-/* --------------------------------------------------------------------------
-   5. IMPRESIÓN
-   -------------------------------------------------------------------------- */
 @page {
     size: letter;
     margin: 12mm 12mm 16mm;
@@ -426,7 +396,7 @@ body {
         box-shadow: none;
     }
 
-    /* El encabezado de la tabla se repite en cada hoja */
+    /* el encabezado se repite en cada hoja */
     .tabla thead {
         display: table-header-group;
     }
@@ -436,7 +406,7 @@ body {
         break-inside: avoid;
     }
 
-    /* El título de un día no queda solo al final de una hoja */
+    /* el titulo del dia no se queda solo al final de la hoja */
     .dia-titulo {
         break-after: avoid;
     }

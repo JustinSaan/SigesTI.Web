@@ -39,20 +39,27 @@ namespace SigesTI.Web.Pages.Actividades
 
         public string Periodo => $"{FechaInicio:dd/MM/yyyy} – {FechaFin:dd/MM/yyyy}";
 
-        // Cuántos clientes salen en la gráfica de clientes más frecuentes
+        // cuantos clientes salen en la grafica de mas frecuentes
         private const int MaximoClientes = 5;
         private static readonly string[] NombresMeses = { "Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic" };
+        private static readonly string[] MesesCompletos = { "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre" };
 
-        // Las tareas de este tipo no cuentan como servicios internos
+        // dias que tardo en cerrarse un ticket, con su color de verde a rojo
+        private static readonly (string Nombre, int Hasta, string Color)[] RangosResolucion =
+        {
+            ("Mismo día", 0, "#10B981"), ("1 día", 1, "#0D9488"), ("2 a 3 días", 3, "#D97706"),
+            ("4 a 7 días", 7, "#EA580C"), ("Más de 7 días", int.MaxValue, "#DC2626")
+        };
+        private static readonly string[] RangosConTickets = { "4 a 7 días", "Más de 7 días" };
+        private static readonly string[] TiposConTickets = { "Incidencia", "Mejora" };
+
+        // este tipo de tarea no cuenta como servicio interno
         private const string TipoTareaExterno = "Externo";
 
-        // Áreas a las que se escala un ticket (las mismas del formulario de Reporte de Tickets)
+        // las mismas areas del formulario de Reporte de Tickets
         private static readonly string[] AreasEscalamiento = { "Desarrollo", "Consultoría", "Ventas", "Cobranza" };
 
-        /* ================================================================
-           DATOS DE LAS GRÁFICAS (los mismos en pantalla y en el PDF)
-           Se dibujan en SVG con GraficasSvg.cs.
-           ================================================================ */
+        // datos de las graficas, son los mismos en pantalla y en el PDF
 
         private static readonly Dictionary<string, string> ColoresFijos = new()
         {
@@ -67,7 +74,7 @@ namespace SigesTI.Web.Pages.Actividades
         public const string ColorExternos = "#0284C7";
         public const string ColorEscalados = "#7C3AED";
 
-        // Cada sistema con su color del catálogo; gris si ya no existe
+        // cada sistema con su color del catalogo, gris si ya no existe
         public List<ParteGrafica> PartesSistemas => Indicadores.TicketsPorSistema
             .Select(s =>
             {
@@ -77,24 +84,49 @@ namespace SigesTI.Web.Pages.Actividades
             .ToList();
 
         public List<ParteGrafica> PartesTipos => Partes(Indicadores.TicketsPorTipo);
-        // Medio de entrada: una columna de llamadas y otra de correos por cada periodo
+        // una columna de llamadas y otra de correos por periodo
         public List<SerieGrafica> SeriesOrigen => new()
         {
             new("Llamada", ColoresFijos["Llamada"], "#FFFFFF", Indicadores.LlamadasPorFecha),
             new("Correo", ColoresFijos["Correo"], "#FFFFFF", Indicadores.CorreosPorFecha)
         };
-        // El radar siempre muestra las cuatro áreas (aunque tengan 0) y cualquier otra que aparezca
+        // el radar siempre muestra las cuatro areas aunque tengan 0
         public List<ParteGrafica> PartesEscalados => AreasEscalamiento
             .Union(Indicadores.EscaladosPorArea.Keys)
             .Select(area => new ParteGrafica(area, Indicadores.EscaladosPorArea.GetValueOrDefault(area), ColoresFijos.GetValueOrDefault(area, ColorEscalados)))
             .ToList();
 
-        // Cada cliente con su color para distinguirlos
+        // comparativa mensual: recibidos y cerrados de cada mes
+        public List<SerieGrafica> SeriesMensuales => new()
+        {
+            new("Recibidos", ColorExternos, "#FFFFFF", Indicadores.RecibidosPorMes),
+            new("Cerrados", "#10B981", "#FFFFFF", Indicadores.CerradosPorMes)
+        };
+
+        public List<ParteGrafica> PartesResolucion => RangosResolucion
+            .Select(r => new ParteGrafica(r.Nombre, Indicadores.ResolucionPorRango.GetValueOrDefault(r.Nombre), r.Color))
+            .ToList();
+
+        public string PromedioResolucion => Indicadores.PromedioResolucionDias.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
+        public string UnidadResolucion => Indicadores.PromedioResolucionDias == 1 ? "día" : "días";
+
+        // los que tardaron mas de 3 dias, para la tarjeta
+        public int CerradosTardados => Indicadores.ResolucionPorRango.GetValueOrDefault("4 a 7 días") + Indicadores.ResolucionPorRango.GetValueOrDefault("Más de 7 días");
+
+        public double PorcentajeMismoDia => Porcentaje(Indicadores.CerradosEnTiempo, Indicadores.TotalCerrados);
+
+        public List<string> DetalleResolucion => new()
+        {
+            $"{Indicadores.TotalCerrados} {(Indicadores.TotalCerrados == 1 ? "ticket cerrado" : "tickets cerrados")}",
+            $"{PorcentajeMismoDia}% el mismo día"
+        };
+
         public List<ParteGrafica> PartesClientes => Indicadores.ClientesFrecuentes
             .Select((c, i) => new ParteGrafica(c.Key, c.Value, ColoresClientes[i % ColoresClientes.Length]))
             .ToList();
 
-        // Internos: tareas programadas (sin las de tipo Externo); externos: todos los tickets
+        // internos = tareas programadas sin las Externo, externos = todos los tickets
         public ParteGrafica ParteInternos => new("Servicios internos", Indicadores.ServiciosInternos, ColorInternos);
         public ParteGrafica ParteExternos => new("Servicios externos", Indicadores.TotalTickets, ColorExternos);
 
@@ -120,12 +152,7 @@ namespace SigesTI.Web.Pages.Actividades
             await CargarAsync();
         }
 
-        /* ================================================================
-           DESCARGAR PDF
-           Se arma en IndicadoresPdf.cs con QuestPDF: textos y gráficas
-           quedan dibujados (vectoriales) y no como imagen.
-           Es POST para poder mandar las observaciones escritas.
-           ================================================================ */
+        // es POST para poder mandar las observaciones escritas
 
         [Permiso(Accion.Exportar)]
         public async Task<IActionResult> OnPostPdfAsync()
@@ -140,7 +167,7 @@ namespace SigesTI.Web.Pages.Actividades
 
         private async Task CargarAsync()
         {
-            // Por defecto se evalúa el mes actual
+            // por defecto el mes actual
             var hoy = DateTime.Today;
             FechaInicio = (FechaInicio ?? new DateTime(hoy.Year, hoy.Month, 1)).Date;
             FechaFin = (FechaFin ?? FechaInicio.Value.AddMonths(1).AddDays(-1)).Date;
@@ -165,12 +192,11 @@ namespace SigesTI.Web.Pages.Actividades
             var tickets = await queryTickets.ToListAsync();
             Sistemas = await _context.SistemasTicket.AsNoTracking().OrderBy(s => s.Orden).ThenBy(s => s.Nombre).ToListAsync();
 
-            // Tickets
             Indicadores.TotalTickets = tickets.Count;
             Indicadores.TotalCerrados = tickets.Count(t => t.Estatus == "Cerrado");
             Indicadores.TotalEnCurso = Indicadores.TotalTickets - Indicadores.TotalCerrados;
 
-            // En tiempo: se cerró el mismo día que entró (igual que en Reporte de Tickets)
+            // en tiempo = se cerro el mismo dia que entro
             Indicadores.CerradosEnTiempo = tickets.Count(t => t.Estatus == "Cerrado"
                 && (!t.FechaSolucion.HasValue || t.FechaSolucion.Value.Date <= t.FechaEntrada.Date));
             Indicadores.CerradosRetrasados = Indicadores.TotalCerrados - Indicadores.CerradosEnTiempo;
@@ -180,7 +206,7 @@ namespace SigesTI.Web.Pages.Actividades
             Indicadores.TotalCorreos = tickets.Count(t => t.Origen == "Correo");
             Indicadores.TotalInternos = tickets.Count(t => t.Origen == "Interno");
 
-            // Llamadas y correos por día (hasta 2 semanas), por semana (hasta 2 meses) o por mes
+            // se agrupa por dia (hasta 2 semanas), por semana (hasta 2 meses) o por mes
             int dias = (hasta - desde).Days;
             var periodos = new List<(DateTime Inicio, DateTime Fin, string Etiqueta)>();
 
@@ -194,7 +220,7 @@ namespace SigesTI.Web.Pages.Actividades
             }
             else if (dias <= 62)
             {
-                // "Semana 1" y abajo sus días: "01 al 07 oct"
+                // "Semana 1" y abajo sus dias: "01 al 07 oct"
                 int numero = 1;
                 for (var inicio = desde; inicio < hasta; inicio = inicio.AddDays(7))
                 {
@@ -219,6 +245,61 @@ namespace SigesTI.Web.Pages.Actividades
             Indicadores.LlamadasPorFecha = periodos.Select(p => Contar("Llamada", p.Inicio, p.Fin)).ToList();
             Indicadores.CorreosPorFecha = periodos.Select(p => Contar("Correo", p.Inicio, p.Fin)).ToList();
 
+            // un grupo por cada mes del rango, con los dias que abarca ("01 al 18 nov" si va al corte)
+            var meses = new List<(DateTime Inicio, DateTime Fin)>();
+            for (var mes = new DateTime(desde.Year, desde.Month, 1); mes < hasta; mes = mes.AddMonths(1))
+            {
+                meses.Add((mes < desde ? desde : mes, mes.AddMonths(1) < hasta ? mes.AddMonths(1) : hasta));
+            }
+
+            Indicadores.MesesComparativa = meses
+                .Select(m => $"{MesesCompletos[m.Inicio.Month - 1]}\n{RangoDias(m.Inicio, m.Fin.AddDays(-1))}")
+                .ToList();
+            Indicadores.RecibidosPorMes = meses
+                .Select(m => tickets.Count(t => t.FechaEntrada >= m.Inicio && t.FechaEntrada < m.Fin))
+                .ToList();
+            Indicadores.CerradosPorMes = meses
+                .Select(m => tickets.Count(t => t.Estatus == "Cerrado" && t.FechaEntrada >= m.Inicio && t.FechaEntrada < m.Fin))
+                .ToList();
+
+            // variacion del ultimo mes contra el anterior
+            int total = meses.Count;
+            var recibidos = Indicadores.RecibidosPorMes;
+            if (total >= 2 && recibidos[total - 2] > 0)
+            {
+                // "64.5% menos tickets (11 vs. 31)" en lugar de un porcentaje negativo
+                int actual = recibidos[total - 1], anterior = recibidos[total - 2];
+                double variacion = Math.Abs(Porcentaje(actual - anterior, anterior));
+                string cambio = actual == anterior ? "mismos tickets" : $"{variacion}% {(actual > anterior ? "más" : "menos")} tickets";
+                Indicadores.TituloComparativa = $"{MesesCompletos[meses[total - 1].Inicio.Month - 1]} vs. {MesesCompletos[meses[total - 2].Inicio.Month - 1]}: " +
+                                                $"{cambio} ({actual} vs. {anterior})";
+            }
+            else
+            {
+                Indicadores.TituloComparativa = "Tickets por mes";
+            }
+
+            // la fecha de solucion se guarda sin hora, por eso el tiempo va en dias
+            // sin fecha de solucion cuenta como el mismo dia, igual que en la eficiencia
+            var cerrados = tickets
+                .Where(t => t.Estatus == "Cerrado")
+                .Select(t => new
+                {
+                    t.NumeroTicket,
+                    Dias = t.FechaSolucion.HasValue ? Math.Max((t.FechaSolucion.Value.Date - t.FechaEntrada.Date).Days, 0) : 0
+                })
+                .ToList();
+
+            Indicadores.PromedioResolucionDias = cerrados.Any() ? Math.Round(cerrados.Average(c => c.Dias), 1) : 0;
+
+            var porRango = cerrados.GroupBy(c => RangosResolucion.First(r => c.Dias <= r.Hasta).Nombre).ToList();
+            Indicadores.ResolucionPorRango = porRango.ToDictionary(g => g.Key, g => g.Count());
+
+            // en los rangos que ya preocupan se guardan los numeros de ticket para verlos al pasar el mouse
+            Indicadores.TicketsPorRango = porRango
+                .Where(g => RangosConTickets.Contains(g.Key))
+                .ToDictionary(g => g.Key, g => "Ticket: " + string.Join(", ", g.Select(c => c.NumeroTicket)));
+
             Indicadores.TotalEscalados = tickets.Count(t => t.Escalado);
             Indicadores.PorcentajeEscalados = Porcentaje(Indicadores.TotalEscalados, Indicadores.TotalTickets);
 
@@ -227,9 +308,14 @@ namespace SigesTI.Web.Pages.Actividades
                 .Take(MaximoClientes)
                 .ToDictionary(c => c.Key, c => c.Value);
             Indicadores.TicketsPorTipo = Agrupar(tickets, t => t.Tipo, "Sin tipo");
+
+            // numeros de ticket de los tipos que mas importan, para verlos al pasar el mouse
+            Indicadores.TicketsDeTipo = tickets
+                .Where(t => TiposConTickets.Contains(t.Tipo))
+                .GroupBy(t => t.Tipo)
+                .ToDictionary(g => g.Key, g => "Ticket: " + string.Join(", ", g.Select(t => t.NumeroTicket)));
             Indicadores.EscaladosPorArea = Agrupar(tickets.Where(t => t.Escalado), t => t.AreaEscalada, "Sin área");
 
-            // Tareas programadas
             var tareas = await _context.TareasProgramadas
                 .AsNoTracking()
                 .Include(t => t.TipoTarea)
@@ -240,7 +326,7 @@ namespace SigesTI.Web.Pages.Actividades
             Indicadores.TareasResueltas = tareas.Count(t => t.Estatus == "Resuelta");
             Indicadores.PorcentajeAvancePrograma = Porcentaje(Indicadores.TareasResueltas, Indicadores.TotalTareas);
 
-            // Servicios internos: las tareas programadas de cualquier tipo menos Externo
+            // servicios internos: tareas de cualquier tipo menos Externo
             var internas = tareas
                 .Where(t => !string.Equals(t.TipoTarea?.Nombre?.Trim(), TipoTareaExterno, StringComparison.OrdinalIgnoreCase))
                 .ToList();
@@ -257,7 +343,7 @@ namespace SigesTI.Web.Pages.Actividades
             return total > 0 ? Math.Round((double)parte / total * 100, 1) : 0;
         }
 
-        // "01 al 07 oct", o "29 sep al 05 oct" si la semana pasa de un mes a otro
+        // "01 al 07 oct" o "29 sep al 05 oct" si cambia de mes
         private static string RangoDias(DateTime inicio, DateTime fin)
         {
             string mesFin = NombresMeses[fin.Month - 1].ToLower();
@@ -266,7 +352,7 @@ namespace SigesTI.Web.Pages.Actividades
             return $"{inicio:dd} {NombresMeses[inicio.Month - 1].ToLower()} al {fin:dd} {mesFin}";
         }
 
-        // Cuenta los tickets por el campo indicado, de mayor a menor
+        // cuenta los tickets por el campo indicado, de mayor a menor
         private static Dictionary<string, int> Agrupar(IEnumerable<Ticket> tickets, Func<Ticket, string?> campo, string sinValor)
         {
             return tickets
@@ -292,6 +378,16 @@ namespace SigesTI.Web.Pages.Actividades
         public string AgrupacionEntrada { get; set; } = "";
         public List<int> LlamadasPorFecha { get; set; } = new();
         public List<int> CorreosPorFecha { get; set; } = new();
+        public List<string> MesesComparativa { get; set; } = new();
+        public List<int> RecibidosPorMes { get; set; } = new();
+        public List<int> CerradosPorMes { get; set; } = new();
+        public string TituloComparativa { get; set; } = "";
+
+        public double PromedioResolucionDias { get; set; }
+        public Dictionary<string, int> ResolucionPorRango { get; set; } = new();
+        public Dictionary<string, string> TicketsPorRango { get; set; } = new();
+        public Dictionary<string, string> TicketsDeTipo { get; set; } = new();
+
         public int TotalEscalados { get; set; }
         public double PorcentajeEscalados { get; set; }
 
@@ -307,7 +403,7 @@ namespace SigesTI.Web.Pages.Actividades
         public Dictionary<string, int> EscaladosPorArea { get; set; } = new();
         public Dictionary<string, int> ClientesFrecuentes { get; set; } = new();
 
-        // Porcentaje de cada parte de la barra de eficiencia (en tiempo, retrasados y en curso)
+        // porcentaje de cada parte de la barra de eficiencia
         public double ParteDe(int cantidad) => TotalTickets > 0 ? Math.Round((double)cantidad / TotalTickets * 100, 2) : 0;
     }
 }

@@ -9,7 +9,6 @@
     bool puedeEliminar = await Permisos.PuedeAsync(Modulos.Cuenta, Accion.Eliminar);
     bool puedeExportar = await Permisos.PuedeAsync(Modulos.Cuenta, Accion.Exportar);
 
-    // Solo un Admin puede asignar el rol Admin
     var rolesAsignables = Roles.Todos
         .Where(r => Model.EsAdmin || r != Roles.Admin)
         .ToList();
@@ -19,7 +18,7 @@
     int usuariosInactivos = totalUsuarios - usuariosActivos;
     int pendientesPassword = Model.ListaUsuarios.Count(u => u.RequiereCambioPassword);
 
-    // Iniciales para el círculo del usuario: "Ana Belén Morales" -> "AM"
+    // "Ana Belén Morales" -> "AM"
     string Iniciales(string nombre)
     {
         var partes = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -41,9 +40,6 @@
 
 <div class="actividades-container cuenta-admin px-4 py-3">
 
-    <!-- ================================================================
-         ENCABEZADO Y ACCIONES
-         ================================================================ -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
             <h3 class="fw-bold text-white mb-1">
@@ -80,9 +76,6 @@
         </div>
     </div>
 
-    <!-- ================================================================
-         RESUMEN
-         ================================================================ -->
     <div class="cuenta-resumen mb-4">
 
         <div class="cuenta-stat stat-azul">
@@ -119,9 +112,6 @@
 
     </div>
 
-    <!-- ================================================================
-         USUARIOS DEL SISTEMA
-         ================================================================ -->
     <div class="glass-panel mb-4 overflow-hidden">
 
         <div class="glass-header cuenta-panel-header">
@@ -304,9 +294,6 @@
         </div>
     </div>
 
-    <!-- ================================================================
-         BITÁCORA DE ACTIVIDADES
-         ================================================================ -->
     <div class="glass-panel overflow-hidden">
 
         <div class="glass-header cuenta-panel-header">
@@ -410,7 +397,6 @@
                     {
                         <tr class="fila-bitacora"
                             data-nombre="@(item.NombreCompleto ?? string.Empty)"
-                            data-correo="@(item.Correo ?? string.Empty)"
                             data-modulo="@item.Modulo"
                             data-accion="@item.Accion"
                             data-fecha="@item.FechaHora.ToString("yyyy-MM-dd")">
@@ -453,9 +439,6 @@
 
 </div>
 
-<!-- ====================================================================
-     MODAL NUEVO USUARIO
-     ==================================================================== -->
 @if (puedeCrear)
 {
     <div class="modal fade modal-cuenta" id="modalNuevoUsuario" tabindex="-1" aria-labelledby="tituloNuevoUsuario" aria-hidden="true">
@@ -555,9 +538,6 @@
     </div>
 }
 
-<!-- ====================================================================
-     MODAL EDITAR USUARIO
-     ==================================================================== -->
 @if (puedeEditar)
 {
     <div class="modal fade modal-cuenta" id="modalEditarUsuario" tabindex="-1" aria-labelledby="tituloEditarUsuario" aria-hidden="true">
@@ -607,7 +587,6 @@
                                             <option value="@rol">@rol</option>
                                         }
                                     </select>
-                                    <!-- Al editar tu propia cuenta el combo se bloquea y el rol se manda desde aquí -->
                                     <input type="hidden" id="editRolFijo" name="UsuarioForm.Rol" disabled />
                                 </div>
 
@@ -616,7 +595,7 @@
                                         <input id="editActivo" name="UsuarioForm.Activo" class="form-check-input" type="checkbox" role="switch" value="true" />
                                         <label class="form-check-label" for="editActivo">Usuario activo (puede iniciar sesión)</label>
                                     </div>
-                                    <!-- Manda false cuando el switch está apagado (true si es tu propia cuenta) -->
+                                    @* manda false si el switch esta apagado *@
                                     <input type="hidden" id="editActivoOculto" name="UsuarioForm.Activo" value="false" />
                                 </div>
                             </div>
@@ -641,9 +620,6 @@
     </div>
 }
 
-<!-- ====================================================================
-     MODAL ROLES Y PERMISOS (solo Admin)
-     ==================================================================== -->
 @if (Model.EsAdmin)
 {
     var acciones = Enum.GetValues<Accion>();
@@ -670,7 +646,6 @@
                         <span>El rol <strong>Admin</strong> siempre tiene control total del sistema y no se puede limitar.</span>
                     </div>
 
-                    <!-- Pestañas: un rol a la vez -->
                     <div class="cuenta-tabs mb-3" role="tablist">
                         @for (int i = 0; i < Roles.Configurables.Length; i++)
                         {
@@ -712,7 +687,6 @@
                                                 string claveGrupo = rol + "|" + grupo.Key;
                                                 bool grupoVisible = grupo.Any(m => Model.TienePermiso(rol, m.Clave, Accion.Ver));
 
-                                                <!-- Interruptor del menú completo: apagado oculta toda la sección del menú -->
                                                 <tr class="permisos-grupo">
                                                     <td colspan="@(acciones.Length + 1)">
                                                         <div class="permisos-grupo-titulo">
@@ -781,9 +755,6 @@
     </div>
 }
 
-<!-- ====================================================================
-     MODAL SISTEMAS DE LOS TICKETS (solo Admin)
-     ==================================================================== -->
 @if (Model.EsAdmin)
 {
     <div class="modal fade modal-cuenta" id="modalSistemas" tabindex="-1" aria-labelledby="tituloSistemas" aria-hidden="true">
@@ -826,9 +797,6 @@
     </div>
 }
 
-<!-- ====================================================================
-     MODAL CONFIGURAR REPORTE DE BITÁCORA
-     ==================================================================== -->
 @if (puedeExportar)
 {
     <div class="modal fade modal-cuenta" id="modalConfigurarReporte" tabindex="-1" aria-labelledby="tituloConfigurarReporte" aria-hidden="true">
@@ -922,9 +890,6 @@
         </div>
     </div>
 
-    <!-- ================================================================
-         MODAL VISTA PREVIA DEL REPORTE
-         ================================================================ -->
     <div class="modal fade modal-cuenta" id="modalVistaPreviaReporte" tabindex="-1" aria-labelledby="tituloVistaPrevia" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-lg-down">
             <div class="modal-content">
@@ -963,9 +928,6 @@
     </div>
 }
 
-<!-- ====================================================================
-     MODAL DEPURAR BITÁCORA (solo Admin)
-     ==================================================================== -->
 @if (Model.EsAdmin)
 {
     <div class="modal fade modal-cuenta" id="modalDepurarBitacora" tabindex="-1" aria-labelledby="tituloDepurarBitacora" aria-hidden="true">
@@ -1040,9 +1002,6 @@
     </div>
 }
 
-<!-- ====================================================================
-     FORMULARIOS OCULTOS (restablecer contraseña y eliminar)
-     ==================================================================== -->
 <form id="formRestablecerPassword" method="post" asp-page-handler="RestablecerPassword">
     <input type="hidden" id="passwordIdUsuario" name="idUsuario" />
 </form>
@@ -1051,9 +1010,6 @@
     <input type="hidden" id="eliminarIdUsuario" name="idUsuario" />
 </form>
 
-<!-- ====================================================================
-     MENSAJES ENVIADOS DESDE C# (los lee alertas.js / controlAcceso.js)
-     ==================================================================== -->
 <input type="hidden" id="mensajeExito" value="@TempData["Exito"]" />
 <input type="hidden" id="mensajeError" value="@TempData["Error"]" />
 <input type="hidden" id="passwordGenerado" value="@TempData["PasswordTemporal"]" />

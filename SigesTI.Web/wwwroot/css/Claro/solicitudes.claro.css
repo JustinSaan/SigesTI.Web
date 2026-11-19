@@ -1,13 +1,5 @@
-﻿/* ==========================================================================
-   SOLICITUDES - TEMA CLARO
-   Mismas reglas que solicitudes.css, con los colores en su versión clara.
-   Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
-   en la sección AJUSTES A MANO (el script la conserva).
-   ========================================================================== */
-
+﻿/* generado con Scripts/GenerarTemaClaro.js */
 @media screen {
-
     html[data-tema="claro"] .solicitudes-container,
     html[data-tema="claro"] .modal-solicitud {
         --sol-fondo: #fcfdfe;

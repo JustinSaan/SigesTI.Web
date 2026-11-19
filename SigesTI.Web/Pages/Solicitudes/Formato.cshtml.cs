@@ -7,12 +7,7 @@ using SigesTI.Web.Seguridad;
 
 namespace SigesTI.Web.Pages.Solicitudes
 {
-    /*
-     * Formato imprimible de un requerimiento. Se muestra en el modal de vista previa
-     * (desde Consultar o desde una notificación).
-     * No lleva [Modulo] porque también lo abre el administrador que autoriza, aunque no
-     * tenga acceso a Consultar; el permiso se revisa en OnGetAsync.
-     */
+    // no lleva [Modulo] porque tambien lo abre quien autoriza aunque no tenga acceso al modulo
     public class FormatoModel : PageModel
     {
         private readonly ApplicationDbContext _context;
@@ -30,14 +25,11 @@ namespace SigesTI.Web.Pages.Solicitudes
 
         public bool TieneResponsable => ResponsableArea != "Sin jefe asignado";
 
-        // Lo que va debajo de la firma de quien entrega: "Sistemas" si es de esa área,
-        // si no "Sistemas (Soporte Técnico)"
+        // debajo de la firma de quien entrega: "Sistemas" si es de esa area, si no "Sistemas (Soporte Técnico)"
         public string AreaEntrega { get; set; } = "Sistemas (Soporte Técnico)";
 
-        // Lo que pidió el solicitante
         public string Descripcion { get; set; } = "";
 
-        // Comentarios de quien atiende o autoriza
         public List<ComentarioHistorial> Seguimiento { get; set; } = new();
 
         public DateTime FechaGeneracion { get; set; }

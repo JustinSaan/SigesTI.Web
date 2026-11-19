@@ -1,16 +1,10 @@
-﻿/* ==========================================================================
-   MÓDULO DE SOLICITUDES
-   Las alertas usan las funciones generales de alertas.js
-   (mostrarExito, mostrarError, mostrarAdvertencia, mostrarConfirmacion).
-   ========================================================================== */
-
-/* Mismo token antifalsificación para todas las peticiones POST */
+﻿
+// token antifalsificacion para los POST
 function tokenSolicitudes() {
     return $('input:hidden[name="__RequestVerificationToken"]').val();
 }
 
-/* En el modal de una solicitud, un sistema que ya se quitó del catálogo se sigue
-   mostrando solo en las solicitudes que lo tienen guardado */
+// un sistema que ya se quito del catalogo solo se muestra en las solicitudes que lo tienen
 function mostrarSistemasGuardados(sistemas) {
     $(".sistema-guardado").remove();
 
@@ -33,7 +27,7 @@ function mostrarSistemasGuardados(sistemas) {
     });
 }
 
-/* Llena un combo de personal con los datos que devuelve FiltrarPersonal */
+// llena un combo con lo que devuelve FiltrarPersonal
 function llenarComboPersonal($combo, personal, idSeleccionado) {
     var jefe = "";
 
@@ -52,9 +46,8 @@ function llenarComboPersonal($combo, personal, idSeleccionado) {
     return jefe || "Sin jefe asignado";
 }
 
-/* Pinta el historial como tarjetas, igual que en Tareas Programadas.
-   Cada comentario empieza con "Agregado el: {fecha} Por: {usuario}" seguido del texto.
-   Las solicitudes viejas usan "Entrado el:" y líneas decorativas, que aquí se quitan. */
+// historial en tarjetas como en Tareas: cada comentario empieza con "Agregado el: {fecha} Por: {usuario}"
+// las solicitudes viejas usan "Entrado el:" y lineas decorativas, aqui se limpian
 function renderizarHistorial(contenedor, texto) {
     contenedor.innerHTML = '';
 
@@ -103,19 +96,15 @@ function renderizarHistorial(contenedor, texto) {
     });
 }
 
-/* ==========================================================================
-   CONSULTAR SOLICITUDES
-   ========================================================================== */
-
+// Consultar solicitudes
 $(document).ready(function () {
-
     if (!$("#tablaBitacoraPrincipal").length) return;
 
     var historialCompletoGuardado = "";
     var puedeEditarActual = false;
     var paginaActual = 1;
 
-    /* ---------- Búsqueda y paginación en el navegador ---------- */
+    // busqueda y paginacion en el navegador
 
     function aplicarPaginacionYFiltro() {
         var filasPorPagina = parseInt($("#itemsPorPagina").val());
@@ -150,7 +139,6 @@ $(document).ready(function () {
         dibujarPaginacion(totalPaginas);
     }
 
-    /* Botones de página iguales a los de Control de Acceso; con una sola página no se muestran */
     function dibujarPaginacion(totalPaginas) {
         var $contenedor = $("#contenedorControlesPagina").empty();
         if (totalPaginas <= 1) return;
@@ -186,7 +174,7 @@ $(document).ready(function () {
         aplicarPaginacionYFiltro();
     });
 
-    /* Ordenar por folio: cada clic cambia entre menor a mayor y mayor a menor */
+    // cada clic en Folio cambia entre menor a mayor y mayor a menor
     var ordenFolioAscendente = false;
     $("#btnOrdenarFolio").on("click", function () {
         ordenFolioAscendente = !ordenFolioAscendente;
@@ -205,21 +193,19 @@ $(document).ready(function () {
         aplicarPaginacionYFiltro();
     });
 
-    /* Filtros que se resuelven en el servidor */
+    // estos filtros se resuelven en el servidor
     $(".filtro-servidor-auto").on("change", function () {
         $("#loaderFiltro").removeClass("d-none");
         $("#formFiltros").submit();
     });
 
-    /* ---------- Reporte ---------- */
-
-    /* El formulario carga Solicitudes/ReporteSolicitudes en el iframe (target) y se muestra la vista previa */
+    // el formulario carga el reporte en el iframe y se muestra la vista previa
     $("#formReporteSolicitudes").on("submit", function () {
         $("#modalExportarSolicitudes").modal("hide");
         $("#modalVistaReporte").modal("show");
     });
 
-    // Descarga el PDF que arma el servidor (ReporteSolicitudesPdf.cs) con los mismos filtros del modal
+    // el PDF lo arma el servidor con los mismos filtros del modal
     $("#btnDescargarPdf").on("click", function () {
         var filtros = new URLSearchParams(new FormData(document.getElementById("formReporteSolicitudes")));
         filtros.set("handler", "Pdf");
@@ -227,12 +213,12 @@ $(document).ready(function () {
         window.location.href = "/Solicitudes/ReporteSolicitudes?" + filtros.toString();
     });
 
-    // "Cambiar filtros" cierra la vista previa para no encimar los dos modales
+    // "Cambiar filtros" cierra la vista previa para no encimar los modales
     $("#modalExportarSolicitudes").on("show.bs.modal", function () {
         $("#modalVistaReporte").modal("hide");
     });
 
-    // El título se usa como nombre si en la ventana de impresión eligen "Guardar como PDF"
+    // el titulo es el nombre del archivo si eligen Guardar como PDF
     $("#btnImprimirReporte").on("click", function () {
         var iframe = document.getElementById("iframeReporteSolicitudes");
         var ahora = new Date();
@@ -246,11 +232,9 @@ $(document).ready(function () {
         iframe.contentWindow.print();
     });
 
-    /* ---------- Modal de detalle / edición ---------- */
-
     var estatusActual = "";
 
-    // "Por autorizar" no se elige aquí: se muestra un aviso en lugar de los botones de estatus
+    // "Por autorizar" no se elige aqui, se muestra un aviso en lugar de los botones
     function marcarEstatusModal(estatus) {
         var porAutorizar = estatus === "Por autorizar";
 
@@ -334,7 +318,7 @@ $(document).ready(function () {
                 $("#modal_Correo").val(data.correo);
                 $("#modal_Responsable").val(data.responsableArea);
                 $("#modal_EjecutivoAsignado").val(data.ejecutivoAsignado);
-                // Si quien autorizó ya no tiene el permiso, se agrega solo para esta solicitud
+                // si quien autorizo ya no tiene el permiso se agrega solo para esta solicitud
                 var $autoriza = $("#modal_AutorizaAdmin");
                 $autoriza.find("option.temporal").remove();
                 if (data.autorizaAdmin && !$autoriza.find("option").filter((i, o) => o.value === data.autorizaAdmin).length) {
@@ -348,7 +332,6 @@ $(document).ready(function () {
 
                 $(data.impresoraConfigurada === "Si" ? "#modal_config_si" : "#modal_config_no").prop("checked", true);
 
-                // Sistemas
                 var sistemas = data.sistemasDetalle ? data.sistemasDetalle.split(", ") : [];
                 mostrarSistemasGuardados(sistemas);
                 var sistemasMayus = sistemas.map(function (s) { return s.toUpperCase(); });
@@ -361,7 +344,6 @@ $(document).ready(function () {
                 $("#modal_seccionSistemas").toggleClass("d-none", !data.reqSistemas);
                 $("#modal_bloque_global_sistemas").toggleClass("d-none", !data.reqSistemas);
 
-                // Unidad de red e impresora
                 $("#modal_chkHabilitarRed").prop("checked", !!data.nuevaUnidadRed);
                 $("#modal_txtDetalleRed").val(data.nuevaUnidadRed);
                 mostrarDesplegable($("#modal_chkHabilitarRed"), $("#modal_divContenedorRed"));
@@ -481,8 +463,6 @@ $(document).ready(function () {
             });
     });
 
-    /* ---------- Eliminar ---------- */
-
     $(".btn-eliminar").on("click", function () {
         var idEliminar = $(this).data("id");
 
@@ -520,12 +500,8 @@ $(document).ready(function () {
     aplicarPaginacionYFiltro();
 });
 
-/* ==========================================================================
-   GENERAR SOLICITUD
-   ========================================================================== */
-
+// Generar solicitud
 $(document).ready(function () {
-
     if (!$("#formSolicitud").length) return;
 
     $("#formSolicitud").on("submit", function (e) {
@@ -557,7 +533,7 @@ $(document).ready(function () {
                             "¡Solicitud generada!"
                         ).then(irAConsultar);
                     } else {
-                        // El administrador elegido no tiene usuario ligado en Administración de Personal
+                        // quien autoriza no tiene usuario ligado en Personal, no le llega la notificacion
                         mostrarAlerta(
                             "warning",
                             "Solicitud generada",

@@ -8,7 +8,7 @@
     var periodo = Model.Periodo;
     bool puedeExportar = await Permisos.PuedeAsync(Modulos.Indicadores, Accion.Exportar);
 
-    // Recuadro con título, contador y la gráfica en SVG (GraficasSvg.cs); si no hay datos, un aviso
+    // si no hay datos se muestra un aviso en lugar de la grafica
     void Panel(string icono, string titulo, int contador, bool hayDatos, Func<string> grafica, string avisoVacio, string iconoVacio = "bi-inbox")
     {
         <div class="ind-panel">
@@ -35,7 +35,6 @@
 <link rel="stylesheet" href="~/css/Reportes/reporte-encabezado.css" asp-append-version="true" />
 
 <div class="indicadores" id="seccionImpresion">
-    <!-- Encabezado del reporte impreso -->
     <div class="rep-encabezado solo-impresion">
         <div>
             <div class="rep-area">Área de Soporte Técnico</div>
@@ -54,7 +53,6 @@
         }
     </p>
 
-    <!-- Encabezado de la pantalla -->
     <header class="ind-header d-print-none">
         <div class="ind-header-texto">
             <span class="ind-icono-titulo"><i class="bi bi-bar-chart-line-fill"></i></span>
@@ -65,7 +63,6 @@
         </div>
         @if (puedeExportar)
         {
-            <!-- Manda los filtros y las observaciones para armar el PDF -->
             <form method="post" asp-page-handler="Pdf" id="formPdf" class="d-none">
                 <input type="hidden" name="FechaInicio" value="@Model.FechaInicio?.ToString("yyyy-MM-dd")" />
                 <input type="hidden" name="FechaFin" value="@Model.FechaFin?.ToString("yyyy-MM-dd")" />
@@ -74,7 +71,6 @@
         }
     </header>
 
-    <!-- Filtros: se aplican solos al cambiar una fecha o el origen -->
     <form method="get" id="formFiltros" class="ind-filtros d-print-none">
         <div class="ind-campo">
             <label for="FechaInicio">Fecha inicio</label>
@@ -109,7 +105,6 @@
         </div>
     </form>
 
-    <!-- Tarjetas de indicadores -->
     <section class="ind-kpis">
         <article class="ind-kpi ind-azul">
             <div class="ind-kpi-top">
@@ -120,7 +115,7 @@
             <div class="ind-kpi-detalle ind-kpi-desglose">
                 <span><i class="bi bi-telephone"></i> Llamadas: <strong>@ind.TotalLlamadas</strong></span>
                 <span><i class="bi bi-envelope"></i> Correos: <strong>@ind.TotalCorreos</strong></span>
-                <span><i class="bi bi-building"></i> Internos: <strong>@ind.TotalInternos</strong></span>
+                <!-- <span><i class="bi bi-building"></i> Internos: <strong>@ind.TotalInternos</strong></span> -->
             </div>
         </article>
 
@@ -130,7 +125,6 @@
                 <i class="bi bi-check2-circle ind-kpi-icono"></i>
             </div>
             <div class="ind-kpi-valor">@ind.PorcentajeEficiencia<small>%</small></div>
-            <!-- Barra partida: en tiempo, retrasados y en curso -->
             <div class="ind-barra ind-barra-partes">
                 <span class="ind-parte-tiempo" style="width: @ind.ParteDe(ind.CerradosEnTiempo).ToString(System.Globalization.CultureInfo.InvariantCulture)%"></span>
                 <span class="ind-parte-retraso" style="width: @ind.ParteDe(ind.CerradosRetrasados).ToString(System.Globalization.CultureInfo.InvariantCulture)%"></span>
@@ -164,22 +158,34 @@
 
         <article class="ind-kpi ind-ambar">
             <div class="ind-kpi-top">
-                <span class="ind-kpi-label">Avance de tareas programadas</span>
+                <span class="ind-kpi-label">Avance de tareas y actividades diarias</span>
                 <i class="bi bi-calendar2-check ind-kpi-icono"></i>
             </div>
             <div class="ind-kpi-valor">@ind.PorcentajeAvancePrograma<small>%</small></div>
             <div class="ind-barra"><span style="width: @ind.PorcentajeAvancePrograma.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></span></div>
             <div class="ind-kpi-detalle">@ind.TareasResueltas de @ind.TotalTareas resueltas</div>
         </article>
+
+        <article class="ind-kpi ind-cian">
+            <div class="ind-kpi-top">
+                <span class="ind-kpi-label">Tiempo promedio de resolución</span>
+                <i class="bi bi-stopwatch ind-kpi-icono"></i>
+            </div>
+            <div class="ind-kpi-valor">@Model.PromedioResolucion<small> @Model.UnidadResolucion</small></div>
+            <div class="ind-kpi-detalle ind-kpi-desglose">
+                <span><i class="bi bi-check2-all"></i> Mismo día: <strong>@Model.PorcentajeMismoDia%</strong></span>
+                <span><i class="bi bi-exclamation-triangle"></i> Más de 3 días: <strong>@Model.CerradosTardados</strong></span>
+                <span><i class="bi bi-ticket-detailed"></i> Calculado con <strong>@ind.TotalCerrados</strong> tickets cerrados</span>
+            </div>
+        </article>
     </section>
 
-    <!-- Gráficas en SVG: nítidas en pantalla, al imprimir y en el PDF (mismo dibujo en los tres) -->
     <section class="ind-graficas">
         @{
             Panel("bi-pie-chart-fill", "Tickets por sistema", ind.TotalTickets, ind.TicketsPorSistema.Any(),
                 () => GraficasSvg.Dona(AnchoGrafica, AltoGrafica, Model.PartesSistemas), "Sin tickets en el período");
             Panel("bi-bar-chart-steps", "Tipo de requerimiento", ind.TicketsPorTipo.Count, ind.TicketsPorTipo.Any(),
-                () => GraficasSvg.Barras(AnchoGrafica, AltoGrafica, Model.PartesTipos), "Sin tickets en el período");
+                () => GraficasSvg.Barras(AnchoGrafica, AltoGrafica, Model.PartesTipos, ind.TicketsDeTipo), "Sin tickets en el período");
         }
     </section>
 
@@ -202,7 +208,16 @@
         }
     </section>
 
-    <!-- Observaciones: solo salen en el reporte si se escribió algo -->
+    <section class="ind-graficas salto-pagina-print">
+        @{
+            Panel("bi-calendar3-range", "Comparativa mensual", ind.TotalTickets, ind.TotalTickets > 0,
+                () => GraficasSvg.Columnas(AnchoGrafica, AltoGrafica, ind.MesesComparativa, Model.SeriesMensuales, ind.TituloComparativa), "Sin tickets en el período");
+            Panel("bi-stopwatch", "Tiempo promedio de resolución", ind.TotalCerrados, ind.TotalCerrados > 0,
+                () => GraficasSvg.Promedio(AnchoGrafica, AltoGrafica, Model.PromedioResolucion, "días promedio", Model.DetalleResolucion, Model.PartesResolucion, "#10B981", ind.TicketsPorRango),
+                "Sin tickets cerrados en el período");
+        }
+    </section>
+
     <section class="ind-panel" id="panelObservaciones">
         <div class="ind-panel-header">
             <span><i class="bi bi-chat-left-text-fill"></i> Observaciones</span>
@@ -223,7 +238,7 @@
 }
 
 @functions {
-    // Tamaño de dibujo de las gráficas en pantalla; el SVG se estira al recuadro y conserva su forma
+    // el svg se estira al recuadro y conserva su forma
     private const float AnchoGrafica = 420;
     private const float AltoGrafica = 230;
 }

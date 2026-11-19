@@ -6,12 +6,7 @@ using SigesTI.Web.Pages.Shared;
 
 namespace SigesTI.Web.Pages.Actividades
 {
-    /*
-     * PDF de Indicadores y Métricas.
-     * Las gráficas se dibujan en SVG (GraficasSvg.cs), así quedan vectoriales en el PDF
-     * y se ven nítidas con cualquier zoom, igual que una gráfica de Excel exportada.
-     * Todo va centrado: títulos y gráficas.
-     */
+    // las graficas se dibujan en svg (GraficasSvg.cs) para que queden vectoriales y se vean nitidas
     public static class IndicadoresPdf
     {
         private const string Texto = "#0F172A";
@@ -19,7 +14,6 @@ namespace SigesTI.Web.Pages.Actividades
         private const string TextoTenue = "#94A3B8";
         private const string Linea = "#E2E8F0";
 
-        // Recuadros en azul claro para que se distingan sin usar colores oscuros
         private const string BordeRecuadro = "#BFDBFE";
         private const string FondoTitulo = "#EFF6FF";
         private const string ColorTitulo = "#1E40AF";
@@ -28,26 +22,20 @@ namespace SigesTI.Web.Pages.Actividades
         private const string Verde = "#15803D";
         private const string Morado = "#6D28D9";
         private const string Ambar = "#B45309";
+        private const string Cian = "#0E7490";
 
-        // Mismos colores que Reporte de Tickets para en tiempo, retrasados y en curso
+        // mismos colores que Reporte de Tickets
         private const string ColorEnTiempo = "#10B981";
         private const string ColorRetrasado = "#6366F1";
         private const string ColorEnCurso = "#F59E0B";
 
-        // Hoja 1: tarjetas y dos gráficas grandes; hoja 2: cuatro gráficas
+        // hoja 1: tarjetas y dos graficas grandes, hoja 2: cuatro graficas
         private const float AltoGraficaHoja1 = 270;
         private const float AltoGraficaHoja2 = 190;
 
         private static readonly CultureInfo Invariante = CultureInfo.InvariantCulture;
 
-        // Devuelve el archivo PDF listo para descargar
         public static byte[] Generar(IndicadoresModel modelo, DateTime fechaGeneracion)
-        {
-            return Crear(modelo, fechaGeneracion).GeneratePdf();
-        }
-
-        // Arma el documento: carta horizontal, contenido y pie de página
-        public static IDocument Crear(IndicadoresModel modelo, DateTime fechaGeneracion)
         {
             var ind = modelo.Indicadores;
 
@@ -78,8 +66,8 @@ namespace SigesTI.Web.Pages.Actividades
                             }
                         });
 
-                        // Hoja 1: tarjetas y las dos primeras gráficas
-                        columna.Item().PaddingTop(10).Element(c => Tarjetas(c, ind));
+                        // hoja 1
+                        columna.Item().PaddingTop(10).Element(c => Tarjetas(c, modelo));
 
                         columna.Item().PaddingTop(12).Row(fila =>
                         {
@@ -90,7 +78,7 @@ namespace SigesTI.Web.Pages.Actividades
                                 g => Grafica(g, ind.TotalTickets, (an, al) => GraficasSvg.Barras(an, al, modelo.PartesTipos), "Sin tickets en el período")));
                         });
 
-                        // Hoja 2: las otras cuatro gráficas y las observaciones
+                        // hoja 2: las otras cuatro graficas y las observaciones
                         columna.Item().PageBreak();
 
                         columna.Item().Row(fila =>
@@ -112,6 +100,18 @@ namespace SigesTI.Web.Pages.Actividades
                                 g => Grafica(g, servicios, (an, al) => GraficasSvg.Comparativo(an, al, modelo.ParteInternos, modelo.DetalleInternos, modelo.ParteExternos, modelo.DetalleExternos), "Sin servicios en el período")));
                         });
 
+                        // hoja 3: comparativa mensual y tiempo de resolucion
+                        columna.Item().PageBreak();
+
+                        columna.Item().Row(fila =>
+                        {
+                            fila.Spacing(12);
+                            fila.RelativeItem().Element(c => Panel(c, "Comparativa mensual", ind.TotalTickets, AltoGraficaHoja1,
+                                g => Grafica(g, ind.TotalTickets, (an, al) => GraficasSvg.Columnas(an, al, ind.MesesComparativa, modelo.SeriesMensuales, ind.TituloComparativa), "Sin tickets en el período")));
+                            fila.RelativeItem().Element(c => Panel(c, "Tiempo promedio de resolución", ind.TotalCerrados, AltoGraficaHoja1,
+                                g => Grafica(g, ind.TotalCerrados, (an, al) => GraficasSvg.Promedio(an, al, modelo.PromedioResolucion, "días promedio", modelo.DetalleResolucion, modelo.PartesResolucion, ColorEnTiempo), "Sin tickets cerrados en el período")));
+                        });
+
                         if (!string.IsNullOrWhiteSpace(modelo.Observaciones))
                         {
                             columna.Item().PaddingTop(12).Element(c => Observaciones(c, modelo.Observaciones));
@@ -120,14 +120,13 @@ namespace SigesTI.Web.Pages.Actividades
 
                     pagina.Footer().Element(EncabezadoPdf.Pie);
                 });
-            });
+            }).GeneratePdf();
         }
 
-        /* ------------------------------------------------------------------
-           TARJETAS DE INDICADORES
-           ------------------------------------------------------------------ */
-        private static void Tarjetas(IContainer contenedor, IndicadoresViewModel ind)
+        private static void Tarjetas(IContainer contenedor, IndicadoresModel modelo)
         {
+            var ind = modelo.Indicadores;
+
             contenedor.Row(fila =>
             {
                 fila.Spacing(9);
@@ -138,7 +137,7 @@ namespace SigesTI.Web.Pages.Actividades
 
                 Tarjeta(fila, "EFICIENCIA DE RESOLUCIÓN", Numero(ind.PorcentajeEficiencia) + "%", Verde, datos =>
                 {
-                    // Barra partida: en tiempo, retrasados y en curso
+                    // barra partida: en tiempo, retrasados y en curso
                     datos.Item().Height(4).Row(barra =>
                     {
                         Parte(barra, ind.CerradosEnTiempo, ColorEnTiempo);
@@ -169,7 +168,7 @@ namespace SigesTI.Web.Pages.Actividades
                     datos.Item().PaddingTop(2).AlignCenter().Text(areas).FontSize(7.5f).SemiBold().FontColor(Morado);
                 });
 
-                Tarjeta(fila, "AVANCE DE TAREAS PROGRAMADAS", Numero(ind.PorcentajeAvancePrograma) + "%", Ambar, datos =>
+                Tarjeta(fila, "AVANCE DE TAREAS Y ACTIVIDADES DIARIAS", Numero(ind.PorcentajeAvancePrograma) + "%", Ambar, datos =>
                 {
                     float avance = (float)Math.Clamp(ind.PorcentajeAvancePrograma, 0, 100);
                     datos.Item().Height(4).Row(barra =>
@@ -178,6 +177,13 @@ namespace SigesTI.Web.Pages.Actividades
                         if (avance < 100) barra.RelativeItem(100 - avance).Background(Linea);
                     });
                     datos.Item().PaddingTop(4).AlignCenter().Text($"{ind.TareasResueltas} de {ind.TotalTareas} resueltas").FontSize(7.5f).FontColor(TextoSuave);
+                });
+
+                Tarjeta(fila, "TIEMPO PROMEDIO DE RESOLUCIÓN", $"{modelo.PromedioResolucion} {modelo.UnidadResolucion}", Cian, datos =>
+                {
+                    datos.Item().AlignCenter().Text($"Mismo día {Numero(modelo.PorcentajeMismoDia)}%  ·  Más de 3 días {modelo.CerradosTardados}")
+                        .FontSize(7.5f).FontColor(TextoSuave);
+                    datos.Item().PaddingTop(2).AlignCenter().Text($"Calculado con {ind.TotalCerrados} tickets cerrados").FontSize(7.5f).SemiBold().FontColor(Cian);
                 });
             });
         }
@@ -194,7 +200,6 @@ namespace SigesTI.Web.Pages.Actividades
                 .CornerRadius(4.5f)
                 .Column(tarjeta =>
                 {
-                    // Franja de color arriba
                     tarjeta.Item().Height(2.25f).Background(color);
 
                     tarjeta.Item().PaddingVertical(8).PaddingHorizontal(10).Column(datos =>
@@ -206,9 +211,6 @@ namespace SigesTI.Web.Pages.Actividades
                 });
         }
 
-        /* ------------------------------------------------------------------
-           PANEL CON TÍTULO CENTRADO Y GRÁFICA
-           ------------------------------------------------------------------ */
         private static void Panel(IContainer contenedor, string titulo, int contador, float alto, Action<IContainer> grafica)
         {
             contenedor
@@ -229,7 +231,7 @@ namespace SigesTI.Web.Pages.Actividades
                 });
         }
 
-        // Dibuja la gráfica SVG del tamaño del recuadro; sin datos, un aviso centrado
+        // la grafica toma el tamaño del recuadro, sin datos se pone un aviso
         private static void Grafica(IContainer contenedor, int total, Func<float, float, string> dibujar, string sinDatos)
         {
             if (total == 0)
@@ -241,9 +243,6 @@ namespace SigesTI.Web.Pages.Actividades
             contenedor.Svg(tamano => dibujar(tamano.Width, tamano.Height));
         }
 
-        /* ------------------------------------------------------------------
-           OBSERVACIONES
-           ------------------------------------------------------------------ */
         private static void Observaciones(IContainer contenedor, string observaciones)
         {
             contenedor.ShowEntire().Border(1).BorderColor(BordeRecuadro).CornerRadius(5).Column(columna =>

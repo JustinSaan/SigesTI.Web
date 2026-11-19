@@ -10,7 +10,6 @@
     bool puedeEditar = await Permisos.PuedeAsync(Modulos.ReporteTickets, Accion.Editar);
     bool puedeExportar = await Permisos.PuedeAsync(Modulos.ReporteTickets, Accion.Exportar);
 
-    // Los ceros se muestran tenues para que destaquen los valores reales
     void Celda(int valor)
     {
         if (valor == 0)
@@ -35,7 +34,6 @@
         }
     }
 
-    // Fila de "Indicadores de Atención del Día"; las columnas de sistemas salen del catálogo
     void FilaIndicadores(string titulo, string claseTitulo, ReporteTicketsModel.IndicadoresTicketsDto d)
     {
         <tr>
@@ -65,7 +63,7 @@
         </tr>
     }
 
-    // Nombre del sistema que puede ir en varias líneas, pero sin partir una palabra (DIAWEB-ZOÉ)
+    // puede ir en varias lineas pero sin partir palabras (DIAWEB-ZOÉ)
     void NombreSistema(string nombre)
     {
         foreach (var palabra in nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries))
@@ -101,7 +99,6 @@
     <input type="hidden" id="mensajeExito" value="@TempData["MensajeExito"]" />
     <input type="hidden" id="mensajeError" value="@TempData["MensajeError"]" />
 
-    <!-- Encabezado y Acciones -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3 class="fw-bold text-white mb-1"><i class="bi bi-journal-check me-2 text-info"></i>Reporte Diario de Tickets</h3>
@@ -109,16 +106,13 @@
         </div>
     </div>
 
-<!-- Filtros de Búsqueda -->
     <div class="glass-panel mb-4 p-3">
         <form id="formFiltros" method="get" class="row g-2 align-items-end">
-            <!-- Campo 1 -->
             <div class="col-md-2">
                 <label class="form-label small text-muted mb-1">Fecha de Consulta</label>
                 <input type="date" id="fechaReporteConsulta" name="FechaReporte" value="@(Model.FechaReporte?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" />
             </div>
         
-        <!-- Campo 2 -->
             <div class="col-md-2">
                 <label class="form-label small text-muted mb-1">Sistema</label>
                 <select class="form-select form-select-sm" id="FiltroSistema" asp-for="FiltroSistema">
@@ -130,7 +124,6 @@
                 </select>
             </div>
 
-        <!-- Campo 3 -->
             <div class="col-md-2">
                 <label class="form-label small text-muted mb-1" for="txtBusqueda">Buscar ticket</label>
                 <div class="buscador-ticket">
@@ -142,7 +135,6 @@
                 </div>
             </div>
 
-        <!-- Botones de Acción -->
         <div class="col-md-6 d-flex justify-content-end gap-2 ms-auto">
             @if (puedeExportar)
             {
@@ -165,7 +157,6 @@
     </form>
 </div>
 
-    <!-- Tabla 1: Indicadores Resumen -->
     <div class="glass-panel mb-4 overflow-hidden">
         <div class="glass-header">
             <i class="bi bi-bar-chart-steps me-2"></i>Indicadores de Atención del Día
@@ -220,14 +211,12 @@
         </div>
     </div>
 
-    <!-- Sección: Concentrado y Gráficas del Día por Sistema -->
     <div class="glass-panel mb-4 p-3 overflow-hidden">
         <div class="glass-header mb-3">
             <i class="bi bi-pie-chart-fill me-2 text-info"></i>Concentrado del Día por Sistema
         </div>
 
         <div class="row g-3">
-            <!-- Gráfica 1 -->
             <div class="col-lg-6">
                 <div class="tarjeta-grafica">
                     <div class="tarjeta-grafica-titulo">Distribución por sistema</div>
@@ -244,7 +233,6 @@
                 </div>
             </div>
 
-            <!-- Gráfica 2 -->
             <div class="col-lg-6">
                 <div class="tarjeta-grafica">
                     <div class="tarjeta-grafica-titulo">Estatus de atención por sistema</div>
@@ -262,7 +250,6 @@
             </div>
         </div>
 
-        <!-- Tabla Concentrada por Sistema -->
         <div class="table-responsive tabla-contenedor mt-3">
             <table class="tabla-sigest tabla-concentrado text-center align-middle mb-0 small" id="tablaConcentradoSistema">
                 <thead>
@@ -340,7 +327,6 @@
         </div>
     </div>
 
-    <!-- Sección de Redacción -->
     <div class="row g-3 mb-4">
         <div class="col-12">
             <div class="glass-panel h-100 overflow-hidden">
@@ -354,7 +340,6 @@
         </div>
     </div>
 
-    <!-- Tabla 2: Matriz Detallada Módulo Pantalla -->
     <div class="glass-panel mb-4 overflow-hidden" id="panelDetalle">
         <div class="glass-header d-flex justify-content-between align-items-center">
             <span>
@@ -498,7 +483,6 @@
     </div>
 </div>
 
-<!-- Modal 1: Nuevo Ticket -->
 <div class="modal fade" id="modalNuevoTicket" tabindex="-1" aria-hidden="true" aria-labelledby="tituloNuevoTicket">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content modal-ticket text-white border-0">
@@ -679,7 +663,6 @@
     </div>
 </div>
 
-<!-- Modal 2: Detalle / Edición -->
 <div class="modal fade" id="modalDetalleTicket" tabindex="-1" aria-hidden="true" aria-labelledby="tituloDetalleTicket">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content modal-ticket text-white border-0">
@@ -748,7 +731,7 @@
                             <div class="col-auto campo-lg">
                                 <label class="form-label small text-muted">Sistema</label>
                                 <select id="editSistema" name="Sistema" class="form-select form-select-sm" onchange="aplicarColorSelectSistema(this)" required>
-                                    @* Los que no se pueden elegir van ocultos, pero un ticket que ya los tiene los conserva *@
+                                    @* los deshabilitados van ocultos pero un ticket que ya lo tiene lo conserva *@
                                     @foreach (var s in Model.Sistemas)
                                     {
                                         <option value="@s.Nombre" hidden="@(!s.DisponibleEnTickets)">@s.Nombre</option>
@@ -825,7 +808,6 @@
     </div>
 </div>
 
-<!-- Modal 3: Vista Previa y PDF del Reporte -->
 <div class="modal fade" id="modalVistaPreviaReporte" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-fullscreen modal-dialog-scrollable">
         <div class="modal-content modal-ticket text-white border-0">
@@ -845,7 +827,6 @@
                         <i class="bi bi-file-earmark-pdf-fill me-1"></i> Descargar PDF
                     </button>
 
-                    <!-- Manda los filtros y los puntos relevantes para armar el PDF (ReporteTicketsPdf.cs) -->
                     <form method="post" asp-page-handler="Pdf" id="formPdfTickets" class="d-none">
                         <input type="hidden" name="FechaReporte" />
                         <input type="hidden" name="FiltroSistema" />
@@ -856,11 +837,9 @@
                 </div>
             </div>
 
-            <!-- Contenedor de Impresión: la hoja blanca sobre un fondo oscuro tipo visor -->
             <div class="modal-body vista-previa-fondo">
             <div class="hoja-reporte p-4 text-dark bg-white" id="seccionImpresion">
 
-                <!-- ENCABEZADO -->
                 <div class="rep-encabezado">
                     <div>
                         <div class="rep-area">Área de Soporte Técnico</div>
@@ -872,18 +851,15 @@
                     </div>
                 </div>
 
-                <!-- 1. RESUMEN DE INDICADORES -->
                 <h6 class="fw-bold text-dark mb-2" style="font-size: 10pt; color: #0f172a !important;">
                     <i class="bi bi-bar-chart-fill me-1 text-primary"></i> 1. Resumen de Indicadores
                 </h6>
                 <div id="contenedorIndicadoresPrint" class="mb-3"></div>
 
-                <!-- CONCENTRADO Y GRÁFICAS POR SISTEMA EN IMPRESIÓN -->
                 <h6 class="fw-bold text-dark mb-2" style="font-size: 10pt; color: #0f172a !important;">
                     <i class="bi bi-pie-chart-fill me-1 text-primary"></i> Concentrado del Día por Sistema
                 </h6>
 
-                <!-- Gráficas dibujadas en SVG (GraficasSvg.cs): al imprimir o guardar en PDF quedan como vectores, no como imagen -->
                 @{
                     var partesSistemas = concentradoSistemas
                         .Select(s =>
@@ -933,7 +909,6 @@
                     </div>
                 </div>
 
-                <!-- Tabla de Concentrado para Impresión -->
                 <div class="mb-3">
                     <table class="tabla-print-detalle tabla-print-concentrado">
                         <thead>
@@ -999,13 +974,11 @@
                     </table>
                 </div>
 
-                <!-- PUNTOS RELEVANTES DEL DÍA -->
                 <h6 class="fw-bold text-dark mb-2" style="font-size: 10pt; color: #0f172a !important;">
                     <i class="bi bi-card-text me-1 text-primary"></i> 2. Puntos Relevantes del Día
                 </h6>
                 <div class="box-print-resumen text-dark mb-3" style="white-space: pre-wrap; font-size: 9pt;" id="printPuntosRelevantes"></div>
 
-                <!-- DETALLE COMPLETO DE TICKETS EN IMPRESIÓN -->
                 <div class="mt-3">
                     <h6 class="fw-bold text-dark mb-2" style="font-size: 10pt; color: #0f172a !important;">
                         <i class="bi bi-list-check me-1 text-primary"></i> Detalle Completo de Tickets
@@ -1096,7 +1069,6 @@
         <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
         <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
 
-        <!-- Mantenemos SOLO las variables de C# (Razor) aquí, ya que el archivo .js no las reconoce -->
         <script>
                 const rolUsuario = "@(HttpContext.Session.GetString("Rol") ?? "")";
                 const permisoEditarTickets = @Json.Serialize(puedeEditar);

@@ -15,7 +15,7 @@
 }
 
 @functions {
-    // Clase de color del badge según el área (mismos colores que Plan de Respaldos)
+    // mismos colores que Plan de Respaldos
     static string ClaseArea(string? area)
     {
         return area switch
@@ -198,7 +198,7 @@
                     }
                     @foreach (var item in Model.Solicitudes)
                     {
-                        // Admin edita cualquier solicitud; los demás roles solo las que no están resueltas
+                        // el Admin edita cualquiera, los demas solo las que no estan resueltas
                         bool esResuelta = item.Estatus == EstatusSolicitud.Resuelto;
                         bool puedeEditar = Permisos.EsAdmin || !esResuelta;
                         bool tieneEntrega = esResuelta && item.FechaEntrega.HasValue && item.FechaEntrega.Value.Year > 1901;
@@ -292,7 +292,6 @@
     </div>
 </div>
 
-<!-- Detalle / edición de la solicitud -->
 <div class="modal fade modal-solicitud" id="modalSolicitud" data-bs-backdrop="static" tabindex="-1" aria-labelledby="modalSolicitudLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
@@ -434,7 +433,7 @@
 
                             <label class="form-label d-block">Estatus</label>
 
-                            <!-- Mientras espera autorización el estatus no se puede cambiar -->
+                            @* en espera de autorizacion el estatus no se puede cambiar *@
                             <div id="modal_AvisoAutorizacion" class="sol-aviso-autorizacion mb-3 d-none">
                                 <i class="bi bi-shield-exclamation"></i>
                                 <span>Pendiente por autorizar por <strong id="modal_AvisoAutorizador"></strong></span>
@@ -502,7 +501,6 @@
 
 @if (permisoExportar)
 {
-    <!-- Filtros del reporte (mismo diseño que Imprimir bitácora) -->
     <div class="modal fade modal-solicitud" id="modalExportarSolicitudes" tabindex="-1" aria-labelledby="tituloExportarSolicitudes" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
@@ -583,7 +581,6 @@
         </div>
     </div>
 
-    <!-- Vista previa del reporte (mismo diseño que la de Bitácora) -->
     <div class="modal fade modal-solicitud" id="modalVistaReporte" tabindex="-1" aria-labelledby="tituloVistaReporte" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-lg-down">
             <div class="modal-content">

@@ -11,15 +11,13 @@ namespace SigesTI.Web.Pages.Personal
     public class AdministracionPersonalModel : PageModel
     {
         private readonly ApplicationDbContext _context;
+        private readonly PermisosService _permisos;
 
-        // Áreas que siempre aparecen en el modal (se agregan también las que ya existan en la base de datos)
         private static readonly string[] AreasBase =
         {
             "Dirección General", "Sistemas", "Desarrollo", "Ventas",
             "Administración", "Soporte Técnico", "Consultoría", "Cobranza"
         };
-
-        private readonly PermisosService _permisos;
 
         public AdministracionPersonalModel(ApplicationDbContext context, PermisosService permisos)
         {
@@ -29,19 +27,17 @@ namespace SigesTI.Web.Pages.Personal
 
         public List<Models.Personal> ListaPersonal { get; set; } = new();
         public List<string> Areas { get; set; } = new();
-
-        // Usuarios del sistema para ligarlos con una persona (IdUsuario -> usuario)
         public Dictionary<int, Models.UsuarioSistema> Usuarios { get; set; } = new();
 
         public async Task OnGetAsync()
         {
             ListaPersonal = await _context.Personal
+                .AsNoTracking()
                 .OrderBy(p => p.Orden)
                 .ToListAsync();
 
             Usuarios = await _context.UsuariosSistema
                 .AsNoTracking()
-                .OrderBy(u => u.NombreUsuario)
                 .ToDictionaryAsync(u => u.IdUsuario);
 
             Areas = AreasBase
@@ -49,7 +45,7 @@ namespace SigesTI.Web.Pages.Personal
                 .ToList();
         }
 
-        // Registra (Id = 0) o actualiza (Id > 0) a una persona
+        // Id = 0 registra, Id > 0 actualiza
         public async Task<IActionResult> OnPostGuardarAsync([FromBody] PersonalDTO dto)
         {
             if (dto == null)
@@ -78,7 +74,7 @@ namespace SigesTI.Web.Pages.Personal
                 return new JsonResult(new { success = false, message = "El correo electrónico no es válido." });
             }
 
-            // Para autorizar le tiene que llegar la notificación y tiene que poder entrar al sistema
+            // necesita usuario para que le llegue la notificacion
             if (dto.PuedeAutorizar && !dto.IdUsuario.HasValue)
             {
                 return new JsonResult(new { success = false, message = "Para que pueda autorizar solicitudes, liga primero su usuario del sistema." });
@@ -91,7 +87,6 @@ namespace SigesTI.Web.Pages.Personal
                     return new JsonResult(new { success = false, message = "El usuario del sistema ya no existe." });
                 }
 
-                // Un usuario solo puede estar ligado a una persona
                 var ligadoA = await _context.Personal
                     .Where(p => p.IdUsuario == dto.IdUsuario && p.Id != dto.Id)
                     .Select(p => p.Nombre)
@@ -120,7 +115,7 @@ namespace SigesTI.Web.Pages.Personal
                 }
             }
 
-            // Solo puede haber un responsable por área
+            // solo un responsable por area
             if (dto.EsResponsable)
             {
                 var responsablesAnteriores = await _context.Personal
@@ -155,7 +150,6 @@ namespace SigesTI.Web.Pages.Personal
                 return new JsonResult(new { success = false, message = "La persona ya no existe." });
             }
 
-            // Si la persona está ligada a otros registros no se borra (la base de datos lo impediría)
             bool tieneTareas = await _context.TareasProgramadas.AnyAsync(t => t.PersonaAsignadaId == id);
             bool tieneSolicitudes = await _context.Solicitudes.AnyAsync(s => s.IdPersonal == id);
             bool tieneEquipos = await _context.EquiposRespaldo.AnyAsync(e => e.PersonalId == id);
@@ -174,7 +168,6 @@ namespace SigesTI.Web.Pages.Personal
             return new JsonResult(new { success = true });
         }
 
-        // Guarda el orden de las filas después del drag and drop
         [Permiso(Accion.Editar)]
         public async Task<IActionResult> OnPostGuardarOrdenAsync([FromBody] List<int> idsOrdenados)
         {
@@ -196,7 +189,7 @@ namespace SigesTI.Web.Pages.Personal
             return new JsonResult(new { success = true });
         }
 
-        // Clase de color del área (mismos colores que Plan de Respaldos)
+        // mismos colores que Plan de Respaldos
         public static string ClaseArea(string? area)
         {
             string a = (area ?? "").ToLower();

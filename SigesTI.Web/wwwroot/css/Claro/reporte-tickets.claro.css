@@ -1,13 +1,5 @@
-﻿/* ==========================================================================
-   REPORTE DE TICKETS - TEMA CLARO
-   Mismas reglas que reporte-tickets.css, con los colores en su versión clara.
-   Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
-   en la sección AJUSTES A MANO (el script la conserva).
-   ========================================================================== */
-
+﻿/* generado con Scripts/GenerarTemaClaro.js */
 @media screen {
-
     html[data-tema="claro"] .actividades-container {
         background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.25), transparent 40%), radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.15), transparent 35%), #fcfdfe !important;
         color: #3f5879;
@@ -716,15 +708,8 @@
 
 }
 
-/* ==========================================================================
-   AJUSTES A MANO
-   Colores elegidos a mano. Van al final para que ganen a las reglas de arriba.
-   GenerarTemaClaro.js conserva todo lo que esté debajo de esta línea.
-   ========================================================================== */
-
+/* ajustes a mano */
 @media screen {
-
-    /* Encabezados de la tabla de indicadores */
     html[data-tema="claro"] #tablaIndicadores th.th-sistemas-ext {
         background: linear-gradient(180deg, rgba(42, 150, 69, 0.35), rgba(255, 255, 255, 0.99)) !important;
         color: #003727 !important;
@@ -734,7 +719,6 @@
         color: #6f6200 !important;
     }
 
-    /* Generar reporte: rojo */
     html[data-tema="claro"] .btn-primary-sigest {
         color: #960000 !important;
     }
@@ -743,7 +727,6 @@
             color: #363636 !important;
         }
 
-    /* Exportar Excel: verde */
     html[data-tema="claro"] .btn-secondary-sigest {
         color: #0F7000 !important;
     }
@@ -752,7 +735,6 @@
             color: #363636 !important;
         }
 
-    /* Nuevo ticket: azul turquesa */
     html[data-tema="claro"] .btn-third-sigest {
         border: 1px solid #02A9C7 !important;
         color: #1F9CB5 !important;
@@ -764,7 +746,7 @@
             color: #363636 !important;
         }
 
-    /* Firefox no entiende ::-webkit-scrollbar; ahí se usan los colores claros con scrollbar-color */
+    /* firefox no usa ::-webkit-scrollbar */
     @supports not selector(::-webkit-scrollbar) {
         html[data-tema="claro"] .modal-ticket .modal-body,
         html[data-tema="claro"] .table-responsive,

@@ -1,13 +1,5 @@
-﻿/* ==========================================================================
-   CAMPAÑA DE RENOVACIÓN - TEMA CLARO
-   Mismas reglas que campañaR.css, con los colores en su versión clara.
-   Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
-   en la sección AJUSTES A MANO (el script la conserva).
-   ========================================================================== */
-
+﻿/* generado con Scripts/GenerarTemaClaro.js */
 @media screen {
-
     html[data-tema="claro"] {
         --cr-acento: #0369a1;
         --cr-acento-rgb: 3, 105, 161;

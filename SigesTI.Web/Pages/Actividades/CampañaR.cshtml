@@ -17,7 +17,6 @@
 
 <div class="container-fluid px-2">
 
-    <!-- Header -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
         <div>
             <h2 class="fw-bold text-white mb-1">
@@ -45,7 +44,6 @@
         </div>
     </div>
 
-    <!-- Tarjetas de Avance -->
     <div class="row g-3 mb-3">
         <div class="col-6 col-md">
             <div class="metrica-card metrica-total">
@@ -84,10 +82,8 @@
         </div>
     </div>
 
-    <!-- Contenedor Glassmorphism -->
     <div class="campana-card">
 
-        <!-- Barra de Filtros -->
         <div class="row g-3 align-items-end mb-4">
             <div class="col-md-2">
                 <label class="form-label campana-label small fw-bold mb-1">Filtrar por Mes</label>
@@ -153,14 +149,11 @@
             </div>
         </div>
 
-        <!-- Tabla Estilizada con Doble Scrollbar Horizontal -->
         <div class="double-scroll-wrapper">
-            <!-- Scrollbar Superior Falso -->
             <div class="top-scroll-container" id="topScrollContainer">
                 <div class="top-scroll-dummy" id="topScrollDummy"></div>
             </div>
 
-            <!-- Contenedor Principal de la Tabla -->
             <div class="table-responsive rounded-3 border border-secondary border-opacity-25" id="mainTableContainer">
                 <table class="table table-campana align-middle" id="tablaCampana">
                     <thead class="text-center">
@@ -218,7 +211,6 @@
                                     </td>
                                     <td class="col-telefono texto-multilinea">@item.Telefono</td>
 
-                                    <!-- Múltiples Sistemas con Badges -->
                                     <td class="text-center">
                                         @if (!string.IsNullOrEmpty(item.Sistemas))
                                         {
@@ -279,7 +271,6 @@
     </div>
 </div>
 
-<!-- Modal 1: Editar Registro Completo -->
 <div class="modal fade" id="modalEdicion" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content modal-content-glass text-white">
@@ -297,7 +288,6 @@
                 <form id="formEdicion">
                     <input type="hidden" id="editId" />
 
-                    <!-- Datos generales -->
                     <div class="modal-seccion">
                         <div class="modal-seccion-titulo"><i class="bi bi-person-badge"></i>Datos generales</div>
                         <div class="row g-3">
@@ -327,7 +317,6 @@
                         </div>
                     </div>
 
-                    <!-- Contacto -->
                     <div class="modal-seccion">
                         <div class="modal-seccion-titulo"><i class="bi bi-telephone"></i>Contacto</div>
                         <div class="row g-3">
@@ -346,7 +335,6 @@
                         </div>
                     </div>
 
-                    <!-- Sistemas y Series (filas generadas dinámicamente) -->
                     <div class="modal-seccion">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <div class="modal-seccion-titulo mb-0"><i class="bi bi-hdd-stack"></i>Sistema(s) y N. de Serie</div>
@@ -357,7 +345,6 @@
                         <div id="contenedorSistemasSeries"></div>
                     </div>
 
-                    <!-- Seguimiento -->
                     <div class="modal-seccion mb-0">
                         <div class="modal-seccion-titulo"><i class="bi bi-headset"></i>Seguimiento</div>
                         <div class="row g-3">
@@ -391,7 +378,6 @@
     </div>
 </div>
 
-<!-- Modal 2: Cargar Archivo Excel -->
 <div class="modal fade" id="modalCargarExcel" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content modal-content-glass text-white">
@@ -406,7 +392,6 @@
                 <button type="button" class="mer-btn-cerrar" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
             </div>
             <div class="modal-body modal-body-glass">
-                <!-- Periodo -->
                 <div class="modal-seccion">
                     <div class="modal-seccion-titulo"><i class="bi bi-calendar3"></i>Periodo de la campaña</div>
                     <div class="row g-3">
@@ -427,7 +412,6 @@
                     </div>
                 </div>
 
-                <!-- Archivo: se puede hacer clic o arrastrar el archivo -->
                 <div class="modal-seccion mb-0">
                     <div class="modal-seccion-titulo"><i class="bi bi-file-earmark-spreadsheet"></i>Archivo Excel</div>
                     <label for="archivoExcel" id="zonaArchivo" class="zona-archivo">
@@ -447,7 +431,6 @@
     </div>
 </div>
 
-<!-- Modal: Layout de la Campaña (plantilla para descargar o reemplazar) -->
 <div class="modal fade" id="modalLayout" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content modal-content-glass text-white">
@@ -462,7 +445,6 @@
                 <button type="button" class="mer-btn-cerrar" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
             </div>
             <div class="modal-body modal-body-glass">
-                <!-- Estado del layout -->
                 @if (Model.ExisteLayout)
                 {
                     <div class="layout-estado layout-estado-ok mb-3">
@@ -498,7 +480,6 @@
     </div>
 </div>
 
-<!-- Modal 3: Bitácora de Comentarios, Ticket y Estatus -->
 <div class="modal fade" id="modalComentarios" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content modal-content-glass text-white">
@@ -518,7 +499,6 @@
                 <textarea id="nuevoSeguimientoText" class="form-control campana-filter-input textarea-auto-expand" rows="2" placeholder="Escribe las notas de seguimiento..."></textarea>
             </div>
             <div class="modal-footer modal-footer-glass justify-content-between flex-wrap gap-2">
-                <!-- Controles a la izquierda: Ticket y Estatus -->
                 <div class="d-flex flex-wrap align-items-center gap-3">
                     <div class="d-flex align-items-center gap-2">
                         <label class="small fw-bold text-info mb-0 text-nowrap">No. Ticket:</label>
@@ -550,7 +530,6 @@
 
 @section Scripts {
     <script>
-        // Catálogo de sistemas que viene del servidor (SistemasCampana.cs)
         const EXISTE_LAYOUT = @(Model.ExisteLayout ? "true" : "false");
         const SISTEMAS_CATALOGO =@Html.Raw(Json.Serialize(SistemasCampana.Lista.Select(s => new { nombre = s.Nombre, claves = s.Claves, prefijos = s.Prefijos, claseCss = s.ClaseCss })));
     </script>

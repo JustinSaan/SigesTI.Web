@@ -50,6 +50,7 @@ namespace SigesTI.Web.Pages.Actividades
                 DireccionIP = e.DireccionIP,
                 Activo = e.Activo,
                 Orden = e.Orden,
+                // en la matriz solo van las fechas que vienen y las pasadas que no se hicieron
                 Programaciones = e.Programaciones
                     .Where(p => p.FechaProgramada >= fechaHoy || p.Estado != "Realizado")
                     .OrderBy(p => p.FechaProgramada)
@@ -73,8 +74,7 @@ namespace SigesTI.Web.Pages.Actividades
             return new JsonResult(ejecutivos);
         }
 
-        // ===== NUEVO (Plan de Respaldos): datos del calendario de "Consultar respaldos realizados" =====
-        // Estatus: Realizado, En Curso, Atrasado (no realizado y la fecha ya pasó) o Pendiente (no realizado y en tiempo)
+        // calendario de "Consultar respaldos realizados"
         public async Task<JsonResult> OnGetConsultaRespaldosAsync(int anio, int mes, string? area, int? personalId)
         {
             var fechaHoy = DateTime.Today;
@@ -109,14 +109,13 @@ namespace SigesTI.Web.Pages.Actividades
             return new JsonResult(respaldos);
         }
 
-        // Estatus que se pinta en el calendario: Realizado, En Curso, Atrasado (ya pasó la fecha) o Pendiente
+        // Realizado, En Curso, Atrasado (ya paso la fecha y no se hizo) o Pendiente
         private static string ObtenerEstatusCalendario(ProgramacionRespaldo p, DateTime fechaHoy)
         {
             if (p.Estado == "Realizado") return "Realizado";
             if (p.Estado == "En Curso") return "En Curso";
             return p.FechaProgramada.Date < fechaHoy ? "Atrasado" : "Pendiente";
         }
-        // ===== FIN NUEVO =====
 
         [Permiso(Accion.Crear)]
         public async Task<IActionResult> OnPostGuardarEquipoAsync([FromBody] CrearEquipoRequest request)
@@ -143,7 +142,8 @@ namespace SigesTI.Web.Pages.Actividades
             _context.EquiposRespaldo.Add(nuevoEquipo);
             await _context.SaveChangesAsync();
 
-            if (request.Activo && request.Fechas != null && request.Fechas.Any())
+            // un equipo inactivo se guarda sin fechas
+            if (request.Activo)
             {
                 foreach (var fecha in request.Fechas.Distinct())
                 {
@@ -176,6 +176,7 @@ namespace SigesTI.Web.Pages.Actividades
             equipo.DireccionIP = request.DireccionIP;
             equipo.Activo = request.Activo;
 
+            // solo se agregan las fechas que el equipo todavia no tiene
             if (request.NuevasFechas != null)
             {
                 foreach (var f in request.NuevasFechas)
@@ -212,7 +213,7 @@ namespace SigesTI.Web.Pages.Actividades
             return new JsonResult(new { success = true });
         }
 
-        // Nuevo handler para modificar una fecha individual asignada
+        // cambia una sola fecha programada
         [Permiso(Accion.Editar)]
         public async Task<IActionResult> OnPostEditarFechaProgramadaAsync([FromBody] EditarFechaRequest request)
         {
@@ -224,7 +225,7 @@ namespace SigesTI.Web.Pages.Actividades
             return new JsonResult(new { success = true });
         }
 
-        // ===== NUEVO (Plan de Respaldos): eliminar un equipo junto con todas sus fechas programadas =====
+        // elimina el equipo junto con todas sus fechas
         [Permiso(Accion.Eliminar)]
         public async Task<IActionResult> OnPostEliminarEquipoAsync([FromBody] EliminarEquipoRequest request)
         {
@@ -241,13 +242,12 @@ namespace SigesTI.Web.Pages.Actividades
             return new JsonResult(new { success = true });
         }
 
-        // ===== NUEVO (Plan de Respaldos): helpers de área, ejecutivo y siguiente respaldo =====
         private static string ObtenerArea(EquipoRespaldo e)
         {
             return !string.IsNullOrEmpty(e.Area) ? e.Area : (e.Personal?.Area ?? "Sin Área / General");
         }
 
-        // Primero el ejecutivo de la tabla Personal; si no hay, el escrito a mano; si tampoco, "Sin Ejecutivo Asignado"
+        // primero el de la tabla Personal, si no el escrito a mano, si no "Sin Ejecutivo Asignado"
         private static string ObtenerNombreEjecutivo(EquipoRespaldo e)
         {
             if (e.Personal != null) return e.Personal.Nombre;
@@ -255,20 +255,20 @@ namespace SigesTI.Web.Pages.Actividades
             return "Sin Ejecutivo Asignado";
         }
 
-        // El nombre manual solo se guarda cuando NO se eligió un ejecutivo de la tabla Personal
+        // el nombre a mano solo se guarda si no se eligio a alguien de Personal
         private static string? LimpiarEjecutivoManual(int? personalId, string? ejecutivoManual)
         {
             if (personalId > 0 || string.IsNullOrWhiteSpace(ejecutivoManual)) return null;
             return ejecutivoManual.Trim();
         }
 
-        // ----- Configuración del cálculo del siguiente respaldo (cámbiala aquí si cambian las reglas) -----
+        // reglas del siguiente respaldo
         private static readonly string[] MesesEs = { "", "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre" };
 
-        // Áreas normales: se respaldan cada 3 meses, en estos meses del año
-        private static readonly int[] MesesRespaldoTrimestral = { 1, 4, 7, 10 }; // Enero, Abril, Julio, Octubre
+        // las demas areas se respaldan cada 3 meses: enero, abril, julio y octubre
+        private static readonly int[] MesesRespaldoTrimestral = { 1, 4, 7, 10 };
 
-        // Área de Desarrollo: cada 15 días contados a partir del día siguiente al último respaldo
+        // Desarrollo: cada 15 dias contados desde el dia siguiente al ultimo respaldo
         private const int DiasEntreRespaldosDesarrollo = 15;
 
         private static string CalcularSiguienteRespaldo(EquipoRespaldo e)
@@ -278,24 +278,24 @@ namespace SigesTI.Web.Pages.Actividades
 
             if (esDesarrollo)
             {
-                // Fecha del último respaldo realizado (si nunca se ha hecho uno, se toma el día de hoy)
+                // si nunca se ha hecho uno se cuenta desde hoy
                 DateTime ultimoRespaldo = e.Programaciones
                     .Where(p => p.Estado == "Realizado")
                     .Select(p => (p.FechaCompletado ?? p.FechaProgramada).Date)
                     .DefaultIfEmpty(hoy)
                     .Max();
 
-                // El día siguiente al respaldo es el día 1, así que el día 15 es: último respaldo + 15 días
+                // el dia siguiente al respaldo es el dia 1, asi que el 15 es ultimo + 15
                 DateTime siguiente = ultimoRespaldo.AddDays(DiasEntreRespaldosDesarrollo);
 
-                // Si cae en fin de semana se recorre al viernes anterior
+                // si cae en fin de semana se recorre al viernes anterior
                 if (siguiente.DayOfWeek == DayOfWeek.Saturday) siguiente = siguiente.AddDays(-1);
                 if (siguiente.DayOfWeek == DayOfWeek.Sunday) siguiente = siguiente.AddDays(-2);
 
                 return $"El siguiente respaldo es el {siguiente.Day} de {MesesEs[siguiente.Month]} {siguiente.Year}";
             }
 
-            // Demás áreas: se busca el siguiente mes de respaldo trimestral después del mes actual
+            // siguiente mes trimestral despues del mes actual
             DateTime mes = new DateTime(hoy.Year, hoy.Month, 1).AddMonths(1);
             while (!MesesRespaldoTrimestral.Contains(mes.Month))
             {
@@ -304,7 +304,6 @@ namespace SigesTI.Web.Pages.Actividades
 
             return $"El siguiente respaldo es en {MesesEs[mes.Month]} {mes.Year}";
         }
-        // ===== FIN NUEVO =====
 
         [Permiso(Accion.Editar)]
         public async Task<IActionResult> OnPostGuardarOrdenAsync([FromBody] List<int> ordenIds)

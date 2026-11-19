@@ -13,7 +13,6 @@
 <link rel="stylesheet" href="~/css/Claro/tareasg.claro.css" asp-append-version="true" />
 
 <div class="actividades-container px-4 py-3" data-rol-usuario="@Model.RolUsuario" data-puede-editar="@puedeEditar.ToString().ToLower()">
-    <!-- Encabezado y Acciones Principal -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3 class="fw-bold text-white mb-1">
@@ -21,17 +20,8 @@
             </h3>
             <p class="text-muted small mb-0">Programa de tareas pendientes y actividades del día del área de Soporte Técnico.</p>
         </div>
-        <!--<div class="d-flex gap-2">
-            <button class="btn btn-imprimir-reporte shadow-sm px-3 fw-bold" id="btnImprimirReporte">
-                <i class="bi bi-file-earmark-pdf-fill me-2"></i> Generar Reporte
-            </button>
-            <button class="btn btn-primary-sigest shadow-sm px-3" id="btnNuevaTarea">
-                <i class="bi bi-plus-circle-fill me-1"></i> Nueva Tarea
-            </button>
-        </div>-->
     </div>
 
-    <!-- Panel de Filtros Automáticos -->
     <div class="glass-panel panel-resumen mb-4">
         <div class="panel-resumen-header">
             <div class="panel-titulo">
@@ -87,18 +77,7 @@
             </div>
         </form>
     </div>
-            <!-- <div class="col-md-2">
-                <label class="form-label small text-muted">Estatus</label>
-                <select id="filtroEstatus" class="form-select form-select-sm filtro-auto">
-                    <option value="">-- Todos --</option>
-                    <option value="Pendiente">Pendiente</option>
-                    <option value="En Curso">En Curso</option>
-                    <option value="Resuelta">Resuelta</option>
-                </select>
-                </div>-->
 
-
-    <!-- Bloques Superiores: Soportes Internos + Campañas de Renovación -->
     <div class="row g-3 mb-4">
         <div class="col-md-6">
             <div class="glass-panel panel-resumen h-100">
@@ -152,7 +131,6 @@
                 </div>
 
                 <div id="panelCampanaRenovacion" class="panel-resumen-body d-none">
-                    <!-- Avance general -->
                     <div class="campana-avance">
                         <div class="d-flex justify-content-between align-items-end mb-2">
                             <div>
@@ -169,7 +147,6 @@
                         </div>
                     </div>
 
-                    <!-- Detalle -->
                     <div class="campana-indicadores">
                         <div class="campana-indicador ind-finalizadas">
                             <i class="bi bi-check-circle-fill"></i>
@@ -197,7 +174,6 @@
         </div>
     </div>
 
-    <!-- Tabla Principal de Tareas -->
     <div class="glass-panel mb-4 overflow-hidden">
         <div class="glass-header d-flex justify-content-between align-items-center">
             <div class="panel-titulo">
@@ -241,7 +217,7 @@
                         int index = 1;
                         foreach (var item in Model.ListaTareas)
                         {
-                            // Las resueltas solo se ocultan si se resolvieron antes de hoy; las de hoy siguen visibles hasta que cambie el día
+                            // las resueltas hoy siguen visibles hasta que cambie el dia
                             bool resueltaHoy = item.FechaRealizacion.HasValue && item.FechaRealizacion.Value.Date == DateTime.Today;
                             bool soloBusqueda = !Model.FiltroFechaInicio.HasValue && !Model.FiltroFechaFin.HasValue && item.Estatus == "Resuelta" && !resueltaHoy;
                             <tr class="fila-tarea" data-id="@item.Id" data-solo-busqueda="@(soloBusqueda ? "true" : "false")" data-objetivo="@(string.IsNullOrWhiteSpace(item.Objetivo) ? "-" : item.Objetivo)" style="cursor: pointer;">
@@ -310,7 +286,6 @@
     </div>
 </div>
 
-<!-- Modal Principal para Crear/Editar Tarea -->
 <div class="modal fade" id="modalTarea" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content glass-panel text-white border-0">
@@ -430,7 +405,6 @@
     </div>
 </div>
 
-<!-- Modal Vista Previa de Impresión -->
 <div class="modal fade" id="modalVistaPreviaReporte" tabindex="-1">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content glass-panel text-white border-0">
@@ -453,7 +427,6 @@
                 </div>
             </div>
             <div class="modal-body reporte-fondo" id="contenedorVistaPreviaPDF">
-                <!-- Todo lo que está dentro de #seccionImpresion es lo que se imprime -->
                 <div id="seccionImpresion">
                     <div class="rep-encabezado">
                         <div>
@@ -540,7 +513,6 @@
                     </div>
                 </div>
 
-                <!-- Lo usa el botón Descargar PDF: manda la vista previa al servidor -->
                 <form method="post" asp-page-handler="Pdf" id="formPdfTareas" class="d-none">
                     <input type="hidden" name="datos" />
                 </form>

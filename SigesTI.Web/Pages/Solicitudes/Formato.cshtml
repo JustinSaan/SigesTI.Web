@@ -47,7 +47,6 @@
 <body>
     <main class="hoja">
 
-        <!-- Encabezado -->
         <header class="rep-encabezado">
             <div>
                 <div class="rep-area">Área de Soporte Técnico</div>
@@ -59,7 +58,6 @@
             </div>
         </header>
 
-        <!-- Solicitante -->
         <section class="seccion">
             <h2 class="seccion-titulo">Datos del solicitante</h2>
             <dl class="ficha">
@@ -80,7 +78,6 @@
             </dl>
         </section>
 
-        <!-- Control y asignación -->
         <section class="seccion">
             <h2 class="seccion-titulo">Control y asignación</h2>
             <dl class="ficha">
@@ -105,7 +102,6 @@
             </dl>
         </section>
 
-        <!-- Descripción del requisito -->
         @if (Model.Descripcion != "")
         {
             <section class="seccion">
@@ -114,7 +110,6 @@
             </section>
         }
 
-        <!-- Sistemas y configuraciones (solo lo que se pidió) -->
         @if (hayConfiguraciones)
         {
             <section class="seccion">
@@ -144,7 +139,6 @@
             </section>
         }
 
-        <!-- Seguimiento -->
         @if (Model.Seguimiento.Any())
         {
             <section class="seccion">
@@ -165,7 +159,6 @@
             </section>
         }
 
-        <!-- Firmas -->
         <section class="firmas">
             <div class="firma">
                 <strong>@(string.IsNullOrEmpty(sol.AutorizaAdmin) ? " " : sol.AutorizaAdmin)</strong>
@@ -181,7 +174,6 @@
             </div>
         </section>
 
-        <!-- Pie -->
         <footer class="rep-pie">
             <span>SigesST - Sistema de Gestión de Soporte Técnico</span>
         </footer>

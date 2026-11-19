@@ -1,13 +1,5 @@
-﻿/* ==========================================================================
-   CONTROL DE ACCESO - TEMA CLARO
-   Mismas reglas que controlAcceso.css, con los colores en su versión clara.
-   Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
-   en la sección AJUSTES A MANO (el script la conserva).
-   ========================================================================== */
-
+﻿/* generado con Scripts/GenerarTemaClaro.js */
 @media screen {
-
     html[data-tema="claro"] .cuenta-admin,
     html[data-tema="claro"] .modal-cuenta {
         --fondo: #fcfdfe;
@@ -634,15 +626,8 @@
 
 }
 
-/* ==========================================================================
-   AJUSTES A MANO
-   Colores elegidos a mano. Van al final para que ganen a las reglas de arriba.
-   GenerarTemaClaro.js conserva todo lo que esté debajo de esta línea.
-   ========================================================================== */
-
+/* ajustes a mano */
 @media screen {
-
-    /* Nuevo usuario: azul turquesa */
     html[data-tema="claro"] .btn-primary-sigest {
         background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(255, 255, 255, 0.97)) !important;
         border: 1px solid #02A9C7 !important;
@@ -657,7 +642,6 @@
             color: #363636 !important;
         }
 
-    /* Roles y permisos: morado */
     html[data-tema="claro"] .btn-permisos-sigest {
     background: linear-gradient(135deg, rgba(147, 112, 219, 0.22), rgba(255, 255, 255, 0.97)) !important;
     border: 1px solid rgba(159, 122, 234, 0.5) !important;
@@ -672,7 +656,6 @@ html[data-tema="claro"] .btn-permisos-sigest:hover {
     color: #363636 !important;
 }
 
-    /* Sistemas: verde */
     html[data-tema="claro"] .btn-sistemas-sigest {
         background: linear-gradient(135deg, rgba(14, 233, 47, 0.15), rgba(255, 255, 255, 0.97)) !important;
         border: 1px solid #50cf7d !important;
@@ -686,10 +669,6 @@ html[data-tema="claro"] .btn-permisos-sigest:hover {
             color: #363636 !important;
         }
 
-    /*
-     * El icono toma el mismo color que el texto del botón (normal y al pasar el mouse).
-     * Sin esto ganan las reglas del icono de arriba, que lo pintan de blanco en el hover.
-     */
     html[data-tema="claro"] .btn-primary-sigest i,
     html[data-tema="claro"] .btn-permisos-sigest i,
     html[data-tema="claro"] .btn-sistemas-sigest i,
@@ -699,7 +678,6 @@ html[data-tema="claro"] .btn-permisos-sigest:hover {
         color: inherit;
     }
 
-    /* Sistemas: botón Deshabilitar en ámbar */
     html[data-tema="claro"] .sis-deshabilitar {
         color: #b45309;
         background: rgba(245, 158, 11, 0.1);
@@ -729,7 +707,6 @@ html[data-tema="claro"] .btn-permisos-sigest:hover {
         background: rgba(241, 245, 249, 0.98);
     }
 
-    /* Sistemas: botones Tickets / Requerimientos */
     html[data-tema="claro"] .sis-uso button {
         color: #64748b;
         border-color: rgba(100, 116, 139, 0.4);

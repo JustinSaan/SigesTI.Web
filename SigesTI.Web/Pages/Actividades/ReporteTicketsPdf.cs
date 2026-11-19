@@ -6,11 +6,7 @@ using SigesTI.Web.Pages.Shared;
 
 namespace SigesTI.Web.Pages.Actividades
 {
-    /*
-     * PDF del Reporte Diario de Tickets.
-     * Mismo diseño que la vista previa de impresión (ReporteTickets.cshtml y la sección 6 de reporte-tickets.css):
-     * oficio horizontal, indicadores, concentrado por sistema con sus gráficas, puntos relevantes y detalle.
-     */
+    // mismo diseño que la vista previa de impresion 
     public static class ReporteTicketsPdf
     {
         private const string Texto = "#0F172A";
@@ -21,7 +17,6 @@ namespace SigesTI.Web.Pages.Actividades
         private const string BordeEncabezado = "#1D4ED8";
         private const string BordeCelda = "#CBD5E1";
 
-        // Devuelve el archivo PDF listo para descargar
         public static byte[] Generar(ReporteTicketsModel modelo, string? puntosRelevantes)
         {
             DateTime fechaReporte = modelo.FechaReporte ?? DateTime.Today;
@@ -30,7 +25,7 @@ namespace SigesTI.Web.Pages.Actividades
             {
                 documento.Page(pagina =>
                 {
-                    // Igual que al imprimir: oficio horizontal con 6 mm de margen
+                    // igual que al imprimir: oficio horizontal con 6 mm de margen
                     pagina.Size(PageSizes.Legal.Landscape());
                     pagina.Margin(6, Unit.Millimetre);
 
@@ -67,9 +62,7 @@ namespace SigesTI.Web.Pages.Actividades
             contenedor.PaddingBottom(5).Text(titulo).FontSize(10).Bold().FontColor(Texto);
         }
 
-        /* ------------------------------------------------------------------
-           1. INDICADORES: encabezados de colores por grupo y bordes negros
-           ------------------------------------------------------------------ */
+        // 1. indicadores
         private static void TablaIndicadores(IContainer contenedor, ReporteTicketsModel modelo)
         {
             var externos = modelo.SistemasExternos.ToList();
@@ -119,7 +112,7 @@ namespace SigesTI.Web.Pages.Actividades
         private static void FilaIndicadores(TableDescriptor tabla, string titulo, ReporteTicketsModel.IndicadoresTicketsDto d,
             List<SistemaTicket> externos, List<SistemaTicket> internos)
         {
-            // Las dos primeras columnas van en azul claro y negritas
+            // las dos primeras columnas en azul claro y negritas
             CeldaIndicador(tabla.Cell(), "#D9E1F2").Text(titulo).Bold();
             CeldaIndicador(tabla.Cell(), "#D9E1F2").Text(d.Total.ToString()).Bold();
 
@@ -145,9 +138,7 @@ namespace SigesTI.Web.Pages.Actividades
                 .DefaultTextStyle(e => e.FontSize(7).FontColor(Colors.Black));
         }
 
-        /* ------------------------------------------------------------------
-           GRÁFICAS DEL CONCENTRADO (mismo SVG que la vista previa)
-           ------------------------------------------------------------------ */
+        // graficas del concentrado, mismo svg que la vista previa
         private static void Graficas(IContainer contenedor, ReporteTicketsModel modelo)
         {
             var concentrado = modelo.ConcentradoSistemas;
@@ -199,9 +190,7 @@ namespace SigesTI.Web.Pages.Actividades
                 });
         }
 
-        /* ------------------------------------------------------------------
-           TABLA DEL CONCENTRADO POR SISTEMA
-           ------------------------------------------------------------------ */
+        // concentrado por sistema
         private static void TablaConcentrado(IContainer contenedor, ReporteTicketsModel modelo)
         {
             var concentrado = modelo.ConcentradoSistemas;
@@ -263,9 +252,7 @@ namespace SigesTI.Web.Pages.Actividades
             });
         }
 
-        /* ------------------------------------------------------------------
-           2. PUNTOS RELEVANTES: recuadro gris con raya azul a la izquierda
-           ------------------------------------------------------------------ */
+        // 2. puntos relevantes
         private static void PuntosRelevantes(IContainer contenedor, string? puntos)
         {
             string texto = string.IsNullOrWhiteSpace(puntos) ? "Sin observaciones registradas." : puntos.Trim();
@@ -279,12 +266,10 @@ namespace SigesTI.Web.Pages.Actividades
                 .Text(texto).FontSize(9).LineHeight(1.35f);
         }
 
-        /* ------------------------------------------------------------------
-           DETALLE COMPLETO DE TICKETS (17 columnas)
-           ------------------------------------------------------------------ */
+        // 3. detalle completo (17 columnas)
         private static void TablaDetalle(IContainer contenedor, ReporteTicketsModel modelo)
         {
-            // Mismos anchos (%) que la vista previa
+            // mismos anchos (%) que la vista previa
             float[] anchos = { 4, 4, 3, 3, 6.5f, 3.5f, 2.5f, 3.5f, 3.5f, 5, 3, 3.5f, 15.83f, 15.83f, 15.83f, 3.5f, 4 };
             string[] titulos =
             {
@@ -300,7 +285,7 @@ namespace SigesTI.Web.Pages.Actividades
                     foreach (float ancho in anchos) columnas.RelativeColumn(ancho);
                 });
 
-                // El encabezado se repite en cada hoja
+                // el encabezado se repite en cada hoja
                 tabla.Header(encabezado =>
                 {
                     foreach (var titulo in titulos) EncabezadoAzul(encabezado.Cell(), titulo, 5.8f);
@@ -344,9 +329,6 @@ namespace SigesTI.Web.Pages.Actividades
             });
         }
 
-        /* ------------------------------------------------------------------
-           CELDAS E INSIGNIAS COMUNES
-           ------------------------------------------------------------------ */
         private static void EncabezadoAzul(IContainer celda, string titulo, float tamano)
         {
             celda
@@ -357,8 +339,7 @@ namespace SigesTI.Web.Pages.Actividades
                 .Text(titulo).FontSize(tamano).Bold().FontColor(TextoEncabezado);
         }
 
-        // Las celdas blancas no llevan borde superior ni fondo: la línea de arriba la pone el encabezado
-        // o la fila anterior, y así no tapan la línea azul de abajo del encabezado
+        // las celdas blancas no llevan borde arriba para no tapar la linea azul del encabezado
         private static IContainer CeldaDetalle(IContainer celda, string fondo)
         {
             bool esBlanca = fondo == (string)Colors.White;
@@ -373,7 +354,7 @@ namespace SigesTI.Web.Pages.Actividades
                 .DefaultTextStyle(e => e.FontSize(6.5f).FontColor(TextoTabla));
         }
 
-        // Descripción, comentarios y solución: alineados a la izquierda y respetando los saltos de línea
+        // textos largos a la izquierda y respetando los saltos de linea
         private static void CeldaTextoLargo(IContainer celda, string? texto)
         {
             celda
@@ -393,7 +374,6 @@ namespace SigesTI.Web.Pages.Actividades
                 .Text(texto).FontSize(tamano).Bold().FontColor(color);
         }
 
-        // Nombre del sistema con los colores del catálogo; si ya no existe, en gris
         private static void InsigniaSistema(IContainer contenedor, ReporteTicketsModel modelo, string? sistema, float tamano)
         {
             var catalogo = SistemaTicket.Buscar(modelo.Sistemas, sistema);

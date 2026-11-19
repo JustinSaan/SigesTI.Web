@@ -5,9 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using SigesTI.Web.Data;
 using SigesTI.Web.Seguridad;
 using SigesTI.Web.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace SigesTI.Web.Pages.Solicitudes
 {
@@ -44,16 +41,14 @@ namespace SigesTI.Web.Pages.Solicitudes
         public List<SelectListItem> SoporteOptions { get; set; } = new();
         public List<SelectListItem> AdminOptions { get; set; } = new();
 
-        // Sistemas que se pueden marcar; los que ya no están se agregan en el modal solo a la solicitud que los tiene
+        // los que ya no estan en el catalogo solo se agregan a la solicitud que ya los tiene
         public List<string> SistemasRequerimientos { get; set; } = new();
 
         public void OnGet()
         {
             CargarListadosYCombos();
 
-            var query = _context.Solicitudes
-                .Include(s => s.Personal)
-                .AsQueryable();
+            IQueryable<Solicitud> query = _context.Solicitudes.Include(s => s.Personal);
 
             if (!string.IsNullOrWhiteSpace(FiltrarArea))
             {
@@ -98,7 +93,7 @@ namespace SigesTI.Web.Pages.Solicitudes
                 .Select(p => new SelectListItem { Value = p.Nombre, Text = p.Nombre })
                 .ToList();
 
-            // Solo las personas marcadas como "Puede autorizar" en Administración de Personal
+            // solo las personas marcadas como "Puede autorizar" en Personal
             AdminOptions = _context.Personal
                 .Where(p => p.PuedeAutorizar && p.Activo)
                 .OrderBy(p => p.Nombre)
@@ -124,6 +119,7 @@ namespace SigesTI.Web.Pages.Solicitudes
             var jefe = _context.Personal
                 .FirstOrDefault(p => p.Area == areaNombre && p.EsResponsable);
 
+            // las fechas viejas guardadas como 1900 no cuentan como entrega
             bool tieneEntrega = sol.Estatus == EstatusSolicitud.Resuelto
                                 && sol.FechaEntrega.HasValue
                                 && sol.FechaEntrega.Value.Year > 1901;
@@ -158,7 +154,7 @@ namespace SigesTI.Web.Pages.Solicitudes
             });
         }
 
-        // Admin edita cualquier solicitud; los demás roles solo las que no están resueltas
+        // el Admin edita cualquiera, los demas solo las que no estan resueltas
         private bool PuedeEditar(Solicitud sol)
         {
             return sol.Estatus != EstatusSolicitud.Resuelto || _permisos.EsAdmin;
@@ -187,7 +183,7 @@ namespace SigesTI.Web.Pages.Solicitudes
 
             bool estabaPorAutorizar = sol.Estatus == EstatusSolicitud.PorAutorizar;
 
-            // Mientras espera autorización el estatus no se cambia desde aquí
+            // en espera de autorizacion el estatus no se cambia desde aqui
             if (!estabaPorAutorizar &&
                 modelo.Estatus != EstatusSolicitud.Pendiente && modelo.Estatus != EstatusSolicitud.Resuelto)
             {
@@ -210,8 +206,7 @@ namespace SigesTI.Web.Pages.Solicitudes
                 sol.CorreoSolicitante = modelo.CorreoSolicitante;
             }
 
-            // Mientras espera autorización siempre debe haber quién autorice, y si lo cambian
-            // tiene que ser alguien marcado como "Puede autorizar"
+            // en espera de autorizacion siempre debe haber quien autorice y debe estar marcado como "Puede autorizar"
             if (estabaPorAutorizar && string.IsNullOrWhiteSpace(modelo.AutorizaAdmin))
             {
                 return Error("Selecciona quién autoriza la solicitud.");
@@ -231,7 +226,7 @@ namespace SigesTI.Web.Pages.Solicitudes
                 sol.Estatus = modelo.Estatus!;
             }
 
-            // La fecha de realización solo aplica cuando la solicitud ya está resuelta
+            // la fecha de realizacion solo existe si esta resuelta
             if (sol.Estatus != EstatusSolicitud.Resuelto)
             {
                 sol.FechaEntrega = null;
@@ -245,6 +240,7 @@ namespace SigesTI.Web.Pages.Solicitudes
                     return Error("La fecha de realización no puede ser anterior a la fecha de ingreso.");
                 }
 
+                // la unidad de red nueva tambien se guarda en la persona
                 if (!string.IsNullOrWhiteSpace(modelo.NuevaUnidadRed))
                 {
                     var personal = _context.Personal.FirstOrDefault(p => p.Id == sol.IdPersonal);
@@ -255,6 +251,7 @@ namespace SigesTI.Web.Pages.Solicitudes
             string historialPrevio = sol.DescripcionProblema ?? "";
             string nuevoApunte = modelo.DescripcionProblema ?? "";
 
+            // el comentario nuevo se agrega al historial con el nombre de quien lo escribe
             if (!string.IsNullOrWhiteSpace(nuevoApunte) && nuevoApunte != historialPrevio)
             {
                 sol.DescripcionProblema = Solicitud.AgregarComentario(historialPrevio, NombreUsuarioSesion(), nuevoApunte);
@@ -270,8 +267,7 @@ namespace SigesTI.Web.Pages.Solicitudes
 
             _context.SaveChanges();
 
-            // Notificaciones: aviso de autorización al administrador nuevo, aviso de resuelto al
-            // solicitante y conteo de pendientes de soporte
+            // avisos: autorizacion al nuevo autorizador, resuelto al solicitante y conteo de pendientes de soporte
             var solicitante = _context.Personal.FirstOrDefault(p => p.Id == sol.IdPersonal);
 
             if (estabaPorAutorizar && sol.AutorizaAdmin != autorizadorAnterior)
@@ -310,7 +306,7 @@ namespace SigesTI.Web.Pages.Solicitudes
 
             string? ejecutivo = sol.EjecutivoAsignado;
 
-            // Sus notificaciones se borran solas en la base (ON DELETE CASCADE)
+            // sus notificaciones se borran solas (ON DELETE CASCADE)
             _context.Solicitudes.Remove(sol);
             _context.SaveChanges();
 

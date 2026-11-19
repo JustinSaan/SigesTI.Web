@@ -1,9 +1,4 @@
-﻿/* ==========================================================================
-   TABLERO DE INDICADORES Y MÉTRICAS - SIGESTI
-   Todo va dentro de .indicadores para no afectar otras páginas.
-   ========================================================================== */
-
-.indicadores {
+﻿.indicadores {
     --ind-fondo: #0b1426;
     --ind-panel: #111c33;
     --ind-panel-borde: rgba(148, 163, 184, 0.14);
@@ -14,7 +9,8 @@
     --ind-verde: #34d399;
     --ind-violeta: #a78bfa;
     --ind-ambar: #fbbf24;
-    /* Colores de textos y líneas de las gráficas SVG (el tema claro y la impresión los cambian) */
+    --ind-cian: #22d3ee;
+    /* colores de las graficas svg, el tema claro y la impresion los cambian */
     --graf-texto: #e2e8f0;
     --graf-texto-suave: #94a3b8;
     --graf-linea: rgba(148, 163, 184, 0.16);
@@ -33,9 +29,6 @@
         background: rgba(56, 189, 248, 0.35);
     }
 
-/* --------------------------------------------------------------------------
-   1. ENCABEZADO
-   -------------------------------------------------------------------------- */
 .ind-header {
     display: flex;
     flex-wrap: wrap;
@@ -82,9 +75,6 @@
         color: var(--ind-azul);
     }
 
-/* --------------------------------------------------------------------------
-   2. FILTROS
-   -------------------------------------------------------------------------- */
 .ind-filtros {
     display: flex;
     flex-wrap: wrap;
@@ -132,7 +122,6 @@
             box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
         }
 
-/* Mes actual, Imprimir y Descargar PDF a la derecha de los filtros (estilos globales de layout.css) */
 .ind-filtros-botones {
     display: flex;
     flex-wrap: wrap;
@@ -140,19 +129,15 @@
     margin-left: auto;
 }
 
-/* --------------------------------------------------------------------------
-   3. TARJETAS DE INDICADORES
-   Cada tarjeta toma su color de --ind-color (ind-azul, ind-verde, ...).
-   Sin color-mix() porque html2canvas (PDF) no lo soporta.
-   -------------------------------------------------------------------------- */
 .ind-azul { --ind-color: var(--ind-azul); --ind-color-fondo: rgba(56, 189, 248, 0.14); }
 .ind-verde { --ind-color: var(--ind-verde); --ind-color-fondo: rgba(52, 211, 153, 0.14); }
 .ind-violeta { --ind-color: var(--ind-violeta); --ind-color-fondo: rgba(167, 139, 250, 0.14); }
 .ind-ambar { --ind-color: var(--ind-ambar); --ind-color-fondo: rgba(251, 191, 36, 0.14); }
+.ind-cian { --ind-color: var(--ind-cian); --ind-color-fondo: rgba(34, 211, 238, 0.14); }
 
 .ind-kpis {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 16px;
 }
 
@@ -160,8 +145,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 18px 20px;
+    gap: 10px;
+    padding: 16px 18px;
     overflow: hidden;
     background: var(--ind-panel);
     border: 1px solid var(--ind-panel-borde);
@@ -169,7 +154,6 @@
     break-inside: avoid;
 }
 
-    /* Raya de color arriba */
     .ind-kpi::before {
         content: "";
         position: absolute;
@@ -223,7 +207,7 @@
     }
 
 .ind-kpi-detalle {
-    margin-top: auto;
+    margin-top: 2px;
     color: var(--ind-texto-suave);
     font-size: 0.82rem;
 }
@@ -232,7 +216,6 @@
         color: var(--ind-color);
     }
 
-/* Llamadas, correos e internos con el mismo espacio entre ellos */
 .ind-kpi-desglose {
     display: flex;
     flex-wrap: wrap;
@@ -257,7 +240,6 @@
         border-radius: 99px;
     }
 
-/* Barra de eficiencia partida en tiempo / retrasados / en curso (mismos colores que Reporte de Tickets) */
 .ind-barra-partes {
     display: flex;
     gap: 2px;
@@ -299,9 +281,6 @@
         color: var(--ind-color);
     }
 
-/* --------------------------------------------------------------------------
-   4. PANELES Y GRÁFICAS
-   -------------------------------------------------------------------------- */
 .ind-graficas {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -354,14 +333,12 @@
     padding: 14px 16px;
 }
 
-    /* La gráfica SVG llena el recuadro y conserva su forma */
     .ind-grafica svg {
         display: block;
         width: 100%;
         height: 100%;
     }
 
-/* Textos y líneas de las gráficas SVG (GraficasSvg.cs) según el aspecto de la página */
 .indicadores .g-texto {
     fill: var(--graf-texto);
 }
@@ -374,12 +351,10 @@
     stroke: var(--graf-linea);
 }
 
-/* Separación entre las partes de la dona y del mapa de árbol: del color del recuadro */
 .indicadores .g-separador {
     stroke: var(--graf-fondo);
 }
 
-/* Al pasar el mouse se resalta la parte (el detalle sale en el globo del navegador) */
 .indicadores .grafica-svg path,
 .indicadores .grafica-svg rect,
 .indicadores .grafica-svg g {
@@ -408,9 +383,6 @@
         font-size: 2rem;
     }
 
-/* --------------------------------------------------------------------------
-   5. OBSERVACIONES
-   -------------------------------------------------------------------------- */
 .ind-textarea {
     width: 100%;
     padding: 10px 12px;
@@ -437,16 +409,12 @@
     white-space: pre-wrap;
 }
 
-/* --------------------------------------------------------------------------
-   6. PANTALLAS PEQUEÑAS
-   -------------------------------------------------------------------------- */
 @media (max-width: 1200px) {
     .ind-kpis {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
-/* Las gráficas SVG se achican con su recuadro; en pantallas medianas van una por fila para que el texto se lea */
 @media (max-width: 1100px) {
     .ind-graficas {
         grid-template-columns: 1fr;
@@ -472,10 +440,6 @@
     }
 }
 
-/* --------------------------------------------------------------------------
-   7. IMPRESIÓN Y PDF (FONDO BLANCO)
-   La clase modo-impresion se pone al imprimir y al descargar el PDF.
-   -------------------------------------------------------------------------- */
 @media print {
     @page {
         size: landscape;
@@ -499,15 +463,13 @@
         margin: 0 !important;
     }
 
-    /* Las gráficas 3 y 4 van en la hoja 2 */
     .salto-pagina-print {
         break-before: page;
     }
 }
 
-/* El reporte siempre usa el acomodo de escritorio, aunque la ventana sea angosta */
 .modo-impresion .ind-kpis {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
 }
 
 .modo-impresion .ind-graficas {
@@ -536,6 +498,7 @@
     --ind-verde: #15803d;
     --ind-violeta: #6d28d9;
     --ind-ambar: #b45309;
+    --ind-cian: #0e7490;
     --graf-texto: #0f172a;
     --graf-texto-suave: #475569;
     --graf-linea: #e2e8f0;

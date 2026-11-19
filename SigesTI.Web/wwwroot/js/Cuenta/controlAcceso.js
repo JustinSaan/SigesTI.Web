@@ -1,10 +1,5 @@
 "use strict";
 
-/* ==========================================================================
-   CONTROL DE ACCESO
-   Usuarios, bitácora, roles y permisos, y reporte de bitácora.
-   ========================================================================== */
-
 let paginaUsuarios = 1;
 let paginaBitacora = 1;
 
@@ -22,10 +17,6 @@ function normalizarTexto(texto) {
     return (texto || "").toString().trim().toLocaleLowerCase("es-MX");
 }
 
-/* ==========================================================================
-   1. MODALES DE USUARIO
-   ========================================================================== */
-
 function llenarModalEditar(datos) {
     document.getElementById("editIdUsuario").value = datos.id;
     document.getElementById("editNombreCompleto").value = datos.nombre;
@@ -35,7 +26,7 @@ function llenarModalEditar(datos) {
     document.getElementById("editActivo").checked = datos.activo;
     document.getElementById("subtituloEditarUsuario").textContent = datos.nombre;
 
-    // En tu propia cuenta no se puede cambiar el rol ni desactivarla
+    // en tu propia cuenta no se cambia el rol ni se desactiva
     const esYo = esCuentaPropia(datos.id);
     document.getElementById("editRol").disabled = esYo;
     document.getElementById("editActivo").disabled = esYo;
@@ -125,7 +116,7 @@ function confirmarRestablecerPassword(boton) {
     });
 }
 
-// Si el servidor regresó un error, se vuelve a abrir el modal con lo que se había escrito
+// si el servidor regreso error se vuelve a abrir el modal con lo que se escribio
 function abrirModalDesdeServidor() {
     if (document.getElementById("abrirModalNuevo").value.toLowerCase() === "true") {
         mostrarModal("modalNuevoUsuario");
@@ -145,10 +136,6 @@ function abrirModalDesdeServidor() {
         });
     }
 }
-
-/* ==========================================================================
-   2. TABLAS CON BÚSQUEDA Y PAGINACIÓN
-   ========================================================================== */
 
 function crearPaginacion(contenedorId, paginaActual, totalPaginas, cambiarPagina) {
     const contenedor = document.getElementById(contenedorId);
@@ -182,7 +169,6 @@ function crearPaginacion(contenedorId, paginaActual, totalPaginas, cambiarPagina
     agregarBoton('<i class="bi bi-chevron-right"></i>', paginaActual + 1, paginaActual === totalPaginas, false, "Página siguiente");
 }
 
-// Muestra solo las filas de la página actual y actualiza el texto "Mostrando..."
 function paginarFilas(filas, filasFiltradas, pagina, cantidad, resultadoId, nombrePlural) {
     const totalPaginas = Math.max(1, Math.ceil(filasFiltradas.length / cantidad));
     const paginaValida = Math.min(pagina, totalPaginas);
@@ -256,10 +242,6 @@ function limpiarFiltrosBitacora() {
     actualizarTablaBitacora();
 }
 
-/* ==========================================================================
-   3. ROLES Y PERMISOS
-   ========================================================================== */
-
 function mostrarPermisosRol(rol) {
     document.querySelectorAll(".js-tab-permisos").forEach(tab => {
         const activa = tab.dataset.rol === rol;
@@ -272,7 +254,7 @@ function mostrarPermisosRol(rol) {
     });
 }
 
-// Sin "Ver" no se puede hacer nada más en el módulo
+// sin Ver no puede hacer nada mas en el modulo
 function ajustarPermisosFila(casilla) {
     const casillasFila = document.querySelectorAll(`input[data-fila="${casilla.dataset.fila}"]`);
 
@@ -289,7 +271,6 @@ function ajustarPermisosFila(casilla) {
     actualizarInterruptorGrupo(casilla.dataset.grupo);
 }
 
-// El interruptor del menú completo prende "Ver" en todos sus módulos o apaga todo
 function cambiarGrupoPermisos(interruptor) {
     const casillasGrupo = document.querySelectorAll(`input[data-fila][data-grupo="${interruptor.dataset.grupo}"]`);
 
@@ -302,7 +283,6 @@ function cambiarGrupoPermisos(interruptor) {
     });
 }
 
-// El menú se ve encendido si al menos un módulo del grupo tiene "Ver"
 function actualizarInterruptorGrupo(grupo) {
     const interruptor = document.querySelector(`.js-grupo-permisos[data-grupo="${grupo}"]`);
     if (!interruptor) return;
@@ -311,17 +291,11 @@ function actualizarInterruptorGrupo(grupo) {
     interruptor.checked = Array.from(casillasVer).some(c => c.checked);
 }
 
-/* ==========================================================================
-   4. REPORTE DE BITÁCORA
-   ========================================================================== */
-
-// El formulario carga el reporte en el iframe; aquí se cambia de modal
 function abrirVistaPreviaReporte() {
     ocultarModal("modalConfigurarReporte");
     mostrarModal("modalVistaPreviaReporte");
 }
 
-// Nombre del archivo: ReporteBitacora_DDMMAAAAHHMMSS
 function nombreArchivoReporte() {
     const ahora = new Date();
     const dos = valor => String(valor).padStart(2, "0");
@@ -331,18 +305,16 @@ function nombreArchivoReporte() {
         dos(ahora.getHours()) + dos(ahora.getMinutes()) + dos(ahora.getSeconds());
 }
 
-// Abre la ventana de impresión del navegador con el reporte
 function imprimirReporteBitacora() {
     const iframe = document.getElementById("iframeReporteBitacora");
 
-    // El título se usa como nombre si en la ventana de impresión eligen "Guardar como PDF"
+    // el titulo es el nombre del archivo si eligen Guardar como PDF
     iframe.contentDocument.title = nombreArchivoReporte();
 
     iframe.contentWindow.focus();
     iframe.contentWindow.print();
 }
 
-// Descarga el PDF que arma el servidor (ReporteBitacoraPdf.cs) con los mismos filtros del modal
 function descargarPdfBitacora() {
     const filtros = new URLSearchParams(new FormData(document.getElementById("formReporteBitacora")));
     filtros.set("handler", "Pdf");
@@ -350,11 +322,6 @@ function descargarPdfBitacora() {
     window.location.href = "/Cuenta/ReporteBitacora?" + filtros.toString();
 }
 
-/* ==========================================================================
-   5. DEPURAR BITÁCORA (solo Admin)
-   ========================================================================== */
-
-// Pregunta al servidor cuántos registros hay en el rango para mostrarlo antes de borrar
 async function actualizarConteoDepuracion() {
     const desde = document.getElementById("depurarDesde").value;
     const hasta = document.getElementById("depurarHasta").value;
@@ -409,7 +376,6 @@ function confirmarDepuracion() {
     });
 }
 
-// Pasa el rango al modal del reporte para imprimirlo antes de borrar
 function imprimirRangoDepuracion() {
     document.getElementById("reporteFechaInicio").value = document.getElementById("depurarDesde").value;
     document.getElementById("reporteFechaFin").value = document.getElementById("depurarHasta").value;
@@ -417,10 +383,6 @@ function imprimirRangoDepuracion() {
     ocultarModal("modalDepurarBitacora");
     mostrarModal("modalConfigurarReporte");
 }
-
-/* ==========================================================================
-   6. EVENTOS
-   ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("buscarUsuario").addEventListener("input", function () {
@@ -473,7 +435,7 @@ document.addEventListener("DOMContentLoaded", function () {
         interruptor.addEventListener("change", () => cambiarGrupoPermisos(interruptor));
     });
 
-    // Al cerrar el modal de nuevo usuario se limpia, para no dejar contraseñas escritas
+    // para no dejar contraseñas escritas
     document.getElementById("modalNuevoUsuario")?.addEventListener("hidden.bs.modal", function () {
         document.getElementById("formNuevoUsuario").reset();
     });

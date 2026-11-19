@@ -1,9 +1,3 @@
-/* ==========================================================================
-   MÓDULO DE SOLICITUDES (Generar y Consultar)
-   Todo empieza con .solicitudes-container, .modal-solicitud o el prefijo "sol-"
-   para no afectar a los demás módulos.
-   ========================================================================== */
-
 .solicitudes-container,
 .modal-solicitud {
     --sol-fondo: #0b132b;
@@ -27,9 +21,6 @@
         color: #ffffff;
     }
 
-/* --------------------------------------------------------------------------
-   1. ENCABEZADO DE LA PÁGINA
-   -------------------------------------------------------------------------- */
 .sol-encabezado {
     display: flex;
     justify-content: space-between;
@@ -84,9 +75,6 @@
     flex-wrap: wrap;
 }
 
-/* --------------------------------------------------------------------------
-   2. PANELES Y TARJETAS
-   -------------------------------------------------------------------------- */
 .sol-panel {
     background: var(--sol-panel);
     border: 1px solid var(--sol-borde);
@@ -143,7 +131,7 @@
     margin: 18px 0 16px;
 }
 
-/* La columna lateral de Generar se queda fija al hacer scroll */
+/* la columna lateral se queda fija al hacer scroll */
 @media (min-width: 992px) {
     .sol-lateral {
         position: sticky;
@@ -151,9 +139,6 @@
     }
 }
 
-/* --------------------------------------------------------------------------
-   3. CAMPOS DE FORMULARIO
-   -------------------------------------------------------------------------- */
 .solicitudes-container .form-label,
 .modal-solicitud .form-label {
     color: var(--sol-tenue, #94a3b8) !important;
@@ -210,7 +195,6 @@
         cursor: not-allowed;
     }
 
-/* Datos que se llenan solos (puesto, correo, jefe) */
 .solicitudes-container .form-control.sol-dato,
 .modal-solicitud .form-control.sol-dato {
     color: #e2e8f0 !important;
@@ -219,7 +203,6 @@
     cursor: default;
 }
 
-/* Interruptores */
 .solicitudes-container .form-switch .form-check-input,
 .modal-solicitud .form-switch .form-check-input {
     width: 2.6em;
@@ -267,9 +250,6 @@
     margin-top: 10px;
 }
 
-/* --------------------------------------------------------------------------
-   4. SELECTOR SEGMENTADO (Estatus / Impresora Sí-No)
-   -------------------------------------------------------------------------- */
 .sol-segmentos {
     display: flex;
     gap: 6px;
@@ -327,9 +307,6 @@
         cursor: not-allowed;
     }
 
-/* --------------------------------------------------------------------------
-   5. CHIPS DE SISTEMAS
-   -------------------------------------------------------------------------- */
 .sol-chips {
     display: flex;
     flex-wrap: wrap;
@@ -389,9 +366,6 @@
         opacity: 0.75;
     }
 
-/* --------------------------------------------------------------------------
-   6. BOTONES (mismos que Control de acceso)
-   -------------------------------------------------------------------------- */
 .btn-primary-sigest {
     display: inline-flex;
     align-items: center;
@@ -404,7 +378,6 @@
     transition: all 0.2s ease-in-out;
 }
 
-/* Nueva solicitud / Ver solicitudes: celeste */
 .btn-primary-sigest {
     color: #ffffff !important;
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(15, 23, 42, 0.8)) !important;
@@ -419,7 +392,6 @@
         transform: translateY(-1px);
     }
 
-/* Botones Cancelar y Guardar de los modales */
 .btn-guardar {
     display: inline-flex;
     align-items: center;
@@ -449,14 +421,12 @@
         transform: scale(0.96);
     }
 
-/* Generar solicitud: botón ancho al final de la columna lateral */
 .sol-btn-generar {
     width: 100%;
     padding: 12px 18px;
     font-size: 0.95rem;
 }
 
-/* Limpiar filtros */
 .btn-limpiar-filtros {
     display: inline-flex;
     align-items: center;
@@ -482,9 +452,6 @@
         transform: translateY(-1px);
     }
 
-/* --------------------------------------------------------------------------
-   7. INDICADORES (Consultar)
-   -------------------------------------------------------------------------- */
 .sol-indicador {
     display: flex;
     align-items: center;
@@ -534,9 +501,6 @@
     border-color: rgba(52, 211, 153, 0.35);
 }
 
-/* --------------------------------------------------------------------------
-   8. TABLA DE SOLICITUDES (mismo diseño que Usuarios de Control de Acceso)
-   -------------------------------------------------------------------------- */
 .sol-panel-encabezado {
     display: flex;
     flex-wrap: wrap;
@@ -593,7 +557,6 @@
         width: 80px;
     }
 
-/* Filtros del servidor: se acomodan solos en varias filas */
 .sol-filtros {
     display: flex;
     flex-wrap: wrap;
@@ -649,7 +612,6 @@
             border-left: none;
         }
 
-        /* Encabezado que ordena la tabla (Folio) */
         .sol-tabla thead th .sol-ordenar {
             display: inline-flex;
             align-items: center;
@@ -673,7 +635,6 @@
                 font-size: 0.8rem;
             }
 
-        /* Títulos de grupo en blanco y subrayados */
         .sol-tabla thead th.th-grupo {
             color: #e2e8f0;
             border-bottom: 2px solid rgba(56, 189, 248, 0.55);
@@ -754,7 +715,6 @@
         color: #334155;
     }
 
-/* Insignias de área y estatus (mismo estilo que rol y estado de Usuarios) */
 .sol-area,
 .sol-estatus {
     --color: #94a3b8;
@@ -786,7 +746,6 @@
     .sol-estatus.pendiente { --color: #fbbf24; }
     .sol-estatus.resuelto { --color: #4ade80; }
 
-/* Botones de acciones de la tabla (mismos que Usuarios, Personal y Tareas) */
 .btn-accion-tabla {
     display: inline-flex;
     align-items: center;
@@ -844,7 +803,6 @@
             box-shadow: 0 0 8px rgba(248, 113, 113, 0.5);
         }
 
-/* Pie de la tabla y paginación */
 .sol-pie-tabla {
     display: flex;
     flex-wrap: wrap;
@@ -896,7 +854,6 @@
             opacity: 0.35;
         }
 
-/* Pantalla de carga */
 .sol-cargando {
     position: fixed;
     inset: 0;
@@ -927,9 +884,6 @@
         font-size: 0.85rem;
     }
 
-/* --------------------------------------------------------------------------
-   9. MODALES
-   -------------------------------------------------------------------------- */
 .modal-solicitud .modal-content {
     color: #f1f5f9;
     background: linear-gradient(160deg, #0f1d3a, #0b132b) !important;
@@ -962,8 +916,6 @@
     padding: 12px 22px !important;
 }
 
-/* Historial de comentarios (mismo diseño que Tareas Programadas) */
-/* Lo que pidió el solicitante (solo lectura) */
 .sol-descripcion-requisito {
     padding: 10px 12px;
     color: #e2e8f0;
@@ -1021,7 +973,6 @@
     word-break: break-word;
 }
 
-/* Icono y subtítulo del encabezado de los modales (mismos que Control de acceso) */
 .mer-icono {
     display: flex;
     align-items: center;
@@ -1041,7 +992,6 @@
     font-size: 0.8rem;
 }
 
-/* Aviso de autorización en el modal de detalle */
 .sol-aviso-autorizacion,
 .sol-info-autorizacion {
     --color: #c084fc;
@@ -1076,7 +1026,6 @@
         color: #94a3b8;
     }
 
-/* Texto de ayuda debajo de un campo */
 .sol-ayuda {
     display: flex;
     gap: 6px;
@@ -1090,7 +1039,6 @@
         color: #38bdf8;
     }
 
-/* Vista previa del reporte (mismo diseño que la de Bitácora) */
 .sol-vista-acciones {
     display: flex;
     align-items: center;
@@ -1114,9 +1062,6 @@
         box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
     }
 
-/* --------------------------------------------------------------------------
-   10. SCROLLBAR (mismo estilo que Control de acceso y Tareas)
-   -------------------------------------------------------------------------- */
 .sol-tabla-contenedor::-webkit-scrollbar,
 .modal-solicitud .modal-body::-webkit-scrollbar,
 .box-historial-comentarios::-webkit-scrollbar {
@@ -1152,9 +1097,6 @@
     }
 }
 
-/* --------------------------------------------------------------------------
-   11. TABLETA Y CELULAR
-   -------------------------------------------------------------------------- */
 @media (max-width: 991.98px) {
     .sol-vista-previa {
         height: auto;

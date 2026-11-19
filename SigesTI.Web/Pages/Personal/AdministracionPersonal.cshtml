@@ -13,7 +13,6 @@
 <link rel="stylesheet" href="~/css/Claro/administracionPersonal.claro.css" asp-append-version="true" />
 
 <div class="actividades-container px-4 py-3">
-    <!-- Encabezado y Acciones -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3 class="fw-bold text-white mb-1">
@@ -29,7 +28,6 @@
         }
     </div>
 
-    <!-- Tabla de Personal -->
     <div class="glass-panel mb-4 overflow-hidden">
         <div class="glass-header d-flex justify-content-between align-items-center">
             <span><i class="bi bi-people me-2"></i>Lista de Personal (Arrastra <i class="bi bi-grip-vertical"></i> para reordenar)</span>
@@ -131,7 +129,6 @@
     </div>
 </div>
 
-<!-- Modal Registrar / Editar Personal (el mismo modal sirve para ambos) -->
 <div class="modal fade modal-personal" id="modalPersonal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
@@ -223,7 +220,6 @@
 </div>
 
 @section Scripts {
-    @* Sin permiso de editar no se carga Sortable, así no se pueden reordenar las filas *@
     @if (puedeEditar)
     {
         <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>

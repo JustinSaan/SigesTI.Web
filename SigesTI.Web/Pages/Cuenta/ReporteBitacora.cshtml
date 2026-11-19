@@ -8,13 +8,11 @@
     var cultura = new CultureInfo("es-MX");
     string nombreReporte = $"ReporteBitacoraDeActividades_{Model.FechaGeneracion:dd-MM-yyyy}";
 
-    // Cuántos registros hay de cada tipo de acción (para los recuadros del resumen)
     int creaciones = Model.Registros.Count(r => ReporteBitacoraModel.ObtenerClaseAccion(r.Accion) == "creacion");
     int ediciones = Model.Registros.Count(r => ReporteBitacoraModel.ObtenerClaseAccion(r.Accion) == "edicion");
     int eliminaciones = Model.Registros.Count(r => ReporteBitacoraModel.ObtenerClaseAccion(r.Accion) == "eliminacion");
     int otros = Model.Registros.Count - creaciones - ediciones - eliminaciones;
 
-    // Los registros se agrupan por día para la tabla
     var registrosPorDia = Model.Registros.GroupBy(r => r.FechaHora.Date);
 }
 
@@ -31,7 +29,6 @@
 <body>
     <main class="hoja">
 
-        <!-- Encabezado -->
         <header class="rep-encabezado">
             <div>
                 <div class="rep-area">Área de Soporte Técnico</div>
@@ -43,7 +40,6 @@
             </div>
         </header>
 
-        <!-- Resumen -->
         <section class="resumen">
             <div class="resumen-dato total">
                 <span class="resumen-valor">@Model.Registros.Count</span>
@@ -70,7 +66,6 @@
             }
         </section>
 
-        <!-- Detalle agrupado por día -->
         @if (Model.Registros.Any())
         {
             <table class="tabla">
@@ -121,7 +116,6 @@
             </div>
         }
 
-        <!-- Pie -->
         <footer class="rep-pie">
             <span>SigesST - Sistema de Gestión de Soporte Técnico</span>
         </footer>

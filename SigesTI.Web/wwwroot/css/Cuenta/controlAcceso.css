@@ -1,10 +1,3 @@
-/* ==========================================================================
-   CONTROL DE ACCESO
-   Mismo diseño que Administración de Personal y Plan de Respaldos:
-   paneles glass, tabla con encabezados agrupados y modales con tarjetas.
-   ========================================================================== */
-
-/* Colores de la sección: cámbialos aquí y se actualiza toda la página */
 .cuenta-admin,
 .modal-cuenta {
     --fondo: #0b132b;
@@ -22,9 +15,6 @@
     --morado: #c084fc;
 }
 
-/* --------------------------------------------------------------------------
-   1. CONTENEDOR, PANELES Y BOTONES PRINCIPALES
-   -------------------------------------------------------------------------- */
 .actividades-container {
     padding: 24px;
     background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.25), transparent 40%), radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.15), transparent 35%), #0b132b !important;
@@ -72,7 +62,6 @@
     transition: all 0.2s ease-in-out;
 }
 
-/* Botón de nuevo usuario */
 .btn-primary-sigest {
     color: #ffffff !important;
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(15, 23, 42, 0.8)) !important;
@@ -87,7 +76,6 @@
         transform: translateY(-1px);
     }
 
-/* Roles y permisos: morado, como el aviso del rol Admin */
 .btn-permisos-sigest {
     color: #ffffff !important;
     background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(15, 23, 42, 0.8)) !important;
@@ -110,7 +98,6 @@
             color: #ffffff;
         }
 
-/* Sistemas: turquesa para distinguirlo de Roles y permisos */
 .btn-sistemas-sigest {
     color: #ffffff !important;
     background: linear-gradient(135deg, rgba(20, 184, 166, 0.18), rgba(15, 23, 42, 0.8)) !important;
@@ -133,9 +120,6 @@
             color: #ffffff;
         }
 
-/* --------------------------------------------------------------------------
-   2. TARJETAS DE RESUMEN
-   -------------------------------------------------------------------------- */
 .cuenta-resumen {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -156,7 +140,6 @@
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
 }
 
-    /* Franja de color a la izquierda */
     .cuenta-stat::before {
         content: "";
         position: absolute;
@@ -198,9 +181,6 @@
     font-weight: 600;
 }
 
-/* --------------------------------------------------------------------------
-   3. HERRAMIENTAS (buscador, cantidad y filtros)
-   -------------------------------------------------------------------------- */
 .cuenta-panel-header {
     display: flex;
     flex-wrap: wrap;
@@ -250,7 +230,6 @@
         width: 80px;
     }
 
-/* Los filtros se acomodan solos en varias filas cuando no caben */
 .cuenta-filtros {
     display: flex;
     flex-wrap: wrap;
@@ -277,7 +256,6 @@
     letter-spacing: 0.4px;
 }
 
-/* Campos oscuros de la página y de los modales */
 .cuenta-admin .form-control,
 .cuenta-admin .form-select,
 .modal-cuenta .form-control,
@@ -346,9 +324,6 @@
         transform: translateY(-1px);
     }
 
-/* --------------------------------------------------------------------------
-   4. TABLAS (mismo diseño que Personal y Plan de Respaldos)
-   -------------------------------------------------------------------------- */
 .tabla-sigest {
     width: 100%;
     border-collapse: separate;
@@ -385,7 +360,6 @@
         border-left: none;
     }
 
-    /* Títulos de grupo en blanco y subrayados */
     .tabla-cuenta thead th.th-grupo {
         color: var(--texto);
         border-bottom: 2px solid rgba(56, 189, 248, 0.55);
@@ -448,7 +422,6 @@
     font-size: 0.78rem;
 }
 
-/* Cuenta inactiva: fila apagada */
 .tabla-cuenta tr.fila-inactiva td {
     opacity: 0.45;
     filter: grayscale(70%);
@@ -458,7 +431,6 @@
     opacity: 0.75;
 }
 
-/* Mensaje cuando la tabla está vacía o no hay coincidencias */
 .cuenta-vacio {
     padding: 36px 12px !important;
     color: var(--texto-tenue) !important;
@@ -482,7 +454,6 @@
     font-size: 0.82rem;
 }
 
-/* Usuario con círculo de iniciales */
 .cuenta-usuario {
     display: flex;
     align-items: center;
@@ -527,9 +498,6 @@
     border-radius: 999px;
 }
 
-/* --------------------------------------------------------------------------
-   5. INSIGNIAS (rol, estado, contraseña y acciones de bitácora)
-   -------------------------------------------------------------------------- */
 .badge-rol,
 .badge-estado,
 .badge-password,
@@ -580,9 +548,6 @@
 .tag.eliminacion { --color: var(--rojo); }
 .tag.acceso { --color: var(--celeste); }
 
-/* --------------------------------------------------------------------------
-   6. BOTONES DE ACCIONES DE LA TABLA (mismos que Personal y Tareas)
-   -------------------------------------------------------------------------- */
 .btn-accion-tabla {
     display: inline-flex;
     align-items: center;
@@ -634,9 +599,6 @@
             box-shadow: 0 0 8px rgba(248, 113, 113, 0.5);
         }
 
-/* --------------------------------------------------------------------------
-   7. PAGINACIÓN
-   -------------------------------------------------------------------------- */
 .paginacion-tabla {
     display: flex;
     flex-wrap: wrap;
@@ -677,9 +639,6 @@
             opacity: 0.35;
         }
 
-/* --------------------------------------------------------------------------
-   8. MODALES (mismo diseño que los modales de Personal y Plan de Respaldos)
-   -------------------------------------------------------------------------- */
 .modal-cuenta .modal-content {
     color: var(--texto);
     background: linear-gradient(160deg, #0f1d3a, #0b132b) !important;
@@ -781,7 +740,6 @@
     cursor: pointer;
 }
 
-/* Campo de contraseña con botón de ojo */
 .cuenta-password {
     position: relative;
 }
@@ -818,7 +776,6 @@
         color: var(--celeste);
     }
 
-/* Botones Cancelar y Guardar */
 .btn-guardar {
     display: inline-flex;
     align-items: center;
@@ -847,9 +804,6 @@
         transform: scale(0.96);
     }
 
-/* --------------------------------------------------------------------------
-   9. MODAL ROLES Y PERMISOS
-   -------------------------------------------------------------------------- */
 .cuenta-aviso-admin {
     display: flex;
     align-items: center;
@@ -867,7 +821,6 @@
         font-size: 1.1rem;
     }
 
-/* Pestañas de roles */
 .cuenta-tabs {
     display: flex;
     gap: 6px;
@@ -911,7 +864,7 @@
         box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
     }
 
-/* Bootstrap deja el modal-xl en 500px en pantallas medianas; aquí se usa casi todo el ancho */
+/* bootstrap deja el modal-xl en 500px en pantallas medianas */
 .modal-cuenta .modal-dialog.modal-ancho {
     max-width: min(1000px, calc(100vw - 24px));
 }
@@ -924,7 +877,6 @@
         white-space: nowrap;
     }
 
-/* Fila de grupo con el interruptor del menú completo */
 .tabla-permisos tr.permisos-grupo td {
     padding: 12px;
     background: rgba(56, 189, 248, 0.06) !important;
@@ -955,7 +907,6 @@
         letter-spacing: 0;
     }
 
-/* Interruptor (checkbox con forma de switch) */
 .switch-permiso {
     position: relative;
     display: inline-block;
@@ -1008,9 +959,6 @@
         box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
     }
 
-/* --------------------------------------------------------------------------
-   10. DEPURAR BITÁCORA
-   -------------------------------------------------------------------------- */
 .btn-depurar {
     display: inline-flex;
     align-items: center;
@@ -1112,9 +1060,6 @@
         cursor: not-allowed;
     }
 
-/* --------------------------------------------------------------------------
-   11. VISTA PREVIA DEL REPORTE
-   -------------------------------------------------------------------------- */
 .cuenta-vista-acciones {
     display: flex;
     align-items: center;
@@ -1142,16 +1087,12 @@
         box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
     }
 
-/* Cuando el modal ocupa toda la pantalla (tableta y celular) el iframe llena el espacio */
 @media (max-width: 991.98px) {
     .cuenta-vista-previa {
         height: auto;
     }
 }
 
-/* --------------------------------------------------------------------------
-   12. SCROLLBAR Y FONDO DE LOS MODALES
-   -------------------------------------------------------------------------- */
 .tabla-contenedor-cuenta::-webkit-scrollbar,
 .modal-cuenta .modal-body::-webkit-scrollbar {
     width: 8px;
@@ -1176,11 +1117,6 @@
         scrollbar-color: #1e293b #0f172a;
     }
 }
-
-/* --------------------------------------------------------------------------
-   13. MODAL SISTEMAS
-   Cada sistema es una tarjeta con su color a la izquierda; se ordenan arrastrando.
-   -------------------------------------------------------------------------- */
 
 .sis-lista {
     display: flex;
@@ -1208,7 +1144,6 @@
         box-shadow: 0 6px 18px rgba(2, 6, 23, 0.45);
     }
 
-/* Mientras se arrastra: la fila elegida se levanta y su lugar queda punteado */
 .sis-fila-elegida {
     box-shadow: 0 12px 28px rgba(2, 6, 23, 0.6);
 }
@@ -1236,7 +1171,6 @@
         cursor: grabbing;
     }
 
-/* Cómo se verá la insignia en tablas y reportes */
 .sis-vista {
     justify-self: start;
     max-width: 100%;
@@ -1250,7 +1184,6 @@
     overflow-wrap: anywhere;
 }
 
-/* Nombre arriba; tipo y uso debajo */
 .sis-datos {
     display: flex;
     flex-wrap: wrap;
@@ -1268,7 +1201,6 @@
         text-transform: uppercase;
     }
 
-/* Externo / Interno como interruptor de dos opciones */
 .sis-tipo {
     display: inline-flex;
     flex-shrink: 0;
@@ -1302,7 +1234,6 @@
             background: #fbbf24;
         }
 
-/* Dónde se usa: Tickets / Requerimientos, cada uno se prende por separado */
 .sis-uso {
     display: inline-flex;
     flex-shrink: 0;
@@ -1333,7 +1264,6 @@
             border: 1px solid rgba(74, 222, 128, 0.45);
         }
 
-/* Colores: círculo con el color y su nombre debajo */
 .sis-colores {
     display: flex;
     gap: 10px;
@@ -1385,7 +1315,6 @@
         letter-spacing: 0.4px;
     }
 
-/* Eliminar: rojo suave que se llena al pasar el cursor */
 .sis-eliminar {
     display: flex;
     align-items: center;
@@ -1415,7 +1344,6 @@
     gap: 6px;
 }
 
-/* Deshabilitar en ámbar; en una fila deshabilitada pasa a verde (Habilitar) */
 .sis-deshabilitar {
     display: flex;
     align-items: center;
@@ -1514,9 +1442,6 @@
     }
 }
 
-/* --------------------------------------------------------------------------
-   14. PANTALLAS PEQUEÑAS
-   -------------------------------------------------------------------------- */
 @media (max-width: 992px) {
     .cuenta-resumen {
         grid-template-columns: repeat(2, 1fr);
@@ -1556,7 +1481,6 @@
         flex-wrap: wrap;
     }
 
-    /* En la vista previa los botones bajan a su propio renglón */
     .cuenta-vista-acciones {
         width: 100%;
     }
@@ -1567,7 +1491,6 @@
         }
 }
 
-/* En celular las tarjetas siguen en 2 columnas, pero más compactas */
 @media (max-width: 480px) {
     .cuenta-resumen {
         gap: 10px;

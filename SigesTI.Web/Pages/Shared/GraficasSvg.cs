@@ -149,7 +149,8 @@ namespace SigesTI.Web.Pages.Shared
            BARRAS HORIZONTALES
            Nombre a la izquierda, barra y al final "cantidad · porcentaje".
            ------------------------------------------------------------------ */
-        public static string Barras(float ancho, float alto, IList<ParteGrafica> partes)
+        // detallePartes agrega un renglón al texto del mouse de las partes que lo traigan
+        public static string Barras(float ancho, float alto, IList<ParteGrafica> partes, IDictionary<string, string>? detallePartes = null)
         {
             var svg = Inicio(ancho, alto);
             if (!partes.Any()) return svg.Append("</svg>").ToString();
@@ -171,11 +172,14 @@ namespace SigesTI.Web.Pages.Shared
                 float centro = altoFila * i + altoFila / 2;
                 float largo = Math.Max(anchoBarras * parte.Valor / maximo, 2);
                 string porcentaje = Numero(parte.Valor * 100.0 / total);
+                string extra = detallePartes != null && detallePartes.TryGetValue(parte.Nombre, out var texto) ? "\n" + texto : "";
 
+                // todo el renglon muestra el detalle, no solo la barra
+                svg.Append($"<g>{Detalle($"{parte.Nombre}: {parte.Valor} ({porcentaje}%){extra}")}");
                 svg.Append(TextoSvg(xBarras - 8, centro + 3, parte.Nombre, 8.5f, Texto, "end", true, "g-texto"));
-                svg.Append($"<rect x=\"{F(xBarras)}\" y=\"{F(centro - grosor / 2)}\" width=\"{F(largo)}\" height=\"{F(grosor)}\" rx=\"3\" fill=\"{parte.Color}\">" +
-                           $"{Detalle($"{parte.Nombre}: {parte.Valor} ({porcentaje}%)")}</rect>");
+                svg.Append($"<rect x=\"{F(xBarras)}\" y=\"{F(centro - grosor / 2)}\" width=\"{F(largo)}\" height=\"{F(grosor)}\" rx=\"3\" fill=\"{parte.Color}\"/>");
                 svg.Append(TextoSvg(xBarras + largo + 6, centro + 3, $"{parte.Valor} · {porcentaje}%", 8, Texto, "start", true, "g-texto"));
+                svg.Append("</g>");
             }
 
             return svg.Append("</svg>").ToString();
@@ -448,6 +452,64 @@ namespace SigesTI.Web.Pages.Shared
             if (anchoDerecha >= 34)
             {
                 svg.Append(TextoSvg(margen + anchoIzquierda + anchoDerecha / 2, yFranja + 10, Numero(derecha.Valor * 100.0 / total) + "%", 8, TextoSobre(derecha.Color), "middle", true));
+            }
+
+            return svg.Append("</svg>").ToString();
+        }
+
+        /* ------------------------------------------------------------------
+           PROMEDIO CON DESGLOSE
+           A la izquierda una cifra grande con su unidad y unas líneas de
+           detalle; a la derecha una barra por parte con "cantidad · porcentaje".
+           ------------------------------------------------------------------ */
+        // detallePartes agrega un renglón al texto del mouse de las partes que lo traigan
+        public static string Promedio(float ancho, float alto, string valor, string unidad, IList<string> detalle, IList<ParteGrafica> partes, string color,
+            IDictionary<string, string>? detallePartes = null)
+        {
+            var svg = Inicio(ancho, alto);
+            int total = partes.Sum(p => p.Valor);
+            if (total == 0) return svg.Append("</svg>").ToString();
+
+            // Cifra a la izquierda
+            float anchoCifra = ancho * 0.34f;
+            float cx = anchoCifra / 2;
+            float tamanoNumero = Math.Min(alto * 0.2f, 40);
+            float yNumero = alto * 0.42f;
+
+            svg.Append(TextoSvg(cx, yNumero, valor, tamanoNumero, color, "middle", true));
+            svg.Append(TextoSvg(cx, yNumero + 15, unidad, 9, Texto, "middle", true, "g-texto"));
+
+            float y = yNumero + 30;
+            foreach (var linea in detalle.Take(3))
+            {
+                svg.Append(TextoSvg(cx, y, linea, 7.5f, TextoSuave, "middle", false, "g-suave"));
+                y += 11;
+            }
+
+            svg.Append($"<line class=\"g-linea\" x1=\"{F(anchoCifra)}\" y1=\"{F(alto * 0.12f)}\" x2=\"{F(anchoCifra)}\" y2=\"{F(alto * 0.88f)}\" stroke=\"{Linea}\" stroke-width=\"1\"/>");
+
+            // Barras a la derecha, la más larga es la parte mayor
+            int maximo = Math.Max(partes.Max(p => p.Valor), 1);
+            float xBarras = anchoCifra + 14 + partes.Max(p => AnchoTexto(p.Nombre, 8, true)) + 8;
+            float anchoBarras = ancho - xBarras - 56;
+            float altoFila = alto / partes.Count;
+            float grosor = Math.Min(altoFila * 0.55f, 18);
+
+            for (int i = 0; i < partes.Count; i++)
+            {
+                var parte = partes[i];
+                float centro = altoFila * i + altoFila / 2;
+                float largo = Math.Max(anchoBarras * parte.Valor / maximo, 2);
+                string porcentaje = Numero(parte.Valor * 100.0 / total);
+
+                string extra = detallePartes != null && detallePartes.TryGetValue(parte.Nombre, out var texto) ? "\n" + texto : "";
+
+                // todo el renglon muestra el detalle, no solo la barra
+                svg.Append($"<g>{Detalle($"{parte.Nombre}: {parte.Valor} ({porcentaje}%){extra}")}");
+                svg.Append(TextoSvg(xBarras - 8, centro + 3, parte.Nombre, 8, Texto, "end", true, "g-texto"));
+                svg.Append($"<rect x=\"{F(xBarras)}\" y=\"{F(centro - grosor / 2)}\" width=\"{F(largo)}\" height=\"{F(grosor)}\" rx=\"3\" fill=\"{parte.Color}\"/>");
+                svg.Append(TextoSvg(xBarras + largo + 6, centro + 3, $"{parte.Valor} · {porcentaje}%", 8, Texto, "start", true, "g-texto"));
+                svg.Append("</g>");
             }
 
             return svg.Append("</svg>").ToString();

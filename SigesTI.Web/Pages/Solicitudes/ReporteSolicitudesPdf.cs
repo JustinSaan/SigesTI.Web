@@ -1,4 +1,3 @@
-using System.Globalization;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -7,13 +6,8 @@ using SigesTI.Web.Pages.Shared;
 
 namespace SigesTI.Web.Pages.Solicitudes
 {
-    /*
-     * PDF del reporte de solicitudes. Mismo diseño que la vista previa (ReporteSolicitudes.cshtml)
-     * y que el PDF de Bitácora (Cuenta/ReporteBitacoraPdf.cs).
-     */
     public static class ReporteSolicitudesPdf
     {
-        // Colores del reporte (los mismos de reporte-solicitudes.css)
         private const string AzulOscuro = "#0F2A52";
         private const string Azul = "#2563EB";
         private const string Texto = "#0F172A";
@@ -25,16 +19,13 @@ namespace SigesTI.Web.Pages.Solicitudes
         private const string Ambar = "#B45309";
         private const string Morado = "#7E22CE";
 
-        private static readonly CultureInfo Cultura = new("es-MX");
-
-        // Devuelve el archivo PDF listo para descargar
         public static byte[] Generar(IList<Solicitud> solicitudes, string filtros, DateTime fechaGeneracion)
         {
             return Document.Create(documento =>
             {
                 documento.Page(pagina =>
                 {
-                    // Mismos márgenes que al imprimir la vista previa (@page en el CSS)
+                    // mismos margenes que el @page de la vista previa
                     pagina.Size(PageSizes.Letter);
                     pagina.MarginTop(12, Unit.Millimetre);
                     pagina.MarginHorizontal(12, Unit.Millimetre);
@@ -59,9 +50,6 @@ namespace SigesTI.Web.Pages.Solicitudes
             }).GeneratePdf();
         }
 
-        /* ------------------------------------------------------------------
-           RESUMEN: un recuadro por estatus
-           ------------------------------------------------------------------ */
         private static void Resumen(IContainer contenedor, IList<Solicitud> solicitudes)
         {
             contenedor.Row(fila =>
@@ -83,7 +71,6 @@ namespace SigesTI.Web.Pages.Solicitudes
                 .Background(FondoSuave)
                 .Column(recuadro =>
                 {
-                    // Franja de color arriba
                     recuadro.Item().Height(2.25f).Background(color);
 
                     recuadro.Item().PaddingVertical(7.5f).PaddingHorizontal(9).Column(datos =>
@@ -94,9 +81,6 @@ namespace SigesTI.Web.Pages.Solicitudes
                 });
         }
 
-        /* ------------------------------------------------------------------
-           TABLA: solicitudes agrupadas por día de ingreso
-           ------------------------------------------------------------------ */
         private static void Tabla(IContainer contenedor, IList<Solicitud> solicitudes)
         {
             if (!solicitudes.Any())
@@ -112,7 +96,6 @@ namespace SigesTI.Web.Pages.Solicitudes
             {
                 tabla.ColumnsDefinition(Columnas);
 
-                // Encabezado azul con las esquinas de arriba redondeadas; se repite en cada hoja
                 tabla.Header(encabezado =>
                 {
                     string[] titulos = { "FOLIO", "SOLICITANTE", "ÁREA", "EJECUTIVO ASIGNADO", "INGRESO Y REALIZACIÓN", "ESTATUS" };
@@ -135,7 +118,7 @@ namespace SigesTI.Web.Pages.Solicitudes
                 {
                     var solicitudesDia = dia.ToList();
 
-                    // El título del día y su primera fila van juntos, así el título nunca queda solo al final de una hoja
+                    // el titulo va junto con la primera fila para que no quede solo al final de la hoja
                     tabla.Cell().ColumnSpan(6).ShowEntire().Column(bloque =>
                     {
                         bloque.Item().Element(c => TituloDia(c, dia.Key, solicitudesDia.Count));
@@ -147,7 +130,6 @@ namespace SigesTI.Web.Pages.Solicitudes
                         });
                     });
 
-                    // El resto de las filas del día (intercaladas: blanca y gris claro)
                     for (int i = 1; i < solicitudesDia.Count; i++)
                     {
                         string fondo = i % 2 == 0 ? FondoSuave : Colors.White;
@@ -157,18 +139,16 @@ namespace SigesTI.Web.Pages.Solicitudes
             });
         }
 
-        // Ancho de las columnas de la tabla
         private static void Columnas(TableColumnsDefinitionDescriptor columnas)
         {
-            columnas.ConstantColumn(42);   // Folio
-            columnas.RelativeColumn(2.6f); // Solicitante (el correo cabe en una línea)
-            columnas.ConstantColumn(60);   // Área
-            columnas.RelativeColumn(1.3f); // Ejecutivo
-            columnas.ConstantColumn(114);  // Ingreso y realización (cada fecha en su renglón)
-            columnas.ConstantColumn(140);  // Estatus ("Pendiente por autorizar" cabe en una línea)
+            columnas.ConstantColumn(42);
+            columnas.RelativeColumn(2.6f); // solicitante, ancho para que el correo quepa en una linea
+            columnas.ConstantColumn(60);
+            columnas.RelativeColumn(1.3f);
+            columnas.ConstantColumn(114);
+            columnas.ConstantColumn(140); // estatus, ancho para "Pendiente por autorizar"
         }
 
-        // Título de cada día con línea azul abajo: "Lunes, 26 de octubre de 2026   3 solicitudes"
         private static void TituloDia(IContainer contenedor, DateTime fecha, int cantidad)
         {
             contenedor
@@ -183,7 +163,6 @@ namespace SigesTI.Web.Pages.Solicitudes
                 });
         }
 
-        // Una fila de la tabla
         private static void FilaSolicitud(TableDescriptor tabla, Solicitud item, string fondo)
         {
             bool tieneEntrega = item.Estatus == EstatusSolicitud.Resuelto
@@ -218,7 +197,6 @@ namespace SigesTI.Web.Pages.Solicitudes
                 .Element(c => EstatusConPunto(c, item.Estatus));
         }
 
-        // Un renglón de la columna de fechas: "INGRESO  26/10/2026"
         private static void FechaConEtiqueta(ColumnDescriptor fechas, string etiqueta, string valor, string color)
         {
             fechas.Item().Row(fila =>
@@ -230,7 +208,7 @@ namespace SigesTI.Web.Pages.Solicitudes
             });
         }
 
-        // Estilo común de las celdas (ShowEntire evita que una fila se parta entre dos hojas)
+        // ShowEntire para que la fila no se parta entre dos hojas
         private static IContainer Celda(IContainer celda, string fondo)
         {
             return celda
@@ -240,7 +218,6 @@ namespace SigesTI.Web.Pages.Solicitudes
                 .PaddingVertical(5.25f).PaddingHorizontal(7.5f);
         }
 
-        // Estatus en color con un punto redondo a la izquierda: "● Pendiente"
         private static void EstatusConPunto(IContainer contenedor, string estatus)
         {
             string color = estatus switch

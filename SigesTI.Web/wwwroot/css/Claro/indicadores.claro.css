@@ -1,13 +1,5 @@
-﻿/* ==========================================================================
-   INDICADORES Y MÉTRICAS - TEMA CLARO
-   Mismas reglas que indicadores.css, con los colores en su versión clara.
-   Solo aplica con <html data-tema="claro"> y en pantalla (las impresiones no cambian).
-   Archivo generado con Scripts/GenerarTemaClaro.js: los cambios a mano van al final,
-   en la sección AJUSTES A MANO (el script la conserva).
-   ========================================================================== */
-
+﻿/* generado con Scripts/GenerarTemaClaro.js */
 @media screen {
-
     html[data-tema="claro"] .indicadores {
         --ind-fondo: #fdfefe;
         --ind-panel: #f9fafd;
@@ -19,6 +11,7 @@
         --ind-verde: #047857;
         --ind-violeta: #6d28d9;
         --ind-ambar: #b45309;
+        --ind-cian: #0e7490;
         --graf-texto: #3f5879;
         --graf-texto-suave: #475569;
         --graf-linea: rgba(148, 163, 184, 0.32);
@@ -74,6 +67,9 @@
     }
     html[data-tema="claro"] .ind-ambar {
         --ind-color-fondo: rgba(251, 191, 36, 0.14);
+    }
+    html[data-tema="claro"] .ind-cian {
+        --ind-color-fondo: rgba(34, 211, 238, 0.14);
     }
     html[data-tema="claro"] .ind-kpi {
         background: var(--ind-panel);
@@ -188,6 +184,7 @@
         --ind-verde: #15803d;
         --ind-violeta: #4e1c9c;
         --ind-ambar: #b45309;
+        --ind-cian: #0e7490;
         --graf-texto: #0f172a;
         --graf-texto-suave: #475569;
         --graf-linea: #e2e8f0;

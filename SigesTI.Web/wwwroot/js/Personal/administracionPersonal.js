@@ -1,24 +1,10 @@
 "use strict";
 
-// ==========================================
-// 1. TOKEN Y UTILIDADES
-// ==========================================
-function getAntiForgeryToken() {
-    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
-    return tokenInput ? tokenInput.value : '';
-}
-
-// Evita que un nombre con caracteres especiales se interprete como HTML en las alertas
-function escaparHtml(texto) {
-    const div = document.createElement('div');
-    div.textContent = texto;
-    return div.innerHTML;
-}
-
 async function enviarPost(url, datos) {
+    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
     const response = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getAntiForgeryToken() },
+        headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
         body: datos === undefined ? null : JSON.stringify(datos)
     });
 
@@ -32,9 +18,6 @@ document.addEventListener('DOMContentLoaded', function () {
     inicializarDragAndDrop();
 });
 
-// ==========================================
-// 2. MODAL REGISTRAR / EDITAR
-// ==========================================
 function abrirModalNuevoPersonal() {
     llenarModalPersonal({ id: 0, nombre: '', area: '', puesto: '', correo: '', activo: 'true', responsable: 'false', usuario: '', autoriza: 'false' });
 
@@ -45,7 +28,6 @@ function abrirModalNuevoPersonal() {
     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPersonal')).show();
 }
 
-// Los datos se toman de los data-* de la fila, así no hace falta ir al servidor
 function abrirModalEditarPersonal(boton) {
     const datos = boton.closest('tr').dataset;
     llenarModalPersonal(datos);
@@ -100,16 +82,13 @@ async function guardarPersonal() {
         } else {
             mostrarError(result.message || 'No se pudo guardar.');
         }
-    } catch (err) {
+    } catch {
         mostrarError('No se pudo comunicar con el servidor. Intenta de nuevo.', 'Error de conexión');
     } finally {
         btnGuardar.disabled = false;
     }
 }
 
-// ==========================================
-// 3. ELIMINAR
-// ==========================================
 function eliminarPersonal(boton) {
     const fila = boton.closest('tr');
 
@@ -127,16 +106,13 @@ function eliminarPersonal(boton) {
                 } else {
                     mostrarError(result.message || 'No se pudo eliminar.');
                 }
-            } catch (err) {
+            } catch {
                 mostrarError('No se pudo comunicar con el servidor. Intenta de nuevo.', 'Error de conexión');
             }
         }
     });
 }
 
-// ==========================================
-// 4. DRAG & DROP (mismo funcionamiento que Plan de Respaldos)
-// ==========================================
 function inicializarDragAndDrop() {
     const el = document.getElementById('tablaPersonalBody');
     if (!el || typeof Sortable === 'undefined') return;

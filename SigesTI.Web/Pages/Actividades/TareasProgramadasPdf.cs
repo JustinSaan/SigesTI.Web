@@ -5,14 +5,10 @@ using SigesTI.Web.Pages.Shared;
 
 namespace SigesTI.Web.Pages.Actividades
 {
-    /*
-     * PDF del Reporte de Tareas Programadas Generales.
-     * Recibe lo mismo que se ve en la vista previa (lo manda tareasprogramadas.js)
-     * y lo arma con QuestPDF, así el texto queda como texto y no como imagen.
-     */
+    // recibe lo mismo que se ve en la vista previa (lo manda tareasprogramadas.js)
     public static class TareasProgramadasPdf
     {
-        // Colores del reporte (los mismos de la vista previa en tareasg.css)
+        // mismos colores que la vista previa 
         private const string AzulOscuro = "#0F172A";
         private const string Celeste = "#0284C7";
         private const string Verde = "#15803D";
@@ -24,7 +20,7 @@ namespace SigesTI.Web.Pages.Actividades
         private const string FondoSuave = "#F8FAFC";
         private const string FondoFila = "#F1F5F9";
 
-        // Tabla con los mismos tonos que el Reporte de Tickets
+        // tabla con los tonos del Reporte de Tickets
         private const string FondoEncabezado = "#DBE5FA";
         private const string TextoEncabezado = "#0F368A";
         private const string BordeEncabezado = "#1D4ED8";
@@ -100,9 +96,7 @@ namespace SigesTI.Web.Pages.Actividades
             }).GeneratePdf();
         }
 
-        /* ------------------------------------------------------------------
-           RESUMEN: total y un recuadro por estatus
-           ------------------------------------------------------------------ */
+        // resumen: total y un recuadro por estatus
         private static void Resumen(IContainer contenedor, List<FilaTarea> tareas)
         {
             contenedor.Row(fila =>
@@ -134,9 +128,6 @@ namespace SigesTI.Web.Pages.Actividades
                 });
         }
 
-        /* ------------------------------------------------------------------
-           COMENTARIOS ADICIONALES Y CAMPAÑA
-           ------------------------------------------------------------------ */
         private static void Comentarios(IContainer contenedor, string texto)
         {
             Bloque(contenedor, Celeste, bloque =>
@@ -178,7 +169,7 @@ namespace SigesTI.Web.Pages.Actividades
             });
         }
 
-        // Recuadro gris con una franja de color a la izquierda
+        // recuadro gris con franja de color a la izquierda
         private static void Bloque(IContainer contenedor, string color, Action<ColumnDescriptor> contenido)
         {
             contenedor
@@ -193,9 +184,6 @@ namespace SigesTI.Web.Pages.Actividades
                 });
         }
 
-        /* ------------------------------------------------------------------
-           TABLA DE TAREAS
-           ------------------------------------------------------------------ */
         private static void TituloSeccion(IContainer contenedor)
         {
             contenedor
@@ -215,21 +203,21 @@ namespace SigesTI.Web.Pages.Actividades
 
             contenedor.Table(tabla =>
             {
-                // Mismos anchos que la vista previa (en porcentaje)
+                // mismos anchos que la vista previa: #, tarea, tipo, persona, solicitud, realizacion, objetivo, observaciones, estatus
                 tabla.ColumnsDefinition(c =>
                 {
-                    c.RelativeColumn(3);   // #
-                    c.RelativeColumn(13);  // Tarea
-                    c.RelativeColumn(8);   // Tipo
-                    c.RelativeColumn(10);  // Persona asignada
-                    c.RelativeColumn(7);   // Fecha solicitud
-                    c.RelativeColumn(7);   // Fecha realización
-                    c.RelativeColumn(22);  // Objetivo
-                    c.RelativeColumn(23);  // Observaciones
-                    c.RelativeColumn(7);   // Estatus
+                    c.RelativeColumn(3);
+                    c.RelativeColumn(13);
+                    c.RelativeColumn(8);
+                    c.RelativeColumn(10);
+                    c.RelativeColumn(7);
+                    c.RelativeColumn(7);
+                    c.RelativeColumn(22);
+                    c.RelativeColumn(23);
+                    c.RelativeColumn(7);
                 });
 
-                // El encabezado se repite en cada hoja
+                // el encabezado se repite en cada hoja
                 tabla.Header(encabezado =>
                 {
                     string[] titulos = { "#", "TAREA / PENDIENTE", "TIPO", "PERSONA ASIGNADA", "FECHA SOLICITUD", "FECHA REALIZACIÓN", "OBJETIVO", "OBSERVACIONES", "ESTATUS" };
@@ -263,7 +251,7 @@ namespace SigesTI.Web.Pages.Actividades
             });
         }
 
-        // ShowEntire evita que una fila se parta entre dos hojas
+        // ShowEntire para que la fila no se parta entre dos hojas
         private static IContainer Celda(TableDescriptor tabla, string fondo)
         {
             return tabla.Cell()
@@ -274,7 +262,6 @@ namespace SigesTI.Web.Pages.Actividades
                 .AlignMiddle();
         }
 
-        // Estatus en una etiqueta redonda con los colores de la pantalla
         private static void Estatus(IContainer contenedor, string estatus)
         {
             (string fondo, string texto, string borde) = estatus switch

@@ -7,10 +7,6 @@ using SigesTI.Web.Seguridad;
 
 namespace SigesTI.Web.Pages.Solicitudes
 {
-    /*
-     * Vista previa del reporte de solicitudes (se muestra dentro del modal de Consultar
-     * y desde ahí se imprime). Mismo diseño que el reporte de Bitácora.
-     */
     [Modulo(Modulos.ConsultarSolicitudes)]
     public class ReporteSolicitudesModel : PageModel
     {
@@ -42,7 +38,7 @@ namespace SigesTI.Web.Pages.Solicitudes
 
         public DateTime FechaGeneracion { get; set; }
 
-        // Periodo elegido en texto: "Del 01/10/2026 al 26/10/2026"
+        // "Del 01/10/2026 al 26/10/2026"
         public string Periodo => (FechaInicio, FechaFin) switch
         {
             (null, null) => "Todas las fechas",
@@ -55,10 +51,6 @@ namespace SigesTI.Web.Pages.Solicitudes
 
         public string TextoEstatus => string.IsNullOrWhiteSpace(Estatus) ? "Todos" : EstatusSolicitud.Texto(Estatus);
 
-        /* ================================================================
-           VISTA PREVIA (se muestra dentro del modal y desde ahí se imprime)
-           ================================================================ */
-
         [Permiso(Accion.Exportar)]
         public void OnGet()
         {
@@ -66,9 +58,7 @@ namespace SigesTI.Web.Pages.Solicitudes
             CargarRegistros();
         }
 
-        /* ================================================================
-           DESCARGAR PDF (se arma en ReporteSolicitudesPdf.cs con QuestPDF)
-           ================================================================ */
+        // el PDF se arma en ReporteSolicitudesPdf.cs
 
         [Permiso(Accion.Exportar)]
         public IActionResult OnGetPdf()
@@ -82,10 +72,6 @@ namespace SigesTI.Web.Pages.Solicitudes
 
             return File(pdf, "application/pdf", $"ReporteDeSolicitudes_{ahora:dd-MM-yyyy}.pdf");
         }
-
-        /* ================================================================
-           SOLICITUDES CON LOS FILTROS ELEGIDOS
-           ================================================================ */
 
         private void CargarRegistros()
         {
@@ -132,7 +118,6 @@ namespace SigesTI.Web.Pages.Solicitudes
                 .ToList();
         }
 
-        // Clase de color del estatus en el reporte y en el formato
         public static string ClaseEstatus(string estatus)
         {
             return estatus switch
@@ -143,7 +128,7 @@ namespace SigesTI.Web.Pages.Solicitudes
             };
         }
 
-        // Título de cada día: "Lunes, 26 de octubre de 2026"
+        // "Lunes, 26 de octubre de 2026"
         public static string TituloDia(DateTime fecha)
         {
             string texto = fecha.ToString("dddd, d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-MX"));

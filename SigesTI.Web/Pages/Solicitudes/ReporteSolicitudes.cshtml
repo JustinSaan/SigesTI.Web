@@ -11,7 +11,6 @@
     int pendientes = Model.Registros.Count(s => s.Estatus == EstatusSolicitud.Pendiente);
     int resueltas = Model.Registros.Count(s => s.Estatus == EstatusSolicitud.Resuelto);
 
-    // Las solicitudes se agrupan por día de ingreso para la tabla
     var solicitudesPorDia = Model.Registros.GroupBy(s => s.FechaIngreso.Date);
 }
 
@@ -28,7 +27,6 @@
 <body>
     <main class="hoja">
 
-        <!-- Encabezado -->
         <header class="rep-encabezado">
             <div>
                 <div class="rep-area">Área de Soporte Técnico</div>
@@ -40,7 +38,6 @@
             </div>
         </header>
 
-        <!-- Filtros aplicados -->
         <p class="filtros">
             <span><strong>Periodo:</strong> @Model.Periodo</span>
             <span><strong>Área:</strong> @Model.TextoArea</span>
@@ -48,7 +45,6 @@
             <span><strong>Estatus:</strong> @Model.TextoEstatus</span>
         </p>
 
-        <!-- Resumen -->
         <section class="resumen">
             <div class="resumen-dato total">
                 <span class="resumen-valor">@Model.Registros.Count</span>
@@ -68,7 +64,6 @@
             </div>
         </section>
 
-        <!-- Detalle agrupado por día -->
         @if (Model.Registros.Any())
         {
             <table class="tabla">
@@ -137,7 +132,6 @@
             </div>
         }
 
-        <!-- Pie -->
         <footer class="rep-pie">
             <span>SigesST - Sistema de Gestión de Soporte Técnico</span>
         </footer>

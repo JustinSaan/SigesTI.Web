@@ -8,7 +8,7 @@
     bool puedeEditar = await Permisos.PuedeAsync(Modulos.PlanRespaldos, Accion.Editar);
     bool puedeEliminar = await Permisos.PuedeAsync(Modulos.PlanRespaldos, Accion.Eliminar);
 
-    // Solo quien puede editar o eliminar abre el modal del equipo al dar clic en la fila
+    // solo quien puede editar o eliminar abre el modal al dar clic en la fila
     bool puedeAbrirEquipo = puedeEditar || puedeEliminar;
     string claseClic = puedeAbrirEquipo ? "cursor-pointer" : "";
     string? clicEquipo = puedeAbrirEquipo ? "abrirModalEditarDesdeFila(this)" : null;
@@ -19,7 +19,6 @@
 <link rel="stylesheet" href="~/css/Claro/planRespaldos.claro.css" asp-append-version="true" />
 
 <div class="actividades-container px-4 py-3">
-    <!-- Encabezado y Acciones -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3 class="fw-bold text-white mb-1">
@@ -28,7 +27,6 @@
             <p class="text-muted small mb-0">Control de fechas programadas y estatus de ejecución de respaldos.</p>
         </div>
         <div class="d-flex gap-2">
-            <!-- Nuevo Botón para Consultar Respaldos Realizados -->
             <button class="btn btn-third-sigest shadow-sm px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#modalConsultarRespaldos">
                 <i class="bi bi-calendar4-week me-1"></i> Consultar respaldos realizados
             </button>
@@ -41,7 +39,6 @@
         </div>
     </div>
 
-    <!-- Tabla Matriz Plan de Respaldos -->
     <div class="glass-panel mb-4 overflow-hidden">
         <div class="glass-header d-flex justify-content-between align-items-center">
             <span>
@@ -123,7 +120,6 @@
                                     <span class="equipo-ip">@equipo.DireccionIP</span>
                                 </td>
 
-                                <!-- Columna de Fechas Vigentes -->
                                 <td class="@claseClic" onclick="@clicEquipo">
                                     <div class="d-flex justify-content-center gap-2 flex-wrap align-items-center">
                                         @if (!equipo.Activo)
@@ -134,7 +130,6 @@
                                         }
                                         else if (!equipo.Programaciones.Any())
                                         {
-                                            @* ===== MODIFICADO (Plan de Respaldos): el mensaje se calcula en CalcularSiguienteRespaldo (PlanRespaldos.cshtml.cs) ===== *@
                                             <span class="badge-equipo-respaldado" data-bs-toggle="tooltip" title="@equipo.SiguienteRespaldo">
                                                 Equipo respaldado
                                             </span>
@@ -142,12 +137,11 @@
                                         else
                                         {
                                             var fechaHoy = DateTime.Today;
-                                            @* Se muestran las fechas del mes actual y las de meses pasados que no se han realizado (atrasadas) *@
+                                            @* fechas del mes y las atrasadas de meses pasados *@
                                             var programacionesMostradas = equipo.Programaciones
                                                 .Where(p => (p.FechaProgramada.Month == fechaHoy.Month && p.FechaProgramada.Year == fechaHoy.Year)
                                                     || (p.Estado != "Realizado" && p.FechaProgramada.Date < fechaHoy))
                                                 .ToList();
-
 
                                             if (!programacionesMostradas.Any()) 
                                             {
@@ -175,7 +169,6 @@
                                                             _ => esAtrasado ? "badge-atrasado-advertencia" : "badge-pendiente"
                                                         };
 
-                                                        @* ===== MODIFICADO (Plan de Respaldos): si la fecha ya pasó y sigue pendiente, el tooltip dice "Atrasado" ===== *@
                                                         string estatusMostrado = esAtrasado ? "Atrasado" : p.Estado;
 
                                                         <span class="badge @claseBadge px-2 py-1" title="@(string.IsNullOrEmpty(p.Observaciones) ? estatusMostrado : $"{estatusMostrado}: {p.Observaciones}")">
@@ -186,7 +179,6 @@
                                                             }
                                                             else if (p.Estado == "En Curso")
                                                             {
-
                                                                 <i class="bi bi-clock-history ms-1"></i>
                                                             }
                                                         </span>
@@ -216,8 +208,6 @@
     </div>
 </div>
 
-<!-- Modal Nuevo Respaldo -->
-<!-- ===== MODIFICADO (Plan de Respaldos): mismo diseño que el modal de Editar (estilos .modal-respaldo-sigest / mer-) ===== -->
 <div class="modal fade modal-respaldo-sigest" id="modalNuevoRespaldo" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
@@ -234,7 +224,6 @@
             <div class="modal-body">
                 <form id="formNuevoEquipo">
                     <div class="row g-3">
-                        <!-- Tarjeta 1: Datos del equipo -->
                         <div class="col-md-6">
                             <div class="mer-tarjeta h-100">
                                 <div class="mer-tarjeta-titulo"><i class="bi bi-laptop"></i> Datos del Equipo</div>
@@ -254,7 +243,7 @@
                                         <option value="">Sin Ejecutivo Asignado</option>
                                         <option value="manual">Otro (escribir nombre)...</option>
                                     </select>
-                                    <!-- Se muestra al elegir "Otro (escribir nombre)"; NO se guarda en la tabla Personal -->
+                                    @* solo aparece con "Otro", este nombre no se guarda en Personal *@
                                     <input type="text" class="form-control mt-2 d-none" id="txtEjecutivoManualNuevo" maxlength="150" placeholder="Nombre del ejecutivo" />
                                 </div>
                                 <div class="row g-2">
@@ -277,7 +266,6 @@
                             </div>
                         </div>
 
-                        <!-- Tarjeta 2: Fechas programadas (se oculta si el equipo es Inactivo) -->
                         <div class="col-md-6" id="contenedorSeccionFechasNuevo">
                             <div class="mer-tarjeta h-100">
                                 <div class="mer-tarjeta-titulo"><i class="bi bi-calendar-plus"></i> Fechas Programadas</div>
@@ -303,10 +291,7 @@
         </div>
     </div>
 </div>
-<!-- ===== FIN MODIFICADO ===== -->
 
-<!-- Modal Editar Equipo y Estatus -->
-<!-- ===== MODIFICADO (Plan de Respaldos): nuevo diseño, ejecutivo manual y botón Eliminar equipo ===== -->
 <div class="modal fade modal-respaldo-sigest" id="modalEditarRespaldo" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
@@ -323,7 +308,6 @@
             <div class="modal-body">
                 <input type="hidden" id="txtEquipoIdEditar" />
                 <div class="row g-3">
-                    <!-- Tarjeta 1: Datos del equipo -->
                     <div class="col-md-6">
                         <div class="mer-tarjeta h-100">
                             <div class="mer-tarjeta-titulo"><i class="bi bi-laptop"></i> Datos del Equipo</div>
@@ -342,7 +326,7 @@
                                 <select class="form-select" id="selectEjecutivoEditar" onchange="alternarEjecutivoManual('Editar')">
                                     <option value="">Sin Ejecutivo Asignado</option>
                                 </select>
-                                <!-- Se muestra al elegir "Otro (escribir nombre)"; NO se guarda en la tabla Personal -->
+                                @* solo aparece con "Otro", este nombre no se guarda en Personal *@
                                 <input type="text" class="form-control mt-2 d-none" id="txtEjecutivoManualEditar" maxlength="150" placeholder="Nombre del ejecutivo" />
                             </div>
                             <div class="row g-2">
@@ -371,7 +355,6 @@
                         </div>
                     </div>
 
-                    <!-- Tarjeta 2: Fechas y estatus de respaldo -->
                     <div class="col-md-6" id="panelGestionFechasEditar">
                         <div class="mer-tarjeta h-100">
                             <div class="mer-tarjeta-titulo"><i class="bi bi-calendar-check"></i> Fechas Programadas</div>
@@ -432,12 +415,7 @@
         </div>
     </div>
 </div>
-<!-- ===== FIN MODIFICADO ===== -->
 
-<!-- ==========================================================================
-     NUEVO MODAL: CONSULTAR RESPALDOS REALIZADOS (FILTROS POR AÑO Y ÁREA)
-     ========================================================================== -->
-<!-- ===== MODIFICADO (Plan de Respaldos): mismo diseño que Agregar/Editar, navegación por mes, resumen y años automáticos ===== -->
 <div class="modal fade modal-respaldo-sigest" id="modalConsultarRespaldos" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content">
@@ -452,14 +430,12 @@
                 <button type="button" class="mer-btn-cerrar" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
             </div>
             <div class="modal-body">
-                <!-- Filtros (se filtra automáticamente al cambiar cualquiera) -->
                 <div class="mer-tarjeta mb-3">
                     <div class="mer-tarjeta-titulo"><i class="bi bi-funnel"></i> Filtros</div>
                     <div class="row g-3">
                         <div class="col-md-3">
                             <label class="form-label">Año</label>
                             <select class="form-select" id="filtroConsultaAnio">
-                                @* Años automáticos: del año pasado a dos años adelante *@
                                 @for (int a = DateTime.Today.Year - 1; a <= DateTime.Today.Year + 2; a++)
                                 {
                                     <option value="@a" selected="@(a == DateTime.Today.Year)">@a</option>
@@ -494,7 +470,6 @@
                     </div>
                 </div>
 
-                <!-- Barra de navegación: ‹ Mes Año ›  [Hoy]  y resumen de conteos (lo llena planRespaldos.js) -->
                 <div class="cal-barra mb-3">
                     <div class="d-flex align-items-center gap-2">
                         <button type="button" class="btn cal-btn-nav" onclick="cambiarMesConsulta(-1)" title="Mes anterior"><i class="bi bi-chevron-left"></i></button>
@@ -505,18 +480,15 @@
                     <div class="d-flex flex-wrap gap-2" id="resumenCalendario"></div>
                 </div>
 
-                <!-- Calendario del mes (lo dibuja planRespaldos.js) -->
                 <div class="cal-scroll">
                     <div id="calendarioRespaldos"></div>
                 </div>
             </div>
-<!-- ===== FIN MODIFICADO ===== -->
         </div>
     </div>
 </div>
 
 @section Scripts {
-    @* Sin permiso de editar no se carga Sortable, así no se pueden reordenar las filas *@
     @if (puedeEditar)
     {
         <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>

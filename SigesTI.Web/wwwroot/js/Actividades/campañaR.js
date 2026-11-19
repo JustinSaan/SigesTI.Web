@@ -1,17 +1,13 @@
 ﻿document.addEventListener("DOMContentLoaded", () => {
-    // Inicialización de sincronización de Scrollbar Superior e Inferior
     inicializarDobleScroll();
 
-    // Permite arrastrar el archivo Excel al modal de carga
     inicializarZonaArchivo();
 
-    // Si la página se recargó después de guardar, se recuperan filtros y scroll
+    // si se recargo despues de guardar se recuperan filtros y scroll
     restaurarVista();
 });
 
-/* =========================================================
-   ALERTAS (SweetAlert2 con estilo oscuro)
-   ========================================================= */
+// alertas con el estilo oscuro de la pagina
 function alerta(icono, titulo, texto) {
     return Swal.fire({
         icon: icono,
@@ -36,9 +32,6 @@ function confirmar(titulo, texto, textoBoton) {
     });
 }
 
-/* =========================================================
-   UTILIDADES
-   ========================================================= */
 function abrirModal(idModal) {
     bootstrap.Modal.getOrCreateInstance(document.getElementById(idModal)).show();
 }
@@ -48,7 +41,7 @@ function obtenerToken() {
     return tokenInput ? tokenInput.value : '';
 }
 
-// Evita que texto escrito por usuarios se interprete como HTML
+// escapa tambien comillas porque se usa dentro de atributos
 function escaparHtml(texto) {
     return (texto || "")
         .replace(/&/g, "&amp;")
@@ -66,9 +59,7 @@ function autoAjustarAltura(textarea) {
     textarea.style.height = (scrollH > minH ? scrollH : minH) + "px";
 }
 
-/* =========================================================
-   SINCRONIZACIÓN DE SCROLLBAR HORIZONTAL SUPERIOR E INFERIOR
-   ========================================================= */
+// scroll horizontal de arriba sincronizado con el de la tabla
 function ajustarAnchoScrollSuperior() {
     const topDummy = document.getElementById("topScrollDummy");
     const tabla = document.getElementById("tablaCampana");
@@ -89,7 +80,6 @@ function inicializarDobleScroll() {
     let isSyncingTop = false;
     let isSyncingMain = false;
 
-    // Desplazamiento desde el scrollbar superior
     topScroll.addEventListener("scroll", () => {
         if (!isSyncingTop) {
             isSyncingMain = true;
@@ -98,7 +88,6 @@ function inicializarDobleScroll() {
         isSyncingTop = false;
     });
 
-    // Desplazamiento desde el contenedor inferior de la tabla
     mainTable.addEventListener("scroll", () => {
         if (!isSyncingMain) {
             isSyncingTop = true;
@@ -108,9 +97,7 @@ function inicializarDobleScroll() {
     });
 }
 
-/* =========================================================
-   CATÁLOGO DE SISTEMAS (SISTEMAS_CATALOGO viene del servidor)
-   ========================================================= */
+// SISTEMAS_CATALOGO viene del servidor
 function buscarSistema(sistemaRaw) {
     if (!sistemaRaw) return null;
 
@@ -136,7 +123,6 @@ function deducirSistemaPorSerie(serie) {
 function aplicarColorSelectSistemaModal(selectElement) {
     if (!selectElement) return;
 
-    // Quitar los colores anteriores
     SISTEMAS_CATALOGO.forEach(s => selectElement.classList.remove(s.claseCss));
 
     const sistema = buscarSistema(selectElement.value);
@@ -145,9 +131,7 @@ function aplicarColorSelectSistemaModal(selectElement) {
     }
 }
 
-/* =========================================================
-   MODAL DE EDICIÓN: FILAS DE SISTEMA Y SERIE
-   ========================================================= */
+// modal de edicion: una fila por cada sistema con sus series
 function agregarFilaSistemaSerie(sistemaSeleccionado = "", serieTexto = "") {
     const contenedor = document.getElementById("contenedorSistemasSeries");
     if (!contenedor) return;
@@ -189,7 +173,7 @@ function agregarFilaSistemaSerie(sistemaSeleccionado = "", serieTexto = "") {
 
     contenedor.appendChild(divRow);
 
-    // El texto de las series se asigna con .value para que no se interprete como HTML
+    // con .value para que no se interprete como HTML
     const textareaSerie = divRow.querySelector(".input-serie-item");
     textareaSerie.value = seriesFormateadas;
     autoAjustarAltura(textareaSerie);
@@ -227,9 +211,7 @@ function autoSeleccionarSistemaPorSerie(inputSerie) {
     }
 }
 
-/* =========================================================
-   MODAL DE EDICIÓN: ABRIR Y GUARDAR
-   ========================================================= */
+// los datos se toman de los data-* de la fila
 function abrirModalEdicionDesdeFila(trElement) {
     const ds = trElement.dataset;
 
@@ -279,7 +261,7 @@ async function guardarEdicionRegistro() {
         return;
     }
 
-    // Juntar los sistemas y series de cada fila
+    // sistemas y series se mandan separados por salto de linea, en el mismo orden
     const arraySistemas = [];
     const arraySeries = [];
 
@@ -329,10 +311,7 @@ async function guardarEdicionRegistro() {
     }
 }
 
-/* =========================================================
-   CARGA DE ARCHIVO EXCEL
-   ========================================================= */
-// Muestra el nombre del archivo elegido dentro de la zona punteada
+// carga del excel
 function mostrarNombreArchivo() {
     const archivo = document.getElementById("archivoExcel").files[0];
     const zona = document.getElementById("zonaArchivo");
@@ -393,7 +372,7 @@ async function procesarEnvioArchivo(confirmarSobrescritura) {
         const res = await response.json();
 
         if (res.exito) {
-            // Se abre directamente el mes que se acaba de cargar
+            // se abre el mes que se acaba de cargar
             alerta('success', 'Carga completada', res.mensaje)
                 .then(() => { window.location.href = `?mes=${mes}&anio=${anio}`; });
         } else if (res.requiereConfirmacion) {
@@ -411,11 +390,9 @@ async function procesarEnvioArchivo(confirmarSobrescritura) {
     }
 }
 
-/* =========================================================
-   BITÁCORA DE SEGUIMIENTO
-   ========================================================= */
+// bitacora de seguimiento
 
-// Valores con los que se abrió la bitácora, para saber si hubo cambios
+// valores al abrir la bitacora para saber si hubo cambios
 let bitacoraOriginal = { estatus: "", ticket: "" };
 
 function abrirModalComentarios(trElement) {
@@ -424,7 +401,7 @@ function abrirModalComentarios(trElement) {
     document.getElementById('detalleIdModal').value = ds.id;
     document.getElementById('empresaModalTitle').innerText = ds.empresa || "";
 
-    // Se quitan las líneas "Encuesta atendida" del texto y, si está cerrado, la etiqueta se muestra una sola vez arriba
+    // se quita "Encuesta atendida" del texto y si esta cerrado se muestra una vez arriba
     const comentarios = (ds.comentarios || "")
         .split("\n")
         .filter(linea => linea.trim().toLowerCase() !== "encuesta atendida")
@@ -457,7 +434,7 @@ async function guardarComentarioModal() {
     const estatus = document.getElementById('bitacoraEstatusSelect').value;
     const ticket = document.getElementById('bitacoraTicketInput').value.trim();
 
-    // Se puede guardar solo un cambio de ticket o estatus, sin comentario
+    // se puede guardar solo un cambio de ticket o estatus sin comentario
     const huboCambios = texto || estatus !== bitacoraOriginal.estatus || ticket !== bitacoraOriginal.ticket;
     if (!huboCambios) {
         alerta('warning', 'Sin cambios', 'Escribe un comentario o cambia el ticket o estatus antes de guardar.');
@@ -489,9 +466,6 @@ async function guardarComentarioModal() {
     }
 }
 
-/* =========================================================
-   ESTATUS
-   ========================================================= */
 function normalizarEstatus(estatus) {
     const st = (estatus || "").trim().toLowerCase();
     if (st === "cerrado") return "Cerrado";
@@ -509,12 +483,9 @@ function pintarSelectEstatus(select) {
     else select.classList.add("st-pendiente");
 }
 
-/* =========================================================
-   FILTROS DE LA TABLA
-   ========================================================= */
 let temporizadorBusqueda = null;
 
-// Espera a que el usuario deje de escribir para filtrar
+// espera a que deje de escribir para filtrar
 function filtrarConEspera() {
     clearTimeout(temporizadorBusqueda);
     temporizadorBusqueda = setTimeout(filtrarTablaLocal, 250);
@@ -549,13 +520,10 @@ function filtrarTablaLocal() {
         filaSinResultados.style.display = visibles === 0 ? "" : "none";
     }
 
-    // Actualizar el ancho del scrollbar superior por si cambia el layout
     ajustarAnchoScrollSuperior();
 }
 
-/* =========================================================
-   CONSERVAR FILTROS Y SCROLL AL RECARGAR
-   ========================================================= */
+// filtros y scroll se guardan en sessionStorage para recuperarlos al recargar
 const CLAVE_VISTA = "campanaR_vista";
 
 function recargarConservandoVista() {
@@ -596,9 +564,7 @@ function restaurarVista() {
     document.getElementById("mainTableContainer").scrollTop = vista.scrollTabla || 0;
 }
 
-/* =========================================================
-   LAYOUT DE LA CAMPAÑA (EXISTE_LAYOUT viene del servidor)
-   ========================================================= */
+// EXISTE_LAYOUT viene del servidor
 function descargarLayout() {
     window.location.href = '?handler=DescargarLayout';
 }
@@ -607,7 +573,7 @@ async function cargarLayout(input) {
     const archivo = input.files[0];
     if (!archivo) return;
 
-    // Si ya hay un layout se pide confirmación para reemplazarlo
+    // si ya hay layout se pide confirmar antes de reemplazarlo
     if (EXISTE_LAYOUT) {
         const respuesta = await confirmar('¿Reemplazar layout?', 'Ya existe un layout cargado. ¿Deseas reemplazarlo por el nuevo archivo?', 'Sí, reemplazar');
         if (!respuesta.isConfirmed) {
@@ -636,22 +602,16 @@ async function cargarLayout(input) {
         alerta('error', 'Error de servidor', 'Ocurrió un error al guardar el layout.');
     }
 
-    // Limpiar el input para poder elegir el mismo archivo otra vez
+    // se limpia para poder elegir el mismo archivo otra vez
     input.value = "";
 }
 
-/* =========================================================
-   CAMBIO DE PERIODO Y EXPORTACIÓN
-   ========================================================= */
 function cambiarPeriodo() {
     const mes = document.getElementById("filtroMes").value;
     const anio = document.getElementById("filtroAnio").value;
     window.location.href = `?mes=${mes}&anio=${anio}`;
 }
 
-/**
- * Descarga el reporte en Excel de la campaña del periodo seleccionado
- */
 function exportarExcelCampana() {
     const mes = document.getElementById("filtroMes").value;
     const anio = document.getElementById("filtroAnio").value;
