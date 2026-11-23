@@ -112,6 +112,24 @@ namespace SigesTI.Web.Pages.Actividades
                                 g => Grafica(g, ind.TotalCerrados, (an, al) => GraficasSvg.Promedio(an, al, modelo.PromedioResolucion, "días promedio", modelo.DetalleResolucion, modelo.PartesResolucion, ColorEnTiempo), "Sin tickets cerrados en el período")));
                         });
 
+                        // graficas personalizadas activas: cuatro por hoja, de dos en dos
+                        for (int i = 0; i < modelo.GraficasExtra.Count; i += 2)
+                        {
+                            var par = modelo.GraficasExtra.Skip(i).Take(2).ToList();
+                            if (i % 4 == 0) columna.Item().PageBreak();
+
+                            columna.Item().PaddingTop(i % 4 == 0 ? 0 : 12).Row(fila =>
+                            {
+                                fila.Spacing(12);
+                                foreach (var extra in par)
+                                {
+                                    fila.RelativeItem().Element(c => Panel(c, extra.Grafica.Titulo, extra.Total, AltoGraficaHoja2,
+                                        g => Grafica(g, extra.Total, extra.Svg, "Sin registros en el período")));
+                                }
+                                if (par.Count == 1) fila.RelativeItem();
+                            });
+                        }
+
                         if (!string.IsNullOrWhiteSpace(modelo.Observaciones))
                         {
                             columna.Item().PaddingTop(12).Element(c => Observaciones(c, modelo.Observaciones));

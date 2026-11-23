@@ -37,6 +37,10 @@ namespace SigesTI.Web.Pages.Actividades
         public IndicadoresViewModel Indicadores { get; set; } = new();
         public List<SistemaTicket> Sistemas { get; set; } = new();
 
+        // todas las graficas personalizadas (para el catalogo) y las activas ya calculadas
+        public List<GraficaPersonalizada> GraficasGuardadas { get; set; } = new();
+        public List<GraficaCalculada> GraficasExtra { get; set; } = new();
+
         public string Periodo => $"{FechaInicio:dd/MM/yyyy} – {FechaFin:dd/MM/yyyy}";
 
         // cuantos clientes salen en la grafica de mas frecuentes
@@ -336,7 +340,95 @@ namespace SigesTI.Web.Pages.Actividades
                 .GroupBy(t => t.TipoTarea?.Nombre ?? "General")
                 .OrderByDescending(g => g.Count())
                 .ToDictionary(g => g.Key, g => g.Count());
+
+            GraficasGuardadas = await _context.GraficasPersonalizadas.AsNoTracking()
+                .OrderBy(g => g.Orden).ThenBy(g => g.IdGrafica).ToListAsync();
+            GraficasExtra = await GraficasPersonalizadas.CalcularAsync(_context, GraficasGuardadas.Where(g => g.Activa), desde, hasta, FiltroOrigen, Sistemas);
         }
+
+        // ---------- catalogo de graficas personalizadas ----------
+
+        [Permiso(Accion.Editar)]
+        public async Task<IActionResult> OnPostGuardarGraficaAsync([FromBody] GraficaPersonalizada datos)
+        {
+            var fuente = GraficasPersonalizadas.Fuente(datos.Fuente);
+            datos.Titulo = (datos.Titulo ?? "").Trim();
+
+            if (datos.Titulo.Length == 0) return Respuesta(false, "Escribe el título de la gráfica.");
+            if (fuente == null) return Respuesta(false, "Elige de qué módulo salen los datos.");
+            if (datos.AgruparPor != GraficasPersonalizadas.CampoMes && fuente.Campos.All(c => c.Clave != datos.AgruparPor))
+                return Respuesta(false, "Elige por qué campo se agrupa.");
+            if (!GraficasPersonalizadas.Tipos.Contains(datos.TipoGrafica)) return Respuesta(false, "Elige el tipo de gráfica.");
+
+            // el filtro es opcional: sin campo o sin valor no se guarda
+            bool conFiltro = !string.IsNullOrWhiteSpace(datos.FiltroCampo) && !string.IsNullOrWhiteSpace(datos.FiltroValor);
+            if (conFiltro && fuente.Campos.All(c => c.Clave != datos.FiltroCampo)) return Respuesta(false, "El campo del filtro no es válido.");
+
+            var grafica = datos.IdGrafica > 0 ? await _context.GraficasPersonalizadas.FindAsync(datos.IdGrafica) : null;
+            if (datos.IdGrafica > 0 && grafica == null) return Respuesta(false, "La gráfica ya no existe.");
+
+            if (grafica == null)
+            {
+                grafica = new GraficaPersonalizada
+                {
+                    Orden = (await _context.GraficasPersonalizadas.MaxAsync(g => (int?)g.Orden) ?? 0) + 1
+                };
+                _context.GraficasPersonalizadas.Add(grafica);
+            }
+
+            grafica.Titulo = datos.Titulo.Length > 100 ? datos.Titulo[..100] : datos.Titulo;
+            grafica.Fuente = fuente.Clave;
+            grafica.AgruparPor = datos.AgruparPor;
+            grafica.TipoGrafica = datos.TipoGrafica;
+            grafica.Maximo = Math.Clamp(datos.Maximo, 2, 20);
+            grafica.FiltroCampo = conFiltro ? datos.FiltroCampo : null;
+            grafica.FiltroOperador = conFiltro ? (GraficasPersonalizadas.Operadores.ContainsKey(datos.FiltroOperador ?? "") ? datos.FiltroOperador : "igual") : null;
+            grafica.FiltroValor = conFiltro ? datos.FiltroValor!.Trim() : null;
+            grafica.Activa = datos.Activa;
+
+            await _context.SaveChangesAsync();
+            return Respuesta(true);
+        }
+
+        [Permiso(Accion.Editar)]
+        public async Task<IActionResult> OnPostActivarGraficaAsync(int idGrafica, bool activa)
+        {
+            var grafica = await _context.GraficasPersonalizadas.FindAsync(idGrafica);
+            if (grafica == null) return Respuesta(false, "La gráfica ya no existe.");
+
+            grafica.Activa = activa;
+            await _context.SaveChangesAsync();
+            return Respuesta(true);
+        }
+
+        [Permiso(Accion.Editar)]
+        public async Task<IActionResult> OnPostEliminarGraficaAsync(int idGrafica)
+        {
+            var grafica = await _context.GraficasPersonalizadas.FindAsync(idGrafica);
+            if (grafica == null) return Respuesta(false, "La gráfica ya no existe.");
+
+            _context.GraficasPersonalizadas.Remove(grafica);
+            await _context.SaveChangesAsync();
+            return Respuesta(true);
+        }
+
+        // sube o baja una grafica en el orden en que aparecen
+        [Permiso(Accion.Editar)]
+        public async Task<IActionResult> OnPostMoverGraficaAsync(int idGrafica, int direccion)
+        {
+            var lista = await _context.GraficasPersonalizadas.OrderBy(g => g.Orden).ThenBy(g => g.IdGrafica).ToListAsync();
+            int i = lista.FindIndex(g => g.IdGrafica == idGrafica);
+            int j = i + Math.Sign(direccion);
+            if (i < 0 || j < 0 || j >= lista.Count) return Respuesta(true);
+
+            (lista[i], lista[j]) = (lista[j], lista[i]);
+            for (int k = 0; k < lista.Count; k++) lista[k].Orden = k + 1;
+
+            await _context.SaveChangesAsync();
+            return Respuesta(true);
+        }
+
+        private static JsonResult Respuesta(bool exito, string? mensaje = null) => new(new { exito, mensaje });
 
         private static double Porcentaje(int parte, int total)
         {

@@ -30,6 +30,8 @@ namespace SigesTI.Web.Data
         public DbSet<CampanaRenovacion> CampanaRenovacion { get; set; }
         public DbSet<CampanaRenovacionDetalle> CampanaRenovacionDetalle { get; set; }
 
+        public DbSet<GraficaPersonalizada> GraficasPersonalizadas { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

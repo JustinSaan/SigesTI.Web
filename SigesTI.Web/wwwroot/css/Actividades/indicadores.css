@@ -530,3 +530,210 @@
         color: #0f172a;
         font-size: 0.85rem;
     }
+
+/* ---------- graficas personalizadas (ventana del catalogo) ---------- */
+/* usa las variables de .indicadores, asi el tema claro se aplica solo */
+
+.ind-modal .modal-content {
+    color: var(--ind-texto);
+    background: var(--ind-panel);
+    border: 1px solid var(--ind-panel-borde);
+    border-radius: 16px;
+}
+
+.ind-modal .modal-header {
+    background: var(--ind-panel-header);
+    border-bottom: 1px solid var(--ind-panel-borde);
+}
+
+.ind-modal .modal-title {
+    color: var(--ind-texto);
+    font-weight: 700;
+}
+
+.ind-modal-subtitulo {
+    color: var(--ind-texto-suave);
+    font-size: 0.8rem;
+}
+
+.ind-modal label {
+    margin-bottom: 4px;
+    color: var(--ind-texto-suave);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.ind-modal .form-control,
+.ind-modal .form-select {
+    color: var(--ind-texto);
+    font-size: 0.88rem;
+    background-color: var(--ind-fondo);
+    border: 1px solid var(--ind-panel-borde);
+    border-radius: 8px;
+}
+
+    .ind-modal .form-control:focus,
+    .ind-modal .form-select:focus {
+        color: var(--ind-texto);
+        background-color: var(--ind-fondo);
+        border-color: var(--ind-azul);
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    .ind-modal .form-control::placeholder {
+        color: var(--ind-texto-suave);
+        opacity: 0.7;
+    }
+
+.ind-modal .form-select option {
+    color: var(--ind-texto);
+    background: var(--ind-panel);
+}
+
+.gp-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.gp-fila {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--ind-panel-header);
+    border: 1px solid var(--ind-panel-borde);
+    border-radius: 12px;
+}
+
+    .gp-fila.gp-inactiva .gp-datos {
+        opacity: 0.55;
+    }
+
+.gp-datos {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+    .gp-datos strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .gp-datos small {
+        color: var(--ind-texto-suave);
+    }
+
+.gp-orden {
+    display: flex;
+    flex-direction: column;
+}
+
+    .gp-orden button,
+    .gp-accion {
+        padding: 0 6px;
+        color: var(--ind-texto-suave);
+        background: none;
+        border: 0;
+    }
+
+        .gp-orden button:hover:not(:disabled),
+        .gp-accion:hover {
+            color: var(--ind-azul);
+        }
+
+        .gp-orden button:disabled {
+            opacity: 0.3;
+        }
+
+.gp-accion {
+    font-size: 1.05rem;
+}
+
+    .gp-accion.gp-eliminar:hover {
+        color: #ef4444;
+    }
+
+.gp-vacio {
+    padding: 18px;
+    color: var(--ind-texto-suave);
+    text-align: center;
+    border: 1px dashed var(--ind-panel-borde);
+    border-radius: 12px;
+}
+
+.gp-agregar {
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px;
+    color: var(--ind-azul);
+    font-weight: 600;
+    background: none;
+    border: 1px dashed var(--ind-azul);
+    border-radius: 12px;
+}
+
+    .gp-agregar:hover {
+        background: rgba(56, 189, 248, 0.08);
+    }
+
+.gp-form {
+    margin-top: 12px;
+    padding: 16px;
+    background: var(--ind-panel-header);
+    border: 1px solid var(--ind-panel-borde);
+    border-radius: 14px;
+}
+
+.gp-form-titulo,
+.gp-subtitulo {
+    margin-bottom: 10px;
+    color: var(--ind-azul);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.gp-subtitulo {
+    margin-top: 14px;
+}
+
+.gp-rejilla {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 14px;
+}
+
+.gp-ancho {
+    grid-column: 1 / -1;
+}
+
+.gp-pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.gp-botones {
+    display: flex;
+    gap: 8px;
+}
+
+.gp-nota {
+    margin: 12px 0 0;
+    color: var(--ind-texto-suave);
+    font-size: 0.78rem;
+}
+
+@media (max-width: 576px) {
+    .gp-rejilla {
+        grid-template-columns: 1fr;
+    }
+}

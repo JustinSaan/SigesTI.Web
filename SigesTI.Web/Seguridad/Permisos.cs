@@ -73,7 +73,7 @@ namespace SigesTI.Web.Seguridad
                 new[] { Accion.Ver, Accion.Crear, Accion.Editar, Accion.Exportar }),
 
             new(Indicadores, "Indicadores y métricas", "Actividades",
-                new[] { Accion.Ver, Accion.Exportar }),
+                new[] { Accion.Ver, Accion.Editar, Accion.Exportar }),
 
             new(Personal, "Administrar personal", "Cuenta",
                 new[] { Accion.Ver, Accion.Crear, Accion.Editar, Accion.Eliminar }),

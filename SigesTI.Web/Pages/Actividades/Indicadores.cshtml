@@ -7,6 +7,7 @@
     var ind = Model.Indicadores;
     var periodo = Model.Periodo;
     bool puedeExportar = await Permisos.PuedeAsync(Modulos.Indicadores, Accion.Exportar);
+    bool puedeEditar = await Permisos.PuedeAsync(Modulos.Indicadores, Accion.Editar);
 
     // si no hay datos se muestra un aviso en lugar de la grafica
     void Panel(string icono, string titulo, int contador, bool hayDatos, Func<string> grafica, string avisoVacio, string iconoVacio = "bi-inbox")
@@ -93,6 +94,12 @@
             <a href="?" class="btn btn-filtros-sigest" title="Volver al mes actual">
                 <i class="bi bi-calendar-event me-1"></i> Mes actual
             </a>
+            @if (puedeEditar)
+            {
+                <button type="button" class="btn btn-filtros-sigest" data-bs-toggle="modal" data-bs-target="#modalGraficas" title="Agregar, editar o apagar gráficas extra">
+                    <i class="bi bi-sliders me-1"></i> Gráficas personalizadas
+                </button>
+            }
             @if (puedeExportar)
             {
                 <button type="button" class="btn btn-imprimir-sigest" onclick="imprimirReporte()">
@@ -218,6 +225,18 @@
         }
     </section>
 
+    @* graficas personalizadas activas, de dos en dos; al imprimir van cuatro por hoja *@
+    @for (int fila = 0; fila * 2 < Model.GraficasExtra.Count; fila++)
+    {
+        <section class="ind-graficas @(fila % 2 == 0 ? "salto-pagina-print" : "")">
+            @foreach (var extra in Model.GraficasExtra.Skip(fila * 2).Take(2))
+            {
+                Panel("bi-graph-up", extra.Grafica.Titulo, extra.Total, extra.Total > 0,
+                    () => extra.Svg(AnchoGrafica, AltoGrafica), "Sin registros en el período");
+            }
+        </section>
+    }
+
     <section class="ind-panel" id="panelObservaciones">
         <div class="ind-panel-header">
             <span><i class="bi bi-chat-left-text-fill"></i> Observaciones</span>
@@ -231,10 +250,126 @@
     <div class="rep-pie solo-impresion">
         <span>SigesST - Sistema de Gestión de Soporte Técnico</span>
     </div>
+
+    @if (puedeEditar)
+    {
+        <div class="modal fade ind-modal d-print-none" id="modalGraficas" tabindex="-1" aria-labelledby="tituloGraficas" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    @Html.AntiForgeryToken()
+
+                    <div class="modal-header">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="ind-icono-titulo"><i class="bi bi-sliders"></i></span>
+                            <div>
+                                <h5 class="modal-title mb-0" id="tituloGraficas">Gráficas personalizadas</h5>
+                                <small class="ind-modal-subtitulo">Gráficas extra con datos de cualquier módulo. Las activas salen en pantalla, al imprimir y en el PDF.</small>
+                            </div>
+                        </div>
+                        <button type="button" class="mer-btn-cerrar" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div id="listaGraficas" class="gp-lista"></div>
+
+                        <button type="button" class="gp-agregar" id="btnNuevaGrafica">
+                            <i class="bi bi-plus-circle"></i> Nueva gráfica
+                        </button>
+
+                        <form id="formGrafica" class="gp-form d-none" autocomplete="off">
+                            <input type="hidden" id="gpId" value="0" />
+                            <div class="gp-form-titulo" id="gpFormTitulo">Nueva gráfica</div>
+
+                            <div class="gp-rejilla">
+                                <div class="gp-campo gp-ancho">
+                                    <label for="gpTitulo">Título</label>
+                                    <input type="text" id="gpTitulo" class="form-control" maxlength="100" placeholder="Ej. Clientes con Conector DIAWEB-ZOÉ" />
+                                </div>
+                                <div class="gp-campo">
+                                    <label for="gpFuente">Datos de</label>
+                                    <select id="gpFuente" class="form-select"></select>
+                                </div>
+                                <div class="gp-campo">
+                                    <label for="gpAgrupar">Agrupar por</label>
+                                    <select id="gpAgrupar" class="form-select"></select>
+                                </div>
+                                <div class="gp-campo">
+                                    <label for="gpTipo">Tipo de gráfica</label>
+                                    <select id="gpTipo" class="form-select">
+                                        <option value="Barras">Barras</option>
+                                        <option value="Dona">Dona</option>
+                                        <option value="Ranking">Ranking</option>
+                                        <option value="Columnas">Columnas</option>
+                                    </select>
+                                </div>
+                                <div class="gp-campo">
+                                    <label for="gpMaximo">Máximo de elementos</label>
+                                    <input type="number" id="gpMaximo" class="form-control" min="2" max="20" value="10" />
+                                </div>
+                            </div>
+
+                            <div class="gp-subtitulo"><i class="bi bi-funnel"></i> Filtro (opcional)</div>
+                            <div class="gp-rejilla">
+                                <div class="gp-campo">
+                                    <label for="gpFiltroCampo">Campo</label>
+                                    <select id="gpFiltroCampo" class="form-select"></select>
+                                </div>
+                                <div class="gp-campo">
+                                    <label for="gpFiltroOperador">Condición</label>
+                                    <select id="gpFiltroOperador" class="form-select">
+                                        @foreach (var op in GraficasPersonalizadas.Operadores)
+                                        {
+                                            <option value="@op.Key">@op.Value</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="gp-campo gp-ancho">
+                                    <label for="gpFiltroValor">Valor</label>
+                                    <input type="text" id="gpFiltroValor" class="form-control" maxlength="150" placeholder="Ej. CONECTOR DIAWEB-ZOÉ" />
+                                </div>
+                            </div>
+
+                            <div class="gp-pie">
+                                <div class="form-check form-switch">
+                                    <input id="gpActiva" class="form-check-input" type="checkbox" role="switch" checked />
+                                    <label class="form-check-label" for="gpActiva">Activa (aparece en el reporte)</label>
+                                </div>
+                                <div class="gp-botones">
+                                    <button type="button" class="btn btn-filtros-sigest" id="btnCancelarGrafica">Cancelar</button>
+                                    <button type="submit" class="btn btn-imprimir-sigest" id="btnGuardarGrafica">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Guardar
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <p class="gp-nota">
+                            <i class="bi bi-info-circle"></i>
+                            Todas usan el período elegido arriba; las de tickets también el filtro de origen.
+                            El filtro no distingue mayúsculas ni acentos ("zoe" encuentra "ZOÉ").
+                            En "Máximo de elementos" los que sobran se juntan en "Otros".
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script type="application/json" id="datosGraficas">
+            @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new
+            {
+                fuentes = GraficasPersonalizadas.Fuentes.Select(f => new { f.Clave, f.Nombre, Campos = f.Campos.Select(c => new { c.Clave, c.Nombre }) }),
+                graficas = Model.GraficasGuardadas
+            }, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }))
+        </script>
+    }
 </div>
 
 @section Scripts {
     <script src="~/js/Actividades/actividades-indicadores.js" asp-append-version="true"></script>
+    @if (puedeEditar)
+    {
+        <script src="~/js/Actividades/graficas-personalizadas.js" asp-append-version="true"></script>
+    }
 }
 
 @functions {
