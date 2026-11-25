@@ -88,7 +88,7 @@
     }
 }
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" />
+<link rel="stylesheet" href="~/lib/tom-select/dist/css/tom-select.bootstrap5.min.css" />
 <link rel="stylesheet" href="~/css/Actividades/reporte-tickets.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/Claro/reporte-tickets.claro.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/Reportes/reporte-encabezado.css" asp-append-version="true" />
@@ -1064,10 +1064,10 @@
 </div>
 
     @section Scripts {
-        <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
-        <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+        <script src="~/lib/xlsx-js-style/dist/xlsx.bundle.js"></script>
+        <script src="~/lib/chart.js/dist/chart.umd.js"></script>
+        <script src="~/lib/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.min.js"></script>
+        <script src="~/lib/tom-select/dist/js/tom-select.complete.min.js"></script>
 
         <script>
                 const rolUsuario = "@(HttpContext.Session.GetString("Rol") ?? "")";
