@@ -782,6 +782,15 @@ function cursorDeClic(evento, elementos) {
     evento.native.target.style.cursor = elementos.length ? 'pointer' : 'default';
 }
 
+// en las partes pequeñas la etiqueta va girada a lo largo de la parte para que quepa
+function girarEtiquetaDona(ctx) {
+    if (porcentajeDe(ctx.dataset.data[ctx.dataIndex], ctx.dataset.data) >= 5) return 0;
+
+    const parte = ctx.chart.getDatasetMeta(ctx.datasetIndex).data[ctx.dataIndex];
+    const grados = (parte.startAngle + parte.endAngle) * 90 / Math.PI;
+    return grados > 90 ? grados - 180 : grados;
+}
+
 // leyenda a un lado si cabe, abajo en pantallas angostas
 function posicionLeyendaDona(ancho) {
     return ancho < 520 ? 'bottom' : 'right';
@@ -835,12 +844,14 @@ function crearGraficaSistemas(canvas) {
                 },
                 datalabels: {
                     color: (ctx) => colorTextoSistema(labelsSistemas[ctx.dataIndex]),
-                    font: { weight: 'bold', size: 11 },
+                    font: (ctx) => ({ weight: 'bold', size: porcentajeDe(ctx.dataset.data[ctx.dataIndex], ctx.dataset.data) < 3 ? 8 : 11 }),
                     textAlign: 'center',
                     formatter: (valor, ctx) => {
                         const porcentaje = porcentajeDe(valor, ctx.dataset.data);
-                        return porcentaje < 5 ? '' : `${valor}\n${porcentaje}%`;
-                    }
+                        if (valor === 0) return '';
+                        return porcentaje < 5 ? `${valor} · ${porcentaje}%` : `${valor}\n${porcentaje}%`;
+                    },
+                    rotation: girarEtiquetaDona
                 }
             }
         }

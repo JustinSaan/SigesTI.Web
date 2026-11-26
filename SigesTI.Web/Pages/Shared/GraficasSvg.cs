@@ -75,24 +75,32 @@ namespace SigesTI.Web.Pages.Shared
                 svg.Append(Sector(cx, cy, radio, radioInterno, angulo, angulo + barrido, parte.Color,
                     $"{parte.Nombre}: {parte.Valor} ({Numero(porcentaje)}%)"));
 
-                // Las partes muy pequeñas no llevan etiqueta para que no se encimen
-                if (porcentaje >= 4.5)
-                {
-                    double medio = (angulo + barrido / 2) * Math.PI / 180;
-                    float r = (radio + radioInterno) / 2;
-                    float x = cx + r * (float)Math.Cos(medio);
-                    float y = cy + r * (float)Math.Sin(medio);
-                    string color = parte.ColorTexto ?? TextoSobre(parte.Color);
+                double grados = angulo + barrido / 2;
+                double medio = grados * Math.PI / 180;
+                float r = (radio + radioInterno) / 2;
+                float x = cx + r * (float)Math.Cos(medio);
+                float y = cy + r * (float)Math.Sin(medio);
+                string color = parte.ColorTexto ?? TextoSobre(parte.Color);
 
-                    if (conCantidad)
-                    {
-                        etiquetas.Append(TextoSvg(x, y - 1, parte.Valor.ToString(), 8.5f, color, "middle", true));
-                        etiquetas.Append(TextoSvg(x, y + 8, Numero(porcentaje) + "%", 7, color, "middle", false));
-                    }
-                    else
-                    {
-                        etiquetas.Append(TextoSvg(x, y + 3, Numero(porcentaje) + "%", 8, color, "middle", true));
-                    }
+                if (porcentaje < 4.5)
+                {
+                    // en las partes pequeñas la etiqueta va girada a lo largo de la parte para que quepa
+                    float tamano = Math.Clamp((float)(barrido * Math.PI / 180 * r * 0.9), 4.5f, conCantidad ? 7 : 8);
+                    float giro = (float)(grados > 90 ? grados - 180 : grados);
+                    string texto = (conCantidad ? $"{parte.Valor} · " : "") + Numero(porcentaje) + "%";
+
+                    etiquetas.Append($"<g transform=\"rotate({F(giro)} {F(x)} {F(y)})\">")
+                        .Append(TextoSvg(x, y + tamano * 0.35f, texto, tamano, color, "middle", true))
+                        .Append("</g>");
+                }
+                else if (conCantidad)
+                {
+                    etiquetas.Append(TextoSvg(x, y - 1, parte.Valor.ToString(), 8.5f, color, "middle", true));
+                    etiquetas.Append(TextoSvg(x, y + 8, Numero(porcentaje) + "%", 7, color, "middle", false));
+                }
+                else
+                {
+                    etiquetas.Append(TextoSvg(x, y + 3, Numero(porcentaje) + "%", 8, color, "middle", true));
                 }
 
                 angulo += barrido;
@@ -480,7 +488,7 @@ namespace SigesTI.Web.Pages.Shared
             svg.Append(TextoSvg(cx, yNumero + 15, unidad, 9, Texto, "middle", true, "g-texto"));
 
             float y = yNumero + 30;
-            foreach (var linea in detalle.Take(3))
+            foreach (var linea in detalle.Take(4))
             {
                 svg.Append(TextoSvg(cx, y, linea, 7.5f, TextoSuave, "middle", false, "g-suave"));
                 y += 11;

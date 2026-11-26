@@ -10,12 +10,16 @@
     bool puedeEditar = await Permisos.PuedeAsync(Modulos.Indicadores, Accion.Editar);
 
     // si no hay datos se muestra un aviso en lugar de la grafica
-    void Panel(string icono, string titulo, int contador, bool hayDatos, Func<string> grafica, string avisoVacio, string iconoVacio = "bi-inbox")
+    // extra va en el encabezado, junto al contador
+    void Panel(string icono, string titulo, int contador, bool hayDatos, Func<string> grafica, string avisoVacio, string iconoVacio = "bi-inbox", Func<object?, object>? extra = null)
     {
         <div class="ind-panel">
             <div class="ind-panel-header">
                 <span><i class="bi @icono"></i> @titulo</span>
-                <span class="ind-contador">@contador</span>
+                <span class="ind-panel-acciones">
+                    @extra?.Invoke(null)
+                    <span class="ind-contador">@contador</span>
+                </span>
             </div>
             <div class="ind-grafica">
                 @if (hayDatos)
@@ -68,6 +72,7 @@
                 <input type="hidden" name="FechaInicio" value="@Model.FechaInicio?.ToString("yyyy-MM-dd")" />
                 <input type="hidden" name="FechaFin" value="@Model.FechaFin?.ToString("yyyy-MM-dd")" />
                 <input type="hidden" name="FiltroOrigen" value="@Model.FiltroOrigen" />
+                <input type="hidden" name="CompararCon" value="@Model.CompararCon" />
             </form>
         }
     </header>
@@ -182,7 +187,11 @@
             <div class="ind-kpi-detalle ind-kpi-desglose">
                 <span><i class="bi bi-check2-all"></i> Mismo día: <strong>@Model.PorcentajeMismoDia%</strong></span>
                 <span><i class="bi bi-exclamation-triangle"></i> Más de 3 días: <strong>@Model.CerradosTardados</strong></span>
-                <span><i class="bi bi-ticket-detailed"></i> Calculado con <strong>@ind.TotalCerrados</strong> tickets cerrados</span>
+                @* <span><i class="bi bi-ticket-detailed"></i> Calculado con <strong>@Model.CerradosCalculados</strong> tickets cerrados</span> *@
+                @if (Model.PromedioConTardados != "")
+                {
+                    <span><i class="bi bi-hourglass-split"></i> Con los de más de 7 días: <strong>@Model.PromedioConTardados</strong></span>
+                }
             </div>
         </article>
     </section>
@@ -218,7 +227,11 @@
     <section class="ind-graficas salto-pagina-print">
         @{
             Panel("bi-calendar3-range", "Comparativa mensual", ind.TotalTickets, ind.TotalTickets > 0,
-                () => GraficasSvg.Columnas(AnchoGrafica, AltoGrafica, ind.MesesComparativa, Model.SeriesMensuales, ind.TituloComparativa), "Sin tickets en el período");
+                () => GraficasSvg.Columnas(AnchoGrafica, AltoGrafica, ind.MesesComparativa, Model.SeriesMensuales, ind.TituloComparativa), "Sin tickets en el período",
+                extra: @<label class="ind-comparar d-print-none" title="Mes contra el que se compara; vacío = el mes anterior">
+                    Comparar con
+                    <input type="month" id="CompararCon" name="CompararCon" form="formFiltros" value="@Model.CompararCon" />
+                </label>);
             Panel("bi-stopwatch", "Tiempo promedio de resolución", ind.TotalCerrados, ind.TotalCerrados > 0,
                 () => GraficasSvg.Promedio(AnchoGrafica, AltoGrafica, Model.PromedioResolucion, "días promedio", Model.DetalleResolucion, Model.PartesResolucion, "#10B981", ind.TicketsPorRango),
                 "Sin tickets cerrados en el período");

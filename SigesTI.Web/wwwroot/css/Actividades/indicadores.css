@@ -323,6 +323,41 @@
     border-radius: 99px;
 }
 
+.ind-panel-acciones {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ind-comparar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--ind-texto-suave);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+    .ind-comparar input {
+        height: 28px;
+        padding: 0 8px;
+        color: #ffffff;
+        font-size: 0.8rem;
+        background: #0b1426;
+        border: 1px solid #263552;
+        border-radius: 8px;
+        outline: none;
+        color-scheme: dark;
+    }
+
+        .ind-comparar input:focus {
+            border-color: var(--ind-azul);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
 .ind-panel-cuerpo {
     padding: 16px 18px;
 }

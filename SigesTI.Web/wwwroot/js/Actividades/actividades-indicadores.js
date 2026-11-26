@@ -29,6 +29,9 @@ function inicializarFiltrosAutomaticos() {
         // solo cuando ya estan las dos fechas
         if (form.FechaInicio.value && form.FechaFin.value) form.submit();
     });
+
+    // el mes a comparar esta en la grafica, fuera del formulario
+    document.getElementById('CompararCon')?.addEventListener('change', () => form.submit());
 }
 
 document.addEventListener('DOMContentLoaded', inicializarFiltrosAutomaticos);

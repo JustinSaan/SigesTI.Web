@@ -31,6 +31,10 @@ namespace SigesTI.Web.Pages.Actividades
         [BindProperty(SupportsGet = true)]
         public string? FiltroOrigen { get; set; }
 
+        // mes contra el que se compara en la comparativa mensual ("2026-09"), vacio = el mes anterior
+        [BindProperty(SupportsGet = true)]
+        public string? CompararCon { get; set; }
+
         [BindProperty]
         public string? Observaciones { get; set; }
 
@@ -54,6 +58,8 @@ namespace SigesTI.Web.Pages.Actividades
             ("Mismo día", 0, "#10B981"), ("1 día", 1, "#0D9488"), ("2 a 3 días", 3, "#D97706"),
             ("4 a 7 días", 7, "#EA580C"), ("Más de 7 días", int.MaxValue, "#DC2626")
         };
+        // los que tardaron mas dias que estos no entran en el promedio principal
+        private const int MaximoDiasPromedio = 7;
         private static readonly string[] RangosConTickets = { "4 a 7 días", "Más de 7 días" };
         private static readonly string[] TiposConTickets = { "Incidencia", "Mejora" };
 
@@ -111,20 +117,43 @@ namespace SigesTI.Web.Pages.Actividades
             .Select(r => new ParteGrafica(r.Nombre, Indicadores.ResolucionPorRango.GetValueOrDefault(r.Nombre), r.Color))
             .ToList();
 
-        public string PromedioResolucion => Indicadores.PromedioResolucionDias.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+        // promedio sin los de mas de 7 dias, con guion si todos tardaron mas
+        public string PromedioResolucion => Indicadores.CerradosEnPromedio == 0 && Indicadores.TotalCerrados > 0
+            ? "—"
+            : Decimal(Indicadores.PromedioResolucionDias);
 
         public string UnidadResolucion => Indicadores.PromedioResolucionDias == 1 ? "día" : "días";
+
+        // promedio de todos los cerrados, vacio si ninguno paso de 7 dias
+        public string PromedioConTardados => Indicadores.CerradosEnPromedio == Indicadores.TotalCerrados
+            ? ""
+            : $"{Decimal(Indicadores.PromedioTotalDias)} {(Indicadores.PromedioTotalDias == 1 ? "día" : "días")}";
+
+        // "27 de 31" si se quitaron los de mas de 7 dias
+        public string CerradosCalculados => Indicadores.CerradosEnPromedio == Indicadores.TotalCerrados
+            ? Indicadores.TotalCerrados.ToString()
+            : $"{Indicadores.CerradosEnPromedio} de {Indicadores.TotalCerrados}";
+
+        private static string Decimal(double valor) => valor.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 
         // los que tardaron mas de 3 dias, para la tarjeta
         public int CerradosTardados => Indicadores.ResolucionPorRango.GetValueOrDefault("4 a 7 días") + Indicadores.ResolucionPorRango.GetValueOrDefault("Más de 7 días");
 
         public double PorcentajeMismoDia => Porcentaje(Indicadores.CerradosEnTiempo, Indicadores.TotalCerrados);
 
-        public List<string> DetalleResolucion => new()
+        public List<string> DetalleResolucion
         {
-            $"{Indicadores.TotalCerrados} {(Indicadores.TotalCerrados == 1 ? "ticket cerrado" : "tickets cerrados")}",
-            $"{PorcentajeMismoDia}% el mismo día"
-        };
+            get
+            {
+                var lineas = new List<string>
+                {
+                    // $"{CerradosCalculados} {(Indicadores.TotalCerrados == 1 ? "ticket cerrado" : "tickets cerrados")}",
+                    $"{PorcentajeMismoDia}% el mismo día"
+                };
+                if (PromedioConTardados != "") lineas.AddRange(new[] { "Con los de más de 7 días:", PromedioConTardados });
+                return lineas;
+            }
+        }
 
         public List<ParteGrafica> PartesClientes => Indicadores.ClientesFrecuentes
             .Select((c, i) => new ParteGrafica(c.Key, c.Value, ColoresClientes[i % ColoresClientes.Length]))
@@ -186,14 +215,14 @@ namespace SigesTI.Web.Pages.Actividades
 
             var queryTickets = _context.Tickets
                 .AsNoTracking()
-                .Where(t => t.Activo && t.FechaEntrada >= desde && t.FechaEntrada < hasta);
+                .Where(t => t.Activo);
 
             if (!string.IsNullOrWhiteSpace(FiltroOrigen))
             {
                 queryTickets = queryTickets.Where(t => t.Origen == FiltroOrigen);
             }
 
-            var tickets = await queryTickets.ToListAsync();
+            var tickets = await queryTickets.Where(t => t.FechaEntrada >= desde && t.FechaEntrada < hasta).ToListAsync();
             Sistemas = await _context.SistemasTicket.AsNoTracking().OrderBy(s => s.Orden).ThenBy(s => s.Nombre).ToListAsync();
 
             Indicadores.TotalTickets = tickets.Count;
@@ -256,26 +285,48 @@ namespace SigesTI.Web.Pages.Actividades
                 meses.Add((mes < desde ? desde : mes, mes.AddMonths(1) < hasta ? mes.AddMonths(1) : hasta));
             }
 
+            // el mes elegido para comparar se agrega completo si queda fuera del rango
+            var ticketsMeses = tickets;
+            DateTime? comparar = DateTime.TryParseExact(CompararCon, "yyyy-MM", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out var mesElegido) ? mesElegido : null;
+            int Indice(DateTime mes) => meses.FindIndex(m => m.Inicio.Year == mes.Year && m.Inicio.Month == mes.Month);
+
+            if (comparar.HasValue && Indice(comparar.Value) < 0)
+            {
+                var finComparar = comparar.Value.AddMonths(1);
+                ticketsMeses = tickets
+                    .Concat(await queryTickets.Where(t => t.FechaEntrada >= comparar.Value && t.FechaEntrada < finComparar).ToListAsync())
+                    .ToList();
+                meses.Add((comparar.Value, finComparar));
+                meses = meses.OrderBy(m => m.Inicio).ToList();
+            }
+
+            // el año solo sale si es otro que el de la fecha fin
+            string NombreMes(DateTime mes) => MesesCompletos[mes.Month - 1] + (mes.Year != FechaFin.Value.Year ? $" {mes.Year}" : "");
+
             Indicadores.MesesComparativa = meses
-                .Select(m => $"{MesesCompletos[m.Inicio.Month - 1]}\n{RangoDias(m.Inicio, m.Fin.AddDays(-1))}")
+                .Select(m => $"{NombreMes(m.Inicio)}\n{RangoDias(m.Inicio, m.Fin.AddDays(-1))}")
                 .ToList();
             Indicadores.RecibidosPorMes = meses
-                .Select(m => tickets.Count(t => t.FechaEntrada >= m.Inicio && t.FechaEntrada < m.Fin))
+                .Select(m => ticketsMeses.Count(t => t.FechaEntrada >= m.Inicio && t.FechaEntrada < m.Fin))
                 .ToList();
             Indicadores.CerradosPorMes = meses
-                .Select(m => tickets.Count(t => t.Estatus == "Cerrado" && t.FechaEntrada >= m.Inicio && t.FechaEntrada < m.Fin))
+                .Select(m => ticketsMeses.Count(t => t.Estatus == "Cerrado" && t.FechaEntrada >= m.Inicio && t.FechaEntrada < m.Fin))
                 .ToList();
 
-            // variacion del ultimo mes contra el anterior
-            int total = meses.Count;
+            // variacion del ultimo mes del rango contra el elegido o contra el anterior
+            int iActual = Indice(FechaFin.Value);
+            int iAnterior = comparar.HasValue ? Indice(comparar.Value) : iActual - 1;
             var recibidos = Indicadores.RecibidosPorMes;
-            if (total >= 2 && recibidos[total - 2] > 0)
+            if (iAnterior >= 0 && iAnterior != iActual)
             {
                 // "64.5% menos tickets (11 vs. 31)" en lugar de un porcentaje negativo
-                int actual = recibidos[total - 1], anterior = recibidos[total - 2];
+                int actual = recibidos[iActual], anterior = recibidos[iAnterior];
                 double variacion = Math.Abs(Porcentaje(actual - anterior, anterior));
-                string cambio = actual == anterior ? "mismos tickets" : $"{variacion}% {(actual > anterior ? "más" : "menos")} tickets";
-                Indicadores.TituloComparativa = $"{MesesCompletos[meses[total - 1].Inicio.Month - 1]} vs. {MesesCompletos[meses[total - 2].Inicio.Month - 1]}: " +
+                string cambio = actual == anterior ? "mismos tickets"
+                    : anterior == 0 ? "sin tickets para comparar"
+                    : $"{variacion}% {(actual > anterior ? "más" : "menos")} tickets";
+                Indicadores.TituloComparativa = $"{NombreMes(meses[iActual].Inicio)} vs. {NombreMes(meses[iAnterior].Inicio)}: " +
                                                 $"{cambio} ({actual} vs. {anterior})";
             }
             else
@@ -294,7 +345,10 @@ namespace SigesTI.Web.Pages.Actividades
                 })
                 .ToList();
 
-            Indicadores.PromedioResolucionDias = cerrados.Any() ? Math.Round(cerrados.Average(c => c.Dias), 1) : 0;
+            var enPromedio = cerrados.Where(c => c.Dias <= MaximoDiasPromedio).ToList();
+            Indicadores.CerradosEnPromedio = enPromedio.Count;
+            Indicadores.PromedioResolucionDias = enPromedio.Any() ? Math.Round(enPromedio.Average(c => c.Dias), 1) : 0;
+            Indicadores.PromedioTotalDias = cerrados.Any() ? Math.Round(cerrados.Average(c => c.Dias), 1) : 0;
 
             var porRango = cerrados.GroupBy(c => RangosResolucion.First(r => c.Dias <= r.Hasta).Nombre).ToList();
             Indicadores.ResolucionPorRango = porRango.ToDictionary(g => g.Key, g => g.Count());
@@ -476,6 +530,8 @@ namespace SigesTI.Web.Pages.Actividades
         public string TituloComparativa { get; set; } = "";
 
         public double PromedioResolucionDias { get; set; }
+        public double PromedioTotalDias { get; set; }
+        public int CerradosEnPromedio { get; set; }
         public Dictionary<string, int> ResolucionPorRango { get; set; } = new();
         public Dictionary<string, string> TicketsPorRango { get; set; } = new();
         public Dictionary<string, string> TicketsDeTipo { get; set; } = new();

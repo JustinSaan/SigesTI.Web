@@ -201,7 +201,12 @@ namespace SigesTI.Web.Pages.Actividades
                 {
                     datos.Item().AlignCenter().Text($"Mismo día {Numero(modelo.PorcentajeMismoDia)}%  ·  Más de 3 días {modelo.CerradosTardados}")
                         .FontSize(7.5f).FontColor(TextoSuave);
-                    datos.Item().PaddingTop(2).AlignCenter().Text($"Calculado con {ind.TotalCerrados} tickets cerrados").FontSize(7.5f).SemiBold().FontColor(Cian);
+                    // datos.Item().PaddingTop(2).Text($"Calculado con {modelo.CerradosCalculados} tickets cerrados").AlignCenter().FontSize(7.5f).SemiBold().FontColor(Cian);
+                    if (modelo.PromedioConTardados != "")
+                    {
+                        datos.Item().PaddingTop(2).Text($"Con los de más de 7 días: {modelo.PromedioConTardados}")
+                            .AlignCenter().FontSize(7.5f).FontColor(TextoSuave);
+                    }
                 });
             });
         }
