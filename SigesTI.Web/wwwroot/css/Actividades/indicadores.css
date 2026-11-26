@@ -56,6 +56,27 @@
     border-radius: 14px;
 }
 
+/* boton de graficas personalizadas, mismo estilo que el icono del titulo */
+.ind-btn-config {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--ind-azul);
+    font-size: 1.2rem;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 12px;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+    .ind-btn-config:hover,
+    .ind-btn-config:focus-visible {
+        background: rgba(56, 189, 248, 0.24);
+        transform: translateY(-1px);
+    }
+
 .ind-titulo {
     margin: 0;
     color: #ffffff;

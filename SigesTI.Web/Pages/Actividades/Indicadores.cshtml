@@ -66,6 +66,13 @@
                 <p class="ind-subtitulo">Área de Soporte Técnico · <i class="bi bi-calendar3"></i> @periodo</p>
             </div>
         </div>
+        @if (puedeEditar)
+        {
+            <button type="button" class="ind-btn-config" data-bs-toggle="modal" data-bs-target="#modalGraficas"
+                    title="Gráficas personalizadas" aria-label="Gráficas personalizadas">
+                <i class="bi bi-sliders"></i>
+            </button>
+        }
         @if (puedeExportar)
         {
             <form method="post" asp-page-handler="Pdf" id="formPdf" class="d-none">
@@ -99,12 +106,6 @@
             <a href="?" class="btn btn-filtros-sigest" title="Volver al mes actual">
                 <i class="bi bi-calendar-event me-1"></i> Mes actual
             </a>
-            @if (puedeEditar)
-            {
-                <button type="button" class="btn btn-filtros-sigest" data-bs-toggle="modal" data-bs-target="#modalGraficas" title="Agregar, editar o apagar gráficas extra">
-                    <i class="bi bi-sliders me-1"></i> Gráficas personalizadas
-                </button>
-            }
             @if (puedeExportar)
             {
                 <button type="button" class="btn btn-imprimir-sigest" onclick="imprimirReporte()">

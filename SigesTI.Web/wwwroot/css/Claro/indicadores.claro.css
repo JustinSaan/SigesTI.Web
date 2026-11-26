@@ -28,6 +28,15 @@
         background: rgba(56, 189, 248, 0.12);
         border: 1px solid rgba(56, 189, 248, 0.3);
     }
+    html[data-tema="claro"] .ind-btn-config {
+        color: var(--ind-azul);
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    html[data-tema="claro"] .ind-btn-config:hover,
+    html[data-tema="claro"] .ind-btn-config:focus-visible {
+        background: rgba(56, 189, 248, 0.22);
+    }
     html[data-tema="claro"] .ind-titulo {
         color: #0f172a;
     }
