@@ -35,6 +35,7 @@
     <partial name="_ColoresSistemas" model="Model.ListaSistemas" />
     <script>
         window.ticketsEnCursoPorSistema = @Json.Serialize(Model.TicketsEnCursoPorSistema);
+        window.catalogoCategorias = @Json.Serialize(Model.ListaCategorias.Select(c => new { id = c.IdCategoria, nombre = c.Nombre, activo = c.Activo }));
     </script>
 }
 
@@ -48,32 +49,14 @@
             <p class="text-muted small mb-0">Usuarios del sistema, control de acceso y bitácora de actividades.</p>
         </div>
 
-        <div class="cuenta-acciones">
-            @if (Model.EsAdmin)
-            {
-                <button type="button" class="btn btn-permisos-sigest" data-bs-toggle="modal" data-bs-target="#modalPermisos">
-                    <i class="bi bi-shield-lock me-1"></i> Roles y permisos
+        @if (Model.EsAdmin || puedeExportar || puedeCrear)
+        {
+            <div class="cuenta-acciones">
+                <button type="button" class="btn btn-primary-sigest" data-bs-toggle="modal" data-bs-target="#modalOpciones">
+                    <i class="bi bi-grid-fill me-1"></i> Opciones
                 </button>
-
-                <button type="button" class="btn btn-sistemas-sigest" data-bs-toggle="modal" data-bs-target="#modalSistemas">
-                    <i class="bi bi-palette-fill me-1"></i> Sistemas
-                </button>
-            }
-
-            @if (puedeExportar)
-            {
-                <button type="button" class="btn btn-imprimir-sigest" data-bs-toggle="modal" data-bs-target="#modalConfigurarReporte">
-                    <i class="bi bi-printer me-1"></i> Imprimir bitácora
-                </button>
-            }
-
-            @if (puedeCrear)
-            {
-                <button type="button" class="btn btn-primary-sigest" data-bs-toggle="modal" data-bs-target="#modalNuevoUsuario">
-                    <i class="bi bi-person-plus-fill me-1"></i> Nuevo usuario
-                </button>
-            }
-        </div>
+            </div>
+        }
     </div>
 
     <div class="cuenta-resumen mb-4">
@@ -248,7 +231,7 @@
                                                 class="btn btn-accion-tabla btn-editar js-editar-usuario"
                                                 title="Editar usuario"
                                                 aria-label="Editar a @usuario.NombreUsuario">
-                                            <i class="bi bi-pencil-square"></i>
+                                            <i class="bi bi-pencil"></i>
                                         </button>
 
                                         <button type="button"
@@ -304,8 +287,8 @@
 
                 @if (Model.EsAdmin)
                 {
-                    <button type="button" class="btn btn-depurar" data-bs-toggle="modal" data-bs-target="#modalDepurarBitacora">
-                        <i class="bi bi-trash3 me-1"></i> Depurar
+                    <button type="button" class="btn btn-depurar" data-bs-toggle="modal" data-bs-target="#modalDepurarBitacora" title="Depurar">
+                        <i class="bi bi-trash3"></i><span class="d-none d-sm-inline ms-1">Depurar</span>
                     </button>
                 }
             </div>
@@ -438,6 +421,79 @@
     </div>
 
 </div>
+
+@* Menú de opciones: cada botón abre su modal y cierra este *@
+@if (Model.EsAdmin || puedeExportar || puedeCrear)
+{
+    <div class="modal fade modal-cuenta" id="modalOpciones" tabindex="-1" aria-labelledby="tituloOpciones" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="mer-icono"><i class="bi bi-grid-fill"></i></div>
+                        <div>
+                            <h5 class="modal-title mb-0" id="tituloOpciones">Opciones</h5>
+                            <small class="mer-subtitulo">Administración de usuarios, catálogos y bitácora</small>
+                        </div>
+                    </div>
+                    <button type="button" class="mer-btn-cerrar" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
+                </div>
+
+                <div class="modal-body">
+
+                    @if (puedeCrear)
+                    {
+                        <div class="opc-grupo">
+                            <div class="opc-grupo-titulo">Usuarios</div>
+                            <button type="button" class="opc-item opc-celeste" data-bs-toggle="modal" data-bs-target="#modalNuevoUsuario">
+                                <span class="opc-icono"><i class="bi bi-person-plus-fill"></i></span>
+                                <span class="opc-texto"><strong>Nuevo usuario</strong><small>Registrar una cuenta de acceso</small></span>
+                                <i class="bi bi-chevron-right opc-flecha"></i>
+                            </button>
+                        </div>
+                    }
+
+                    @if (Model.EsAdmin)
+                    {
+                        <div class="opc-grupo">
+                            <div class="opc-grupo-titulo">Configuración</div>
+                            <button type="button" class="opc-item opc-morado" data-bs-toggle="modal" data-bs-target="#modalPermisos">
+                                <span class="opc-icono"><i class="bi bi-shield-lock"></i></span>
+                                <span class="opc-texto"><strong>Roles y permisos</strong><small>Qué puede hacer cada rol</small></span>
+                                <i class="bi bi-chevron-right opc-flecha"></i>
+                            </button>
+                            <button type="button" class="opc-item opc-verde" data-bs-toggle="modal" data-bs-target="#modalSistemas">
+                                <span class="opc-icono"><i class="bi bi-palette-fill"></i></span>
+                                <span class="opc-texto"><strong>Sistemas</strong><small>Catálogo de sistemas y sus colores</small></span>
+                                <i class="bi bi-chevron-right opc-flecha"></i>
+                            </button>
+                            <button type="button" class="opc-item opc-verde" data-bs-toggle="modal" data-bs-target="#modalCategorias">
+                                <span class="opc-icono"><i class="bi bi-tags-fill"></i></span>
+                                <span class="opc-texto"><strong>Categorías</strong><small>Categorías para registrar tickets</small></span>
+                                <i class="bi bi-chevron-right opc-flecha"></i>
+                            </button>
+                        </div>
+                    }
+
+                    @if (puedeExportar)
+                    {
+                        <div class="opc-grupo">
+                            <div class="opc-grupo-titulo">Bitácora</div>
+                            <button type="button" class="opc-item opc-ambar" data-bs-toggle="modal" data-bs-target="#modalConfigurarReporte">
+                                <span class="opc-icono"><i class="bi bi-printer"></i></span>
+                                <span class="opc-texto"><strong>Imprimir bitácora</strong><small>Reporte PDF con filtros</small></span>
+                                <i class="bi bi-chevron-right opc-flecha"></i>
+                            </button>
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
 
 @if (puedeCrear)
 {
@@ -795,6 +851,45 @@
             </div>
         </div>
     </div>
+
+    <div class="modal fade modal-cuenta" id="modalCategorias" tabindex="-1" aria-labelledby="tituloCategorias" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="mer-icono"><i class="bi bi-tags-fill"></i></div>
+                        <div>
+                            <h5 class="modal-title mb-0" id="tituloCategorias">Categorías</h5>
+                            <small class="mer-subtitulo">Categorías que se eligen al registrar un ticket</small>
+                        </div>
+                    </div>
+                    <button type="button" class="mer-btn-cerrar" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
+                </div>
+
+                <div class="modal-body">
+                    <div id="listaCategorias" class="sis-lista"></div>
+
+                    <button type="button" class="sis-agregar" id="btnAgregarCategoria">
+                        <i class="bi bi-plus-circle"></i> Agregar categoría
+                    </button>
+                    <p class="sis-nota">
+                        <i class="bi bi-info-circle"></i>
+                        Si cambias el nombre de una categoría, sus tickets se actualizan con el nombre nuevo.
+                        Una categoría deshabilitada ya no se puede elegir, pero sigue en los tickets donde ya se usó.
+                        No se permiten dos categorías iguales aunque cambien mayúsculas o espacios ("Error" y "error ").
+                    </p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-guardar px-4" id="btnGuardarCategorias">
+                        <i class="bi bi-check-circle-fill"></i> Guardar cambios
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
 }
 
 @if (puedeExportar)
@@ -1022,5 +1117,6 @@
     {
         <script src="~/lib/sortablejs/Sortable.min.js"></script>
         <script src="~/js/Cuenta/sistemas.js" asp-append-version="true"></script>
+        <script src="~/js/Cuenta/categorias.js" asp-append-version="true"></script>
     }
 }

@@ -335,58 +335,151 @@ function exportarExcelLocal() {
 
 // registro de tickets
 
-function cambiarCliente(elem) {
-    const boxNuevo = document.getElementById("boxClienteNuevo");
-    const ddlContactos = document.getElementById("ddlContactos");
+// correo de cada persona del cliente elegido, para llenarlo al elegirla
+let correosContacto = {};
 
-    if (!ddlContactos) return;
+async function cambiarCliente(elem) {
+    const combo = document.getElementById("ddlContactos").tomselect;
+    combo.clear(true);
+    combo.clearOptions();
+    correosContacto = {};
+    document.getElementById("txtCorreoReporto").value = "";
+    document.getElementById("btnNuevaPersona").disabled = !elem.value;
 
-    ddlContactos.innerHTML = '<option value="">-- Selecciona quien reporta --</option><option value="OTRO">+ Agregar otra persona...</option>';
+    if (!elem.value) return;
 
-    if (elem.value === "OTRO") {
-        if (boxNuevo) boxNuevo.classList.remove("d-none");
-    } else {
-        if (boxNuevo) boxNuevo.classList.add("d-none");
-        if (elem.value) {
-            fetch(`?handler=ContactosPorCliente&clienteId=${elem.value}`)
-                .then(res => res.json())
-                .then(data => {
-                    data.forEach(c => {
-                        const opt = document.createElement("option");
-                        opt.value = c.nombreContacto;
-                        opt.dataset.correo = c.correo || "";
-                        opt.textContent = c.nombreContacto;
-                        ddlContactos.insertBefore(opt, ddlContactos.lastElementChild);
-                    });
-                })
-                .catch(err => console.error("Error al obtener los contactos:", err));
-        }
+    try {
+        const res = await fetch(`?handler=ContactosPorCliente&clienteId=${elem.value}`);
+        const contactos = await res.json();
+        contactos.forEach(c => agregarContacto(c.nombreContacto, c.correo));
+    } catch (err) {
+        console.error("Error al obtener los contactos:", err);
     }
+}
+
+function agregarContacto(nombre, correo) {
+    correosContacto[nombre] = correo || "";
+    document.getElementById("ddlContactos").tomselect.addOption({ value: nombre, text: nombre });
+}
+
+// al elegirla se dispara cambiarContacto y se llena el correo
+function elegirContacto(nombre) {
+    document.getElementById("ddlContactos").tomselect.setValue(nombre);
 }
 
 function cambiarContacto(elem) {
-    const txtManual = document.getElementById("txtReportoManual");
-    const txtCorreo = document.getElementById("txtCorreoReporto");
+    document.getElementById("txtCorreoReporto").value = correosContacto[elem.value] || "";
+}
 
-    if (elem.value === "OTRO") {
-        if (txtManual) txtManual.classList.remove("d-none");
-        if (txtCorreo) txtCorreo.value = "";
-    } else {
-        if (txtManual) txtManual.classList.add("d-none");
-        const optionSelected = elem.options[elem.selectedIndex];
-        if (txtCorreo) txtCorreo.value = optionSelected.dataset.correo || "";
+// el numero de ticket son 4 digitos y no se puede repetir
+function marcarFolio(mensaje) {
+    const input = document.getElementById("regNumeroTicket");
+    input.classList.toggle("is-invalid", !!mensaje);
+    input.setCustomValidity(mensaje);
+    document.getElementById("msgNumeroTicket").textContent = mensaje;
+}
+
+async function revisarNumeroTicket() {
+    const input = document.getElementById("regNumeroTicket");
+    input.value = input.value.replace(/\D/g, "").slice(0, 4);
+    const numero = input.value;
+
+    marcarFolio("");
+    if (numero.length < 4) return;
+
+    try {
+        const res = await fetch(`?handler=ExisteTicket&numero=${numero}`);
+        const data = await res.json();
+        // si mientras tanto cambio el numero se ignora esta respuesta
+        if (input.value !== numero) return;
+        if (data.existe) marcarFolio(`Ya existe un ticket con el número ${numero}.`);
+    } catch (err) {
+        console.error("Error al revisar el número de ticket:", err);
     }
 }
 
-function cambiarEscalado(elem) {
-    const boxArea = document.getElementById("boxAreaEscalada");
-    if (!boxArea) return;
+function inicializarNumeroTicket() {
+    const input = document.getElementById("regNumeroTicket");
+    if (!input) return;
 
-    if (elem.value === "true") {
-        boxArea.classList.remove("d-none");
-    } else {
-        boxArea.classList.add("d-none");
-    }
+    input.addEventListener("input", revisarNumeroTicket);
+
+    // con menos de 4 digitos el navegador no deja guardar; aqui solo se resalta
+    input.addEventListener("invalid", () => {
+        if (input.value.length < 4) marcarFolio("El número de ticket debe tener 4 dígitos.");
+    });
+}
+
+// los modales de nuevo cliente y nueva persona se abren en lugar del ticket
+// y al cerrarse regresan a el con lo que ya se habia capturado
+let volverATicket = false;
+
+function abrirSubmodal(idModal) {
+    volverATicket = true;
+    document.getElementById("txtPersonaClienteId").value = document.getElementById("ddlClientes").value;
+    bootstrap.Modal.getInstance(document.getElementById("modalNuevoTicket")).hide();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById(idModal)).show();
+}
+
+// alGuardar recibe la respuesta del servidor para elegir lo nuevo en el ticket
+function inicializarSubmodal(idModal, alGuardar) {
+    const modal = document.getElementById(idModal);
+    if (!modal) return;
+    const form = modal.querySelector("form");
+    const msg = modal.querySelector(".msg-submodal");
+
+    modal.addEventListener("shown.bs.modal", () => form.querySelector("input:not([type=hidden])").focus());
+    modal.addEventListener("hidden.bs.modal", () => {
+        form.reset();
+        msg.classList.add("d-none");
+        if (volverATicket) {
+            volverATicket = false;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById("modalNuevoTicket")).show();
+        }
+    });
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+            const res = await fetch(form.action, { method: "POST", body: new FormData(form) });
+            const data = await res.json();
+            if (!data.success) {
+                msg.textContent = data.message;
+                msg.classList.remove("d-none");
+                return;
+            }
+            await alGuardar(data);
+            bootstrap.Modal.getInstance(modal).hide();
+        } catch (err) {
+            msg.textContent = "Ocurrió un error al guardar.";
+            msg.classList.remove("d-none");
+        }
+    });
+}
+
+function inicializarSubmodales() {
+    // el cliente nuevo queda elegido junto con su usuario
+    inicializarSubmodal("modalNuevoCliente", async (data) => {
+        const ddlClientes = document.getElementById("ddlClientes");
+        ddlClientes.tomselect.addOption({ value: String(data.id), text: `${data.clave} - ${data.nombre}` });
+        ddlClientes.tomselect.setValue(String(data.id), true);
+        await cambiarCliente(ddlClientes);
+        elegirContacto(data.usuario);
+    });
+
+    inicializarSubmodal("modalNuevaPersona", (data) => {
+        agregarContacto(data.usuario, data.correo);
+        elegirContacto(data.usuario);
+    });
+}
+
+// el area solo se pide cuando se escala
+function cambiarEscalado(elem) {
+    const escala = elem.value === "true";
+    const area = document.getElementById("regAreaEscalada");
+    document.getElementById("boxAreaEscalada").classList.toggle("d-none", !escala);
+    area.required = escala;
+    if (!escala) area.tomselect.clear(true);
 }
 
 // hoy en yyyy-MM-dd con la hora local, no UTC
@@ -441,9 +534,17 @@ function evaluarAreaEscaladaEdit(valorEscalado) {
         boxArea.classList.remove("d-none");
     } else {
         boxArea.classList.add("d-none");
-        if (selectArea) selectArea.value = "";
+        selectArea.tomselect.clear(true);
     }
 }
+
+// pone el valor en un combo sin disparar su onchange
+function ponerValor(idSelect, valor) {
+    document.getElementById(idSelect).tomselect.setValue(valor, true);
+}
+
+// sistema deshabilitado que se agrego para mostrar el ticket abierto
+let sistemaAgregado = null;
 
 function abrirModalDetalleDesdeFila(filaElem) {
     const id = filaElem.dataset.id;
@@ -473,27 +574,27 @@ function abrirModalDetalleDesdeFila(filaElem) {
     }
 
     seleccionarClienteDetalle(cliente, reporto);
-    document.getElementById("editEjecutivo").value = ejecutivo || "";
+    ponerValor("editEjecutivo", ejecutivo || "");
 
-    const selectEditSistema = document.getElementById("editSistema");
-    if (selectEditSistema) {
-        // si el sistema ya se quito del catalogo el ticket conserva su nombre
-        const valorSistema = normalizarSistema(sistema);
-        if (valorSistema && ![...selectEditSistema.options].some(o => o.value === valorSistema)) {
-            const opcion = new Option(valorSistema, valorSistema);
-            opcion.hidden = true;
-            selectEditSistema.add(opcion);
-        }
-        selectEditSistema.value = valorSistema;
-        aplicarColorSelectSistema(selectEditSistema);
-    }
+    // si el sistema ya no se puede elegir el ticket conserva su nombre
+    const comboSistema = document.getElementById("editSistema").tomselect;
+    const valorSistema = normalizarSistema(sistema);
+    if (sistemaAgregado) comboSistema.removeOption(sistemaAgregado);
+    sistemaAgregado = comboSistema.options[valorSistema] ? null : valorSistema;
+    if (sistemaAgregado) comboSistema.addOption({ value: valorSistema, text: valorSistema });
+    comboSistema.setValue(valorSistema, true);
+    aplicarColorSelectSistema(document.getElementById("editSistema"));
 
-    document.getElementById("editTipo").value = tipo || "Servicio";
-    document.getElementById("editEstatus").value = estatus || "En curso";
+    ponerValor("editTipo", tipo || "Servicio");
+    ponerValor("editEstatus", estatus || "En curso");
+
+    const categoria = filaElem.dataset.categoria || "";
+    if (categoria) comboEditCategoria.addOption({ value: categoria, text: categoria });
+    ponerValor("editCategoria", categoria);
 
     const esEscalado = (escalado === "true");
-    document.getElementById("editEscalado").value = esEscalado ? "true" : "false";
-    document.getElementById("editAreaEscalada").value = areaEscalada || "";
+    ponerValor("editEscalado", esEscalado ? "true" : "false");
+    ponerValor("editAreaEscalada", areaEscalada || "");
     evaluarAreaEscaladaEdit(esEscalado);
 
     const inputFecha = document.getElementById("editFechaSolucion");
@@ -512,7 +613,7 @@ function abrirModalDetalleDesdeFila(filaElem) {
 
     const campos = [
         "editFechaEntrada", "editHora", "editCliente", "editReporto", "editEjecutivo", "editSistema",
-        "editTipo", "editEstatus", "editEscalado", "editAreaEscalada",
+        "editTipo", "editCategoria", "editEstatus", "editEscalado", "editAreaEscalada",
         "txtDetalleDescripcion", "txtDetalleComentarios", "txtDetalleSolucion"
     ];
 
@@ -542,8 +643,9 @@ function abrirModalDetalleDesdeFila(filaElem) {
         if (btnGuardar) btnGuardar.classList.add("d-none");
     }
 
-    // los combos con busqueda se bloquean junto con los demas campos
-    [comboEditCliente, comboEditReporto].forEach(combo => {
+    // los combos se bloquean junto con los demas campos
+    campos.forEach(idCampo => {
+        const combo = document.getElementById(idCampo).tomselect;
         if (combo) editable ? combo.enable() : combo.disable();
     });
 
@@ -556,6 +658,8 @@ function abrirModalDetalleDesdeFila(filaElem) {
 let comboNuevoCliente = null;
 let comboEditCliente = null;
 let comboEditReporto = null;
+let comboNuevoCategoria = null;
+let comboEditCategoria = null;
 
 // convierte un <select> en combo donde se puede escribir para buscar
 function crearComboBuscable(select, opciones) {
@@ -565,6 +669,8 @@ function crearComboBuscable(select, opciones) {
         maxOptions: null,
         allowEmptyOption: false,
         dropdownParent: 'body',
+        // al elegir se quita el cursor de busqueda, si no queda un renglon de mas
+        onItemAdd() { this.blur(); },
         render: {
             no_results: () => '<div class="no-results">Sin coincidencias</div>'
         }
@@ -596,6 +702,58 @@ function inicializarCombosCliente() {
     if (comboEditCliente) {
         comboEditCliente.on('change', (valor) => cargarContactosDetalle(idClienteDetalle(valor), ''));
     }
+
+    // categoria: se elige una que ya existe o se escribe una nueva.
+    // si lo escrito ya existe con otras mayusculas o espacios, se avisa y se elige la existente
+    const opcionesCategoria = {
+        placeholder: 'Elige o escribe una categoría...',
+        createOnBlur: true,
+        create(texto, callback) {
+            const nombre = normalizarCategoria(texto);
+            const existente = categoriaExistente(this, nombre);
+            avisarCategoria(this, existente ? `La categoría "${existente}" ya existe, se eligió esa.` : '');
+            if (existente) {
+                this.setValue(existente);
+                callback();
+            } else {
+                callback({ value: nombre, text: nombre });
+            }
+        },
+        onType() { avisarCategoria(this, ''); },
+        render: {
+            option_create(data, escape) {
+                const existente = categoriaExistente(this, data.input);
+                return existente
+                    ? `<div class="create">Ya existe "<strong>${escape(existente)}</strong>"</div>`
+                    : `<div class="create">+ Nueva categoría "<strong>${escape(normalizarCategoria(data.input))}</strong>"</div>`;
+            },
+            no_results: () => '<div class="no-results">Sin coincidencias</div>'
+        }
+    };
+    comboNuevoCategoria = crearComboBuscable(document.getElementById('regCategoria'), opcionesCategoria);
+    comboEditCategoria = crearComboBuscable(document.getElementById('editCategoria'), opcionesCategoria);
+
+    // los demas combos de los modales con el mismo diseño
+    document.querySelectorAll('.modal-ticket select.form-select:not(.tomselected)').forEach(select => {
+        crearComboBuscable(select, { placeholder: select.querySelector('option[value=""]')?.textContent });
+    });
+}
+
+// igual que CategoriaTicket.Normalizar del servidor
+function normalizarCategoria(texto) {
+    return (texto || '').trim().replace(/\s+/g, ' ');
+}
+
+// categoria del combo que es la misma sin importar mayusculas ni espacios
+function categoriaExistente(combo, texto) {
+    const buscado = normalizarCategoria(texto).toLowerCase();
+    return Object.keys(combo.options).find(valor => valor.toLowerCase() === buscado);
+}
+
+function avisarCategoria(combo, mensaje) {
+    const aviso = combo.wrapper.parentElement.querySelector('.aviso-categoria');
+    aviso.textContent = mensaje;
+    aviso.classList.toggle('d-none', !mensaje);
 }
 
 function idClienteDetalle(nombreCliente) {
@@ -660,14 +818,16 @@ function colorTextoSistema(sistema) {
     return colorPaleta(`--sis-${claveSistema(sistema)}-texto`);
 }
 
+// con combo el color va en su contenedor, que es lo que se ve
 function aplicarColorSelectSistema(selectElement) {
     if (!selectElement) return;
+    const destino = selectElement.tomselect ? selectElement.tomselect.wrapper : selectElement;
 
-    [...selectElement.classList]
+    [...destino.classList]
         .filter(clase => clase.startsWith('badge-sistema-'))
-        .forEach(clase => selectElement.classList.remove(clase));
+        .forEach(clase => destino.classList.remove(clase));
 
-    selectElement.classList.add(`badge-sistema-${claveSistema(selectElement.value)}`);
+    destino.classList.add(`badge-sistema-${claveSistema(selectElement.value)}`);
 }
 
 window.chartSistemasInstance = null;
@@ -687,12 +847,18 @@ document.addEventListener('DOMContentLoaded', function () {
         inicializarBuscador(formFiltros);
     }
 
+    document.getElementById('chkVerMes')?.addEventListener('change', cargarTicketsDelMes);
+    document.getElementById('mesTickets')?.addEventListener('change', cargarTicketsDelMes);
+    document.getElementById('txtClienteMes')?.addEventListener('input', filtrarMesPorCliente);
+
     const regSys = document.getElementById('regSistema');
     const editSys = document.getElementById('editSistema');
     if (regSys) aplicarColorSelectSistema(regSys);
     if (editSys) aplicarColorSelectSistema(editSys);
 
     inicializarCombosCliente();
+    inicializarNumeroTicket();
+    inicializarSubmodales();
 
     // los puntos relevantes se guardan en el navegador por fecha consultada
     const inputFecha = document.getElementById("fechaReporteConsulta");
@@ -898,7 +1064,15 @@ function crearGraficaEstatus(canvas) {
                 },
                 y: {
                     stacked: true,
-                    ticks: { color: tema.texto, font: { size: 11, weight: 'bold' } },
+                    ticks: {
+                        color: tema.texto,
+                        font: { size: 11, weight: 'bold' },
+                        // en celular los nombres largos se cortaban, se parten en renglones
+                        callback: function (valor) {
+                            const nombre = this.getLabelForValue(valor);
+                            return window.innerWidth < 768 ? nombre.split(' ') : nombre;
+                        }
+                    },
                     grid: { display: false }
                 }
             },
@@ -1049,4 +1223,29 @@ async function buscarTickets(formFiltros) {
         const txtBusqueda = document.getElementById('txtBusqueda');
         btnLimpiar?.classList.toggle('d-none', !txtBusqueda || txtBusqueda.value === '');
     }
+}
+
+// tickets del mes: vista aparte para consultar, no cambia el reporte
+function cargarTicketsDelMes() {
+    const parametros = new URLSearchParams(location.search);
+    const mes = document.getElementById('mesTickets').value;
+
+    if (document.getElementById('chkVerMes').checked && mes) parametros.set('Mes', mes);
+    else parametros.delete('Mes');
+
+    location.href = `?${parametros}#panelMes`;
+}
+
+// solo oculta las filas, busca por nombre o clave del cliente
+function filtrarMesPorCliente() {
+    const texto = this.value.trim().toUpperCase();
+    let visibles = 0;
+
+    document.querySelectorAll('#panelMes tbody tr[data-id]').forEach(fila => {
+        const coincide = `${fila.dataset.cliente} ${fila.dataset.clavecliente}`.toUpperCase().includes(texto);
+        fila.classList.toggle('d-none', !coincide);
+        if (coincide) visibles++;
+    });
+
+    document.getElementById('lblRegistrosMes').textContent = `Registros: ${visibles}`;
 }

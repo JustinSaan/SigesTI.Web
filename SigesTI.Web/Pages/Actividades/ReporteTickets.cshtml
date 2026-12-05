@@ -86,6 +86,83 @@
             </div>
         }
     }
+
+    // el encabezado y la fila se usan en el detalle del dia y en los tickets del mes.
+    // en pantalla van solo las columnas principales; el resto se ve al abrir el ticket.
+    // la impresion (tablaDetallePrint) y el Excel (data-*) siguen con todas
+    void EncabezadoDetalle()
+    {
+        <thead>
+            <tr>
+                <th class="text-center">Fecha Entrada</th>
+                <th class="text-center">Última Modif.</th>
+                <th class="text-center">No. Ticket</th>
+                <th class="text-center">No. de cliente</th>
+                <th class="text-center">Nombre del cliente</th>
+                <th class="text-center col-tipo">Tipo</th>
+                <th class="text-center col-sistema">Sistema</th>
+                <th class="text-center">Fecha Solución</th>
+                <th class="text-center">Estatus</th>
+            </tr>
+        </thead>
+    }
+
+    void FilaTicket(Ticket item)
+    {
+        <tr style="cursor: pointer;"
+            data-id="@item.Id"
+            data-fechaentrada="@item.FechaEntrada.ToString("yyyy-MM-dd")"
+            data-hora="@item.Hora"
+            data-numticket="@item.NumeroTicket"
+            data-cliente="@item.Cliente"
+            data-clavecliente="@Model.ClaveCliente(item.Cliente)"
+            data-reporto="@item.Reporto"
+            data-ejecutivo="@item.Ejecutivo"
+            data-sistema="@item.Sistema"
+            data-tipo="@item.Tipo"
+            data-categoria="@item.Categoria"
+            data-origen="@item.Origen"
+            data-estatus="@item.Estatus"
+            data-escalado="@item.Escalado.ToString().ToLower()"
+            data-areaescalada="@item.AreaEscalada"
+            data-fechasolucion="@(item.FechaSolucion.HasValue ? item.FechaSolucion.Value.ToString("yyyy-MM-dd") : "")"
+            data-descripcion="@item.Descripcion"
+            data-comentarios="@item.Comentarios"
+            data-solucion="@item.Solucion"
+            title="Clic para ver el detalle"
+            onclick="abrirModalDetalleDesdeFila(this)">
+
+            <td class="text-center celda-fecha">@item.FechaEntrada.ToString("dd/MM/yyyy")</td>
+            <td class="text-center celda-fecha">@(item.FechaUltimaModificacion.HasValue ? item.FechaUltimaModificacion.Value.ToString("dd/MM/yyyy") : "—")</td>
+            <td class="text-center"><span class="ticket-folio">#@item.NumeroTicket</span></td>
+            <td class="text-center">
+                @if (Model.ClaveCliente(item.Cliente) != "")
+                {
+                    <span class="clave-cliente">@Model.ClaveCliente(item.Cliente)</span>
+                }
+                else
+                {
+                    <span class="texto-tenue">—</span>
+                }
+            </td>
+            <td class="celda-cliente">@item.Cliente</td>
+            <td class="text-center col-tipo">@item.Tipo</td>
+            <td class="text-center align-middle col-sistema">
+                <span class="badge @Model.ClaseSistema(item.Sistema) text-wrap" style="line-height: 1.2;">@item.Sistema</span>
+            </td>
+            <td class="text-center celda-fecha">@(item.FechaSolucion.HasValue ? item.FechaSolucion.Value.ToString("dd/MM/yyyy") : "—")</td>
+            <td class="text-center">
+                @if (Model.EstatusActual(item) == "Cerrado")
+                {
+                    <span class="pill-estado estado-cerrado">Cerrado</span>
+                }
+                else
+                {
+                    <span class="pill-estado estado-encurso">En curso</span>
+                }
+            </td>
+        </tr>
+    }
 }
 
 <link rel="stylesheet" href="~/lib/tom-select/dist/css/tom-select.bootstrap5.min.css" />
@@ -108,6 +185,8 @@
 
     <div class="glass-panel mb-4 p-3">
         <form id="formFiltros" method="get" class="row g-2 align-items-end">
+            @* para no perder los tickets del mes al cambiar la fecha o el sistema *@
+            <input type="hidden" name="Mes" value="@Model.Mes" disabled="@(Model.MesElegido == null)" />
             <div class="col-md-2">
                 <label class="form-label small text-muted mb-1">Fecha de Consulta</label>
                 <input type="date" id="fechaReporteConsulta" name="FechaReporte" value="@(Model.FechaReporte?.ToString("yyyy-MM-dd"))" class="form-control form-control-sm" />
@@ -135,7 +214,7 @@
                 </div>
             </div>
 
-        <div class="col-md-6 d-flex justify-content-end gap-2 ms-auto">
+        <div class="col-md-6 d-flex justify-content-end gap-2 ms-auto grupo-botones">
             @if (puedeExportar)
             {
                 <button class="btn btn-primary-sigest px-3 fw-bold" id="btnGenerarReporte" type="button">
@@ -356,122 +435,19 @@
         </div>
         <div class="p-0 table-responsive tabla-detalle-scroll">
             <table class="tabla-sigest tabla-detalle text-nowrap small" id="tablaDetalleTickets">
-                <thead>
-                    <tr>
-                        <th class="text-center">Fecha Entrada</th>
-                        <th class="text-center">Última Modif.</th>
-                        <th class="text-center">Hora</th>
-                        <th class="text-center">No. Ticket</th>
-                        <th class="text-center">No. de cliente</th>
-                        <th class="text-center">Nombre del cliente</th>
-                        <th class="text-center">Ejecutivo</th>
-                        <th class="text-center">Reportó</th>
-                        <th class="text-center">Estatus</th>
-                        <th class="text-center col-sistema">Sistema</th>
-                        <th class="text-center col-tipo">Tipo</th>
-                        <th class="text-center">Descripción</th>
-                        <th class="text-center">Comentarios</th>
-                        <th class="text-center">Solución</th>
-                        <th class="text-center">Escalado</th>
-                        <th class="text-center">Área Escalada</th>
-                        <th class="text-center">Fecha Solución</th>
-                    </tr>
-                </thead>
+                @{ EncabezadoDetalle(); }
                 <tbody>
                     @if (Model.ListaTickets != null && Model.ListaTickets.Any())
                     {
                         @foreach (var item in Model.ListaTickets)
                         {
-                            <tr style="cursor: pointer;"
-                                data-id="@item.Id"
-                                data-fechaentrada="@item.FechaEntrada.ToString("yyyy-MM-dd")"
-                                data-hora="@item.Hora"
-                                data-numticket="@item.NumeroTicket"
-                                data-cliente="@item.Cliente"
-                                data-clavecliente="@Model.ClaveCliente(item.Cliente)"
-                                data-reporto="@item.Reporto"
-                                data-ejecutivo="@item.Ejecutivo"
-                                data-sistema="@item.Sistema"
-                                data-tipo="@item.Tipo"
-                                data-origen="@item.Origen"
-                                data-estatus="@item.Estatus"
-                                data-escalado="@item.Escalado.ToString().ToLower()"
-                                data-areaescalada="@item.AreaEscalada"
-                                data-fechasolucion="@(item.FechaSolucion.HasValue ? item.FechaSolucion.Value.ToString("yyyy-MM-dd") : "")"
-                                data-descripcion="@item.Descripcion"
-                                data-comentarios="@item.Comentarios"
-                                data-solucion="@item.Solucion"
-                                title="Clic para ver el detalle"
-                                onclick="abrirModalDetalleDesdeFila(this)">
-
-                                <td class="text-center celda-fecha">@item.FechaEntrada.ToString("dd/MM/yyyy")</td>
-                                <td class="text-center celda-fecha">@(item.FechaUltimaModificacion.HasValue ? item.FechaUltimaModificacion.Value.ToString("dd/MM/yyyy") : "—")</td>
-                                <td class="text-center">@item.Hora</td>
-                                <td class="text-center"><span class="ticket-folio">#@item.NumeroTicket</span></td>
-                                <td class="text-center">
-                                    @if (Model.ClaveCliente(item.Cliente) != "")
-                                    {
-                                        <span class="clave-cliente">@Model.ClaveCliente(item.Cliente)</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="texto-tenue">—</span>
-                                    }
-                                </td>
-                                <td class="celda-cliente">@item.Cliente</td>
-                                <td class="text-center">@item.Ejecutivo</td>
-                                <td class="text-center">@item.Reporto</td>
-                                <td class="text-center">
-                                    @if (Model.EstatusActual(item) == "Cerrado")
-                                    {
-                                        <span class="pill-estado estado-cerrado">Cerrado</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="pill-estado estado-encurso">En curso</span>
-                                    }
-                                </td>
-                                <td class="text-center align-middle col-sistema">
-                                    <span class="badge @Model.ClaseSistema(item.Sistema) text-wrap" style="line-height: 1.2;">@item.Sistema</span>
-                                </td>
-                                <td class="text-center col-tipo">@item.Tipo</td>
-                                <td class="col-corta text-truncate" style="max-width: 150px;" title="@item.Descripcion">
-                                    @(string.IsNullOrEmpty(item.Descripcion) ? "-" : item.Descripcion)
-                                </td>
-                                <td class="col-corta text-truncate" style="max-width: 150px;" title="@item.Comentarios">
-                                    @(string.IsNullOrEmpty(item.Comentarios) ? "-" : item.Comentarios)
-                                </td>
-                                <td class="col-corta text-truncate" style="max-width: 150px;" title="@item.Solucion">
-                                    @(string.IsNullOrEmpty(item.Solucion) ? "-" : item.Solucion)
-                                </td>
-                                <td class="text-center">
-                                    @if (item.Escalado)
-                                    {
-                                        <span class="pill-estado estado-escalado">Sí</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="texto-tenue">No</span>
-                                    }
-                                </td>
-                                <td class="text-center">
-                                    @if (string.IsNullOrEmpty(item.AreaEscalada))
-                                    {
-                                        <span class="texto-tenue">—</span>
-                                    }
-                                    else
-                                    {
-                                        @item.AreaEscalada
-                                    }
-                                </td>
-                                <td class="text-center celda-fecha">@(item.FechaSolucion.HasValue ? item.FechaSolucion.Value.ToString("dd/MM/yyyy") : "—")</td>
-                            </tr>
+                            FilaTicket(item);
                         }
                     }
                     else
                     {
                         <tr>
-                            <td colspan="17" class="text-center py-4 text-muted">
+                            <td colspan="9" class="text-center py-4 text-muted">
                                 <i class="bi bi-inbox fs-3 d-block mb-2"></i>
                                 @(Model.EnBusqueda ? "No se encontraron tickets con esa búsqueda." : "No hay tickets registrados para la fecha seleccionada.")
                             </td>
@@ -480,6 +456,50 @@
                 </tbody>
             </table>
         </div>
+    </div>
+
+    @* solo para consulta, no entra al reporte ni al pdf *@
+    <div class="glass-panel mb-4 overflow-hidden" id="panelMes">
+        <div class="glass-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-calendar3 me-2"></i>Tickets del Mes</span>
+            <span class="d-flex align-items-center gap-3">
+                @if (Model.MesElegido != null)
+                {
+                    <input type="text" id="txtClienteMes" class="form-control form-control-sm mes-tickets" placeholder="Filtrar por cliente" autocomplete="off" />
+                }
+                <input type="month" id="mesTickets" class="form-control form-control-sm mes-tickets"
+                       value="@((Model.MesElegido ?? Model.FechaReporte ?? DateTime.Today).ToString("yyyy-MM"))" />
+                <span class="form-check form-switch mb-0" title="Muestra todos los tickets que entraron en el mes elegido">
+                    <input class="form-check-input" type="checkbox" role="switch" id="chkVerMes" checked="@(Model.MesElegido != null)" />
+                </span>
+                @if (Model.MesElegido != null)
+                {
+                    <span id="lblRegistrosMes" class="badge-registros">Registros: @Model.TicketsDelMes.Count</span>
+                }
+            </span>
+        </div>
+        @if (Model.MesElegido != null)
+        {
+            <div class="p-0 table-responsive tabla-detalle-scroll">
+                <table class="tabla-sigest tabla-detalle text-nowrap small">
+                    @{ EncabezadoDetalle(); }
+                    <tbody>
+                        @foreach (var item in Model.TicketsDelMes)
+                        {
+                            FilaTicket(item);
+                        }
+                        @if (!Model.TicketsDelMes.Any())
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center py-4 text-muted">
+                                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>No hay tickets registrados en ese mes.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
     </div>
 </div>
 
@@ -496,7 +516,7 @@
                 </div>
                 <button type="button" class="mer-btn-cerrar" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
             </div>
-            <form method="post" asp-page-handler="CrearTicket" class="d-flex flex-column overflow-hidden">
+            <form id="formNuevoTicket" method="post" asp-page-handler="CrearTicket" class="d-flex flex-column overflow-hidden">
                 @Html.AntiForgeryToken()
                 <div class="modal-body p-4">
 
@@ -509,7 +529,9 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small text-muted">No. Ticket / Folio</label>
-                                <input type="text" name="NumeroTicket" class="form-control form-control-sm" required placeholder="Ej: 7016" />
+                                <input type="text" id="regNumeroTicket" name="NumeroTicket" class="form-control form-control-sm" required
+                                       maxlength="4" pattern="\d{4}" inputmode="numeric" autocomplete="off" placeholder="Ej: 7016" />
+                                <div id="msgNumeroTicket" class="invalid-feedback"></div>
                             </div>
                             <div class="col-md-3">
                                 <label for="regHora" class="form-label small text-muted">Hora de Entrada</label>
@@ -529,46 +551,37 @@
                     <div class="modal-seccion">
                         <div class="modal-seccion-titulo"><i class="bi bi-building"></i>Cliente y contacto</div>
                         <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label small text-muted">Cliente (Empresa)</label>
-                                <select id="ddlClientes" name="ClienteId" class="form-select form-select-sm" onchange="cambiarCliente(this)">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <label class="form-label small text-muted">Cliente (Empresa)</label>
+                                    <button type="button" class="btn-link-nuevo" onclick="abrirSubmodal('modalNuevoCliente')">
+                                        <i class="bi bi-plus-circle"></i> Nuevo cliente
+                                    </button>
+                                </div>
+                                <select id="ddlClientes" name="ClienteId" class="form-select form-select-sm" onchange="cambiarCliente(this)" required>
                                     <option value="">-- Selecciona Cliente --</option>
                                     @foreach (var c in Model.ListaClientes)
                                     {
                                         <option value="@c.Id">@c.Clave - @c.Nombre</option>
                                     }
-                                    <option value="OTRO">+ Agregar Cliente Nuevo...</option>
                                 </select>
                             </div>
 
-                            <div id="boxClienteNuevo" class="col-md-6 d-none">
-                                <div class="row g-2">
-                                    <div class="col-md-5">
-                                        <label class="form-label small text-muted">Clave Cliente</label>
-                                        <input type="text" name="NuevaClaveCliente" class="form-control form-control-sm" placeholder="Ej: CLI01" />
-                                    </div>
-                                    <div class="col-md-7">
-                                        <label class="form-label small text-muted">Nombre Empresa</label>
-                                        <input type="text" name="NuevoNombreCliente" class="form-control form-control-sm" placeholder="Razón Social" />
-                                    </div>
+                            <div class="col-md-6">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <label class="form-label small text-muted">Persona que Reportó</label>
+                                    @* se habilita al elegir el cliente *@
+                                    <button type="button" id="btnNuevaPersona" class="btn-link-nuevo" onclick="abrirSubmodal('modalNuevaPersona')" disabled>
+                                        <i class="bi bi-plus-circle"></i> Nueva persona
+                                    </button>
                                 </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label small text-muted">Persona que Reportó</label>
-                                <select id="ddlContactos" name="Reporto" class="form-select form-select-sm" onchange="cambiarContacto(this)">
+                                <select id="ddlContactos" name="Reporto" class="form-select form-select-sm" onchange="cambiarContacto(this)" required>
                                     <option value="">-- Selecciona quien reporta --</option>
-                                    <option value="OTRO">+ Agregar otra persona...</option>
                                 </select>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label small text-muted">Nombre Persona (Si es otro)</label>
-                                <input type="text" id="txtReportoManual" name="ReportoManual" class="form-control form-control-sm d-none" placeholder="Nombre completo" />
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label small text-muted">Correo Electrónico</label>
-                                <input type="email" id="txtCorreoReporto" name="CorreoReporto" class="form-control form-control-sm" placeholder="correo@empresa.com" />
+                                <input type="email" id="txtCorreoReporto" class="form-control form-control-sm" placeholder="Se llena al elegir la persona" readonly />
                             </div>
                         </div>
                     </div>
@@ -605,6 +618,17 @@
                                     <option value="Mejora">Mejora</option>
                                 </select>
                             </div>
+                            <div class="col-auto campo-lg">
+                                <label class="form-label small text-muted">Categoría</label>
+                                <select id="regCategoria" name="Categoria" class="form-select form-select-sm" required>
+                                    <option value="">-- Selecciona o escribe --</option>
+                                    @foreach (var cat in Model.Categorias)
+                                    {
+                                        <option value="@cat">@cat</option>
+                                    }
+                                </select>
+                                <div class="aviso-categoria d-none"></div>
+                            </div>
                             <div class="col-auto campo-sm">
                                 <label class="form-label small text-muted">Estatus Inicial</label>
                                 <select name="Estatus" class="form-select form-select-sm" onchange="evaluarFechaSolucionNuevo(this.value)" required>
@@ -614,7 +638,7 @@
                             </div>
                             <div class="col-auto campo-md">
                                 <label class="form-label small text-muted">Fecha de Solución</label>
-                                <input type="date" id="regFechaSolucion" name="FechaSolucion" class="form-control form-control-sm" disabled />
+                                <input type="date" id="regFechaSolucion" name="FechaSolucion" class="form-control form-control-sm" required disabled />
                             </div>
 
                             <div class="col-auto campo-xs">
@@ -626,7 +650,8 @@
                             </div>
                             <div class="col-auto campo-md d-none" id="boxAreaEscalada">
                                 <label class="form-label small text-muted">Área Escalada</label>
-                                <select name="AreaEscalada" class="form-select form-select-sm">
+                                @* se vuelve obligatoria cuando se escala *@
+                                <select id="regAreaEscalada" name="AreaEscalada" class="form-select form-select-sm">
                                     <option value="">-- Selecciona Área --</option>
                                     <option value="Desarrollo">Desarrollo</option>
                                     <option value="Consultoría">Consultoría</option>
@@ -646,17 +671,99 @@
                             </div>
                             <div class="col-md-12">
                                 <label class="form-label small text-muted">Comentarios / Falla Reportada</label>
-                                <textarea name="Comentarios" class="form-control form-control-sm" rows="3" placeholder="Descripción detallada..."></textarea>
+                                <textarea name="Comentarios" class="form-control form-control-sm" rows="3" placeholder="Descripción detallada..." required></textarea>
                             </div>
                             <div class="col-md-12">
                                 <label class="form-label small text-muted">Solución Brindada</label>
-                                <textarea name="Solucion" class="form-control form-control-sm" rows="3" placeholder="Detalles de la resolución técnica..."></textarea>
+                                <textarea name="Solucion" class="form-control form-control-sm" rows="3" placeholder="Detalles de la resolución técnica..." required></textarea>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-0">
                     <button type="submit" class="btn btn-sm btn-guardar px-3"><i class="bi bi-check-circle-fill"></i> Guardar Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@* se abre desde el modal de ticket nuevo y al cerrar regresa a el *@
+<div class="modal fade" id="modalNuevoCliente" tabindex="-1" aria-hidden="true" aria-labelledby="tituloNuevoCliente">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-ticket text-white border-0">
+            <div class="modal-header border-0">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icono"><i class="bi bi-building-add"></i></div>
+                    <div>
+                        <h5 class="modal-title fs-6 fw-bold text-white mb-0" id="tituloNuevoCliente">Nuevo Cliente</h5>
+                        <small class="modal-subtitulo">Al guardarlo queda elegido en el ticket</small>
+                    </div>
+                </div>
+                <button type="button" class="mer-btn-cerrar" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <form id="formNuevoCliente" method="post" asp-page-handler="CrearCliente" class="d-flex flex-column overflow-hidden">
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted">Clave Cliente</label>
+                            <input type="text" id="txtClaveCliente" name="Clave" class="form-control form-control-sm" maxlength="20" required placeholder="Ej: 451-2" />
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small text-muted">Nombre Empresa</label>
+                            <input type="text" name="Nombre" class="form-control form-control-sm" maxlength="150" required placeholder="Razón Social" />
+                        </div>
+                        @* primer usuario del cliente, queda como quien reporta *@
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Usuario</label>
+                            <input type="text" name="NombreContacto" class="form-control form-control-sm" maxlength="150" required placeholder="Nombre completo" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Correo Electrónico</label>
+                            <input type="email" name="Correo" class="form-control form-control-sm" maxlength="150" required placeholder="correo@empresa.com" />
+                        </div>
+                    </div>
+                    <div class="msg-submodal text-danger small mt-2 d-none"></div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="submit" class="btn btn-sm btn-guardar px-3"><i class="bi bi-check-circle-fill"></i> Guardar Cliente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@* usuario nuevo del cliente elegido en el ticket *@
+<div class="modal fade" id="modalNuevaPersona" tabindex="-1" aria-hidden="true" aria-labelledby="tituloNuevaPersona">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-ticket text-white border-0">
+            <div class="modal-header border-0">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="modal-icono"><i class="bi bi-person-plus"></i></div>
+                    <div>
+                        <h5 class="modal-title fs-6 fw-bold text-white mb-0" id="tituloNuevaPersona">Nueva Persona</h5>
+                        <small class="modal-subtitulo">Se guarda en los usuarios del cliente y queda elegida en el ticket</small>
+                    </div>
+                </div>
+                <button type="button" class="mer-btn-cerrar" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <form id="formNuevaPersona" method="post" asp-page-handler="CrearContacto" class="d-flex flex-column overflow-hidden">
+                <input type="hidden" id="txtPersonaClienteId" name="ClienteId" />
+                <div class="modal-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Usuario</label>
+                            <input type="text" name="NombreContacto" class="form-control form-control-sm" maxlength="150" required placeholder="Nombre completo" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-muted">Correo Electrónico</label>
+                            <input type="email" name="Correo" class="form-control form-control-sm" maxlength="150" required placeholder="correo@empresa.com" />
+                        </div>
+                    </div>
+                    <div class="msg-submodal text-danger small mt-2 d-none"></div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="submit" class="btn btn-sm btn-guardar px-3"><i class="bi bi-check-circle-fill"></i> Guardar Persona</button>
                 </div>
             </form>
         </div>
@@ -682,6 +789,7 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" id="editTicketId" name="TicketId" />
                 <input type="hidden" name="FechaReporte" value="@(Model.FechaReporte?.ToString("yyyy-MM-dd"))" />
+                <input type="hidden" name="Mes" value="@(Model.MesElegido?.ToString("yyyy-MM"))" />
 
                 <div class="modal-body p-4">
 
@@ -731,10 +839,10 @@
                             <div class="col-auto campo-lg">
                                 <label class="form-label small text-muted">Sistema</label>
                                 <select id="editSistema" name="Sistema" class="form-select form-select-sm" onchange="aplicarColorSelectSistema(this)" required>
-                                    @* los deshabilitados van ocultos pero un ticket que ya lo tiene lo conserva *@
-                                    @foreach (var s in Model.Sistemas)
+                                    @* si el ticket tiene uno deshabilitado se agrega al abrirlo (abrirModalDetalleDesdeFila) *@
+                                    @foreach (var s in Model.SistemasParaElegir)
                                     {
-                                        <option value="@s.Nombre" hidden="@(!s.DisponibleEnTickets)">@s.Nombre</option>
+                                        <option value="@s.Nombre">@s.Nombre</option>
                                     }
                                 </select>
                             </div>
@@ -746,6 +854,17 @@
                                     <option value="Ajuste">Ajuste</option>
                                     <option value="Mejora">Mejora</option>
                                 </select>
+                            </div>
+                            <div class="col-auto campo-lg">
+                                <label class="form-label small text-muted">Categoría</label>
+                                <select id="editCategoria" name="Categoria" class="form-select form-select-sm">
+                                    <option value="">-- Selecciona o escribe --</option>
+                                    @foreach (var cat in Model.Categorias)
+                                    {
+                                        <option value="@cat">@cat</option>
+                                    }
+                                </select>
+                                <div class="aviso-categoria d-none"></div>
                             </div>
 
                             <div class="col-auto campo-sm">

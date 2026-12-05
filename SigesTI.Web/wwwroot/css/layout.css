@@ -310,6 +310,20 @@
     font-weight: 700;
 }
 
+/* Iniciales del usuario: solo se muestran en celular y tableta */
+.layout-user-iniciales {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: #0284c7;
+    border-radius: 50%;
+}
+
 .layout-user-arrow {
     flex-shrink: 0;
     color: #64748b;
@@ -345,6 +359,19 @@
         text-overflow: ellipsis;
         white-space: nowrap;
     }
+
+.layout-user-menu-datos {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* Iniciales, nombre completo y rol: solo en celular y tableta */
+.layout-user-menu .layout-user-menu-header .layout-user-iniciales,
+.layout-user-menu-nombre,
+.layout-user-menu-rol {
+    display: none;
+}
 
 /* Cambiar aspecto: interruptor a la derecha (a la izquierda = oscuro, a la derecha = claro) */
 .layout-tema-switch {
@@ -405,6 +432,39 @@ html[data-tema="claro"] .layout-tema-switch {
             color: #ffffff !important;
             text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
         }
+
+/* Barras de desplazamiento con el diseño del sistema en todo lo que tenga scroll
+   (página, modales, textos largos); las reglas de cada módulo siguen ganando */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border: 1px solid #38bdf8;
+    border-radius: 4px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #0284c7;
+    }
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* firefox no usa ::-webkit-scrollbar */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #1e293b #0f172a;
+    }
+}
 
 /* Contenido Principal */
 .layout-main {
@@ -574,45 +634,97 @@ html[data-tema="claro"] .layout-tema-switch {
    RESPONSIVE (PC / IPAD HORIZONTAL Y MÓVIL)
    ========================================================================== */
 
-/* Se apila en móviles o tablets verticales (< 992px) */
-@media (max-width: 991.98px) {
-    .layout-navbar-inner {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 16px;
-        gap: 14px;
+/* Botón del menú: solo en celular y tableta vertical */
+.layout-hamburguesa {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: #38bdf8;
+    font-size: 1.5rem;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 14px;
+    transition: all 0.25s ease;
+}
+
+    .layout-hamburguesa:hover,
+    .layout-hamburguesa[aria-expanded="true"] {
+        color: #ffffff;
+        border-color: rgba(56, 189, 248, 0.55);
+        box-shadow: 0 0 22px rgba(56, 189, 248, 0.18);
     }
 
-    .layout-menu {
-        width: 100%;
-        flex-wrap: wrap;
-        gap: 8px;
+/* Tableta y laptop chica: el menú se compacta para que quepa en una línea */
+@media (max-width: 1279.98px) {
+    .layout-brand img {
+        width: 160px;
+        height: auto;
     }
 
-    .layout-derecha {
-        width: 100%;
-    }
-
-    .layout-user-dropdown {
-        flex: 1;
+    .layout-link {
+        min-width: 0;
     }
 
     .layout-user {
-        width: 100%;
-        justify-content: space-between;
+        min-width: 0;
+    }
+
+    .layout-user-welcome {
+        display: none;
     }
 }
 
-/* En celular el menú queda en columna y a todo lo ancho */
-@media (max-width: 767.98px) {
+@media (max-width: 1199.98px) {
+    .layout-link {
+        padding: 10px 12px;
+    }
+
+    .layout-user-text {
+        display: none;
+    }
+}
+
+/* Celular y tableta vertical: logo, campana, usuario y botón de menú en una barra; las opciones se abren debajo */
+@media (max-width: 991.98px) {
     .layout-header {
-        padding: 10px;
+        padding: 10px 12px 6px;
+    }
+
+    .layout-navbar {
+        border-radius: 18px;
+    }
+
+    .layout-navbar-inner {
+        grid-template-columns: 1fr auto;
+        min-height: 60px;
+        padding: 8px 12px;
+        gap: 0 10px;
+    }
+
+    .layout-brand img {
+        width: 140px;
+    }
+
+    .layout-hamburguesa {
+        display: inline-flex;
     }
 
     .layout-menu {
+        display: none;
+        grid-column: 1 / -1;
+        grid-row: 2;
         flex-direction: column;
         align-items: stretch;
+        gap: 8px;
+        padding: 12px 0 6px;
+    }
+
+    .layout-navbar.menu-abierto .layout-menu {
+        display: flex;
     }
 
         .layout-menu .dropdown,
@@ -620,13 +732,281 @@ html[data-tema="claro"] .layout-tema-switch {
             width: 100%;
         }
 
+        .layout-link {
+            justify-content: flex-start;
+        }
+
+            .layout-link.dropdown-toggle::after {
+                margin-left: auto;
+            }
+
+            .layout-link:hover,
+            .layout-link[aria-expanded="true"] {
+                transform: none;
+            }
+
+        /* Acordeón: cada grupo es una tarjeta y sus opciones se abren dentro de ella */
+        .layout-menu .dropdown {
+            background: rgba(30, 41, 59, 0.42);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 14px;
+            transition: border-color 0.25s ease;
+        }
+
+            .layout-menu .dropdown:has(> .show),
+            .layout-menu .dropdown:has(> .activo) {
+                border-color: rgba(56, 189, 248, 0.5);
+            }
+
+            .layout-menu .dropdown > .layout-link {
+                background: transparent;
+                border-color: transparent;
+                box-shadow: none;
+            }
+
+            .layout-link.dropdown-toggle[aria-expanded="true"]::after {
+                transform: rotate(180deg);
+            }
+
+        .layout-menu .custom-dropdown-menu {
+            position: static !important;
+            transform: none !important;
+            width: auto;
+            min-width: 0;
+            margin: 0 8px 8px !important;
+            padding: 6px 0 0 !important;
+            background: transparent !important;
+            border: 0 !important;
+            border-top: 1px solid rgba(148, 163, 184, 0.18) !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+
+    /* Campana, usuario y menú: tres botones redondos iguales */
+    .layout-derecha {
+        gap: 8px;
+    }
+
+        .layout-derecha .notif-boton,
+        .layout-derecha .layout-user,
+        .layout-hamburguesa {
+            width: 40px;
+            height: 40px;
+            min-width: 0;
+            padding: 0;
+            justify-content: center;
+            font-size: 1.15rem;
+            border-radius: 50%;
+        }
+
+    .layout-user > i:first-child,
+    .layout-user-text,
+    .layout-user-arrow {
+        display: none;
+    }
+
+    .layout-user-iniciales {
+        display: flex;
+    }
+
+    /* El menú del usuario se abre debajo de la barra, igual que las notificaciones */
+    .layout-navbar {
+        position: relative;
+    }
+
+    .layout-user-dropdown {
+        position: static;
+    }
+
+    .layout-user-menu.show {
+        position: absolute !important;
+        top: calc(100% + 8px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: auto;
+        margin: 0 !important;
+        transform: none !important;
+    }
+
+    .layout-user-menu .layout-user-menu-header {
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .layout-user-menu .layout-user-menu-header .layout-user-iniciales {
+            display: flex;
+            flex-shrink: 0;
+            width: 44px;
+            height: 44px;
+            color: #ffffff;
+            font-size: 0.95rem;
+        }
+
+    .layout-user-menu-datos > span {
+        display: none;
+    }
+
+    .layout-user-menu .layout-user-menu-nombre {
+        display: block;
+        margin-top: 0;
+        font-size: 0.95rem;
+    }
+
+    .layout-user-menu-rol {
+        display: block;
+        color: #38bdf8;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .layout-user-menu .layout-user-menu-usuario {
+        color: #94a3b8;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+        .layout-user-menu-usuario::before {
+            content: "Usuario: ";
+        }
+
     .layout-content {
-        padding: 16px 12px 24px;
+        padding: 18px 16px 30px;
+    }
+}
+
+/* En tableta el menú del usuario conserva su ancho, pegado a la derecha */
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .layout-user-menu.show {
+        left: auto !important;
+        width: 300px;
+    }
+}
+
+/* Encabezado de los módulos: en celular el título va arriba y los botones abajo */
+@media (max-width: 767.98px) {
+    .actividades-container {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+        .actividades-container > .d-flex.justify-content-between:first-child {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 14px;
+        }
+
+    .layout-content h2,
+    .layout-content h3,
+    .layout-content .ind-titulo {
+        font-size: 1.3rem;
+    }
+
+    /* Grupos de botones (encabezados y filtros): ocupan todo el ancho y se reparten el espacio */
+    .grupo-botones {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+        margin-left: 0 !important;
+    }
+
+        .grupo-botones > * {
+            flex: 1 1 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem !important;
+            padding: 9px 12px !important;
+            white-space: nowrap;
+        }
+
+    /* Los botones se ven como en la PC: si no caben, pasan al siguiente renglón en vez de partir el texto */
+    .layout-content .btn {
+        white-space: nowrap;
+    }
+
+    .layout-content .d-flex:not(td *):has(> .btn) {
+        flex-wrap: wrap;
+    }
+
+        .layout-content .d-flex.justify-content-end:not(td *):has(> .btn) {
+            justify-content: center !important;
+        }
+
+    /* Títulos de los paneles en un solo renglón; lo que va a su derecha baja si no cabe */
+    .glass-header,
+    .ind-panel-header {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+
+    /* Resúmenes de Tareas: el interruptor se queda a la derecha del título y los filtros bajan */
+    .panel-resumen-header > .d-flex {
+        flex: 1;
+        min-width: 0;
+    }
+
+        .glass-header > span:first-child,
+        .panel-titulo,
+        .ind-panel-header > span:first-child {
+            white-space: nowrap;
+        }
+
+    /* Un poco menos de margen y letra para que título y controles quepan juntos */
+    .layout-content .glass-header {
+        padding: 12px 14px !important;
+        font-size: 0.82rem;
+        letter-spacing: 0;
+        column-gap: 8px;
+    }
+
+        .layout-content .glass-header .badge,
+        .layout-content .glass-header .badge-registros,
+        .layout-content .glass-header .badge-contador {
+            font-size: 0.68rem;
+            padding: 5px 9px !important;
+        }
+
+        .layout-content .glass-header .btn {
+            font-size: 0.72rem;
+            padding: 4px 9px;
+        }
+
+        .layout-content .glass-header .gap-3 {
+            gap: 8px !important;
+        }
+}
+
+/* Celular */
+@media (max-width: 575.98px) {
+    .layout-brand img {
+        width: 128px;
+    }
+
+    .layout-content {
+        padding: 14px 10px 24px;
     }
 
     .layout-footer .container-fluid {
         flex-direction: column;
         gap: 6px;
         text-align: center;
+    }
+}
+
+/* Celulares muy angostos */
+@media (max-width: 374.98px) {
+    .layout-brand img {
+        width: 104px;
+    }
+
+    .layout-navbar-inner {
+        padding: 8px 10px;
+        gap: 0 6px;
+    }
+
+    .layout-derecha {
+        gap: 6px;
     }
 }

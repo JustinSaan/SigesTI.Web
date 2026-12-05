@@ -110,6 +110,11 @@ body {
     text-align: center;
 }
 
+    .login-logo img {
+        max-width: 100%;
+        height: auto;
+    }
+
 .logo-s {
     width: 74px;
     height: 74px;

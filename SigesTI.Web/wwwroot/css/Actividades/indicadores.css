@@ -21,7 +21,7 @@
     min-height: calc(100vh - 120px);
     padding: 24px 28px 32px;
     color: var(--ind-texto);
-    background: radial-gradient(circle at 100% 0%, rgba(37, 99, 235, 0.18), transparent 38%), var(--ind-fondo);
+    background: transparent;
 }
 
     .indicadores ::selection {
@@ -493,6 +493,27 @@
     .ind-filtros-botones {
         width: 100%;
         margin-left: 0;
+    }
+
+    /* el boton de graficas personalizadas se queda a la derecha del titulo */
+    .ind-header {
+        flex-wrap: nowrap;
+        gap: 10px;
+    }
+
+    .ind-header-texto {
+        flex: 1;
+        min-width: 0;
+        gap: 10px;
+    }
+
+    .ind-icono-titulo {
+        width: 40px;
+        height: 40px;
+    }
+
+    .ind-subtitulo {
+        font-size: 0.78rem;
     }
 }
 

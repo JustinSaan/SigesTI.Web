@@ -5,6 +5,7 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
 		<PublishReadyToRun>true</PublishReadyToRun>
+		<UserSecretsId>e24419ee-037a-47e5-9881-e2caa6eed603</UserSecretsId>
 	</PropertyGroup>
 	<ItemGroup>
 	  <None Include="wwwroot\css\Login.css" />

@@ -411,3 +411,16 @@ body {
         break-after: avoid;
     }
 }
+
+/* en pantallas chicas la hoja conserva su ancho y se reduce completa */
+@media screen and (max-width: 880px) {
+    body {
+        padding: 8px;
+    }
+
+    .hoja {
+        width: 216mm;
+        max-width: none;
+        zoom: var(--escala, 1);
+    }
+}

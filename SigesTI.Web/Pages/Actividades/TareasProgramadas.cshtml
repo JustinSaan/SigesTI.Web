@@ -54,13 +54,13 @@
                     </div>
                 </div>
 
-                <div class="col-auto">
+                <div class="col-12 col-md-auto grupo-botones">
                     <button type="button" class="btn-limpiar-filtros" id="btnLimpiarFiltros" title="Limpiar filtros">
                         <i class="bi bi-eraser-fill me-1"></i> Limpiar
                     </button>
                 </div>
 
-                <div class="col d-flex justify-content-end gap-2">
+                <div class="col-12 col-md d-flex justify-content-end gap-2 grupo-botones">
                     @if (puedeExportar)
                     {
                         <button type="button" class="btn btn-imprimir-reporte shadow-sm px-3 fw-bold" id="btnImprimirReporte">
@@ -261,7 +261,7 @@
                                         @if (puedeEditar)
                                         {
                                             <button class="btn btn-accion-tabla btn-editar btn-editar-tarea" data-id="@item.Id" title="Editar">
-                                                <i class="bi bi-pencil-square"></i>
+                                                <i class="bi bi-pencil"></i>
                                             </button>
                                         }
                                         @if (puedeEliminar)

@@ -343,17 +343,73 @@
 }
 
 @media (max-width: 991.98px) {
-    .notif-vista-previa {
-        height: auto;
+    /* el cuadro de notificaciones queda debajo de la barra, del mismo ancho que ella */
+    .layout-navbar {
+        position: relative;
     }
 
+    .notif-dropdown {
+        position: static;
+    }
+
+    .notif-menu.show {
+        position: absolute !important;
+        top: calc(100% + 8px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: auto;
+        max-width: none;
+        margin: 0 !important;
+        transform: none !important;
+    }
+
+    .notif-lista {
+        max-height: calc(100vh - 160px);
+    }
+}
+
+/* en tableta conserva su ancho normal, pegado a la derecha */
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .notif-menu.show {
+        left: auto !important;
+        width: 380px;
+    }
+}
+
+@media (max-width: 991.98px) {
+
+    .notif-vista-previa {
+        height: auto;
+        padding: 8px !important;
+    }
+
+    /* la x queda arriba a la derecha y los botones abajo a lo ancho */
+    .modal-notificacion .modal-header {
+        position: relative;
+        padding: 14px 16px;
+    }
+
+        .modal-notificacion .modal-header > .d-flex {
+            padding-right: 44px;
+        }
+
     .notif-modal-acciones {
+        flex-wrap: wrap;
         width: 100%;
     }
 
+        .notif-modal-acciones .mer-btn-cerrar {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+        }
+
+        .notif-modal-acciones .btn-pdf-sigest,
         .notif-btn-imprimir,
         .notif-btn-autorizar {
-            flex: 1;
+            flex: 1 1 auto;
             justify-content: center;
+            padding: 9px 12px;
+            font-size: 0.8rem;
         }
 }

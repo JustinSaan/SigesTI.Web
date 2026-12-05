@@ -5,6 +5,11 @@
     string nombreCompleto = Context.Session.GetString("NombreCompleto") ?? nombreUsuario;
     string rolUsuario = Context.Session.GetString("Rol") ?? "Sin rol";
 
+    // Iniciales para el botón del usuario en celular (sin títulos como "Ing." o "Lic.")
+    var palabrasNombre = nombreCompleto.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(p => !p.EndsWith(".")).ToList();
+    string iniciales = string.Concat(palabrasNombre.Take(2).Select(p => char.ToUpper(p[0])));
+    if (iniciales == "" && nombreUsuario != "") iniciales = nombreUsuario.Substring(0, 1).ToUpper();
+
     // Página abierta, para resaltar su opción y su grupo en el menú
     string paginaActual = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
     string Activo(string pagina) => paginaActual == pagina ? "active" : "";
@@ -55,6 +60,7 @@
     <link rel="stylesheet" href="~/css/tema-claro.css" asp-append-version="true" />
 
     @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/botones.css" asp-append-version="true" />
 </head>
 <body class="layout-body">
 
@@ -240,6 +246,7 @@
                                 aria-expanded="false">
 
                             <i class="bi bi-person-circle"></i>
+                            <span class="layout-user-iniciales">@iniciales</span>
 
                             <span class="layout-user-text">
                                 <span class="layout-user-welcome">Bienvenido(a):</span>
@@ -255,8 +262,14 @@
                             aria-labelledby="menuUsuario">
 
                             <li class="layout-user-menu-header">
-                                <span>Sesión iniciada como</span>
-                                <strong>@nombreUsuario</strong>
+                                <span class="layout-user-iniciales">@iniciales</span>
+                                <div class="layout-user-menu-datos">
+                                    <span>Sesión iniciada como</span>
+                                    <!-- Nombre y rol: solo en celular, porque ahí la barra ya no los muestra -->
+                                    <strong class="layout-user-menu-nombre">@nombreCompleto</strong>
+                                    <small class="layout-user-menu-rol">@rolUsuario</small>
+                                    <strong class="layout-user-menu-usuario">@nombreUsuario</strong>
+                                </div>
                             </li>
 
                             <li>
@@ -296,6 +309,11 @@
 
                     </div>
 
+                    <!-- Botón del menú en celular y tableta vertical -->
+                    <button type="button" class="layout-hamburguesa" id="btnMenuMovil" aria-label="Menú" aria-expanded="false">
+                        <i class="bi bi-list"></i>
+                    </button>
+
                 </div>
 
             </div>
@@ -325,6 +343,9 @@
                     </div>
 
                     <div class="notif-modal-acciones">
+                        <a class="btn btn-pdf-sigest" id="btnPdfRequerimiento" href="#">
+                            <i class="bi bi-file-earmark-pdf me-1"></i> Descargar PDF
+                        </a>
                         <button type="button" class="notif-btn-imprimir" id="btnImprimirRequerimiento">
                             <i class="bi bi-printer me-1"></i> Imprimir
                         </button>

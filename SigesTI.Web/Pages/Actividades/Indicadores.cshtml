@@ -102,7 +102,7 @@
                 <option value="Interno">Interno</option>
             </select>
         </div>
-        <div class="ind-filtros-botones">
+        <div class="ind-filtros-botones grupo-botones">
             <a href="?" class="btn btn-filtros-sigest" title="Volver al mes actual">
                 <i class="bi bi-calendar-event me-1"></i> Mes actual
             </a>
@@ -218,7 +218,7 @@
     <section class="ind-graficas">
         @{
             Panel("bi-building", "Clientes más frecuentes", ind.ClientesFrecuentes.Count, ind.ClientesFrecuentes.Any(),
-                () => GraficasSvg.Paletas(AnchoGrafica, AltoGrafica, Model.PartesClientes, ind.TotalTickets), "Sin tickets en el período");
+                () => GraficasSvg.Paletas(AnchoGrafica, AltoGrafica, Model.PartesClientes, ind.TotalTickets), Model.AvisoClientes);
             Panel("bi-arrow-left-right", "Servicios internos y externos", ind.ServiciosInternos + ind.TotalTickets, ind.ServiciosInternos + ind.TotalTickets > 0,
                 () => GraficasSvg.Comparativo(AnchoGrafica, AltoGrafica, Model.ParteInternos, Model.DetalleInternos, Model.ParteExternos, Model.DetalleExternos),
                 "Sin servicios en el período");

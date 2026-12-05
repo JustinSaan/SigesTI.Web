@@ -1,6 +1,6 @@
 ﻿.actividades-container {
     padding: 24px;
-    background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.25), transparent 40%), radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.15), transparent 35%), #0b132b !important;
+    background: transparent !important;
     min-height: calc(100vh - 120px);
     color: #e2e8f0;
 }
@@ -659,6 +659,7 @@ select.form-select option {
 
 .actividades-container input[type="text"],
 .actividades-container input[type="date"],
+.actividades-container input[type="month"],
 .actividades-container select,
 .actividades-container textarea {
     color: #ffffff !important;
@@ -1594,3 +1595,77 @@ select.form-select option {
         background: linear-gradient(135deg, #0284c7, #0369a1) !important;
     }
 
+
+/* tickets del mes */
+.mes-tickets {
+    width: 160px !important;
+}
+
+@media (max-width: 767.98px) {
+    .mes-tickets {
+        width: 135px !important;
+        font-size: 0.78rem !important;
+    }
+}
+
+/* numero de ticket repetido o incompleto */
+.modal-content .form-control.is-invalid {
+    border-color: #f87171 !important;
+    box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25) !important;
+}
+
+.modal-content .invalid-feedback {
+    color: #f87171;
+    font-size: 0.78rem;
+}
+
+/* boton para abrir el modal de cliente nuevo */
+.btn-link-nuevo {
+    background: none;
+    border: none;
+    padding: 0;
+    margin-bottom: 6px;
+    color: #7dd3fc;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+    .btn-link-nuevo:hover {
+        color: #38bdf8;
+        text-decoration: underline;
+    }
+
+    .btn-link-nuevo:disabled {
+        opacity: 0.45;
+        text-decoration: none;
+        cursor: not-allowed;
+    }
+
+/* flechita de los combos (Tom Select), igual que un select normal */
+.modal-content .ts-wrapper.single .ts-control {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 10px center !important;
+    background-size: 14px 10px !important;
+}
+
+/* combo de sistema con el color del sistema elegido */
+.modal-content .ts-wrapper[class*="badge-sistema-"] .ts-control {
+    background-color: var(--sis-color) !important;
+}
+
+    .modal-content .ts-wrapper[class*="badge-sistema-"] .ts-control .item {
+        color: var(--sis-texto) !important;
+    }
+
+/* combo obligatorio sin elegir al intentar guardar */
+.modal-content .ts-wrapper.invalid .ts-control {
+    border-color: #f87171 !important;
+}
+
+/* aviso de categoria que ya existe */
+.aviso-categoria {
+    margin-top: 4px;
+    font-size: 0.78rem;
+    color: #fbbf24;
+}

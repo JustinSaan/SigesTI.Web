@@ -51,6 +51,10 @@ namespace SigesTI.Web.Models
         [StringLength(50)]
         public string Origen { get; set; } = "Externo";
 
+        // solo para uso interno, no sale en la tabla ni en el reporte
+        [StringLength(100)]
+        public string? Categoria { get; set; }
+
         [StringLength(500)]
         public string? Descripcion { get; set; }
 

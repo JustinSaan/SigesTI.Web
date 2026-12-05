@@ -17,7 +17,7 @@
         --graf-linea: rgba(148, 163, 184, 0.32);
         --graf-fondo: #f9fafd;
         color: var(--ind-texto);
-        background: radial-gradient(circle at 100% 0%, rgba(37, 99, 235, 0.18), transparent 38%), var(--ind-fondo);
+        background: transparent;
     }
     html[data-tema="claro"] .indicadores ::selection {
         color: #0f172a;

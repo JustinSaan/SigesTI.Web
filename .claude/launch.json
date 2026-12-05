@@ -5,7 +5,7 @@
       "name": "SigesTI.Web",
       "runtimeExecutable": "dotnet",
       "runtimeArgs": [
-        "C:/Users/Soporte2/AppData/Local/Temp/claude/C--Users-Soporte2-source-repos-JustinSaan-SigesTI-Web/0c374fb4-f84f-4dc3-8198-68c341073ef6/scratchpad/build12/SigesTI.Web.dll",
+        "C:/Users/Soporte2/AppData/Local/Temp/claude/bce568f84b553c13/2ff592f7-562f-46ea-a3db-70ed0f84192b/scratchpad/build/SigesTI.Web.dll",
         "--urls",
         "http://localhost:5238",
         "--environment",
@@ -119,6 +119,51 @@
         "C:/Users/Soporte2/source/repos/JustinSaan/SigesTI.Web/SigesTI.Web"
       ],
       "port": 5245,
+      "autoPort": false
+    },
+    {
+      "name": "SigesTI.Web Tickets",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "C:/Users/Soporte2/AppData/Local/Temp/claude/1abd430c1d04a7e9/5869cb1a-b280-4d50-ac4d-f132f898a894/scratchpad/build/SigesTI.Web.dll",
+        "--urls",
+        "http://localhost:5246",
+        "--environment",
+        "Development",
+        "--contentRoot",
+        "C:/Users/Soporte2/source/repos/JustinSaan/SigesTI.Web/SigesTI.Web"
+      ],
+      "port": 5246,
+      "autoPort": false
+    },
+    {
+      "name": "SigesTI.Web Opciones",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "C:/Users/Soporte2/AppData/Local/Temp/claude/bafb4f87c7e51156/947df795-4cc8-4606-9f53-33ce9387146f/scratchpad/build/SigesTI.Web.dll",
+        "--urls",
+        "http://localhost:5247",
+        "--environment",
+        "Development",
+        "--contentRoot",
+        "C:/Users/Soporte2/source/repos/JustinSaan/SigesTI.Web/SigesTI.Web"
+      ],
+      "port": 5247,
+      "autoPort": false
+    },
+    {
+      "name": "SigesTI.Web Responsive",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "C:/Users/Soporte2/AppData/Local/Temp/claude/1abd430c1d04a7e9/7aee4f05-74c8-42a4-ab32-f4abffd92b35/scratchpad/build/SigesTI.Web.dll",
+        "--urls",
+        "http://localhost:5248",
+        "--environment",
+        "Development",
+        "--contentRoot",
+        "C:/Users/Soporte2/source/repos/JustinSaan/SigesTI.Web/SigesTI.Web"
+      ],
+      "port": 5248,
       "autoPort": false
     }
   ]

@@ -41,6 +41,7 @@ namespace SigesTI.Web.Pages.Cuenta
         public IList<string> ListaAccionesBitacora { get; set; } = new List<string>();
         public IList<PermisoRol> ListaPermisos { get; set; } = new List<PermisoRol>();
         public IList<SistemaTicket> ListaSistemas { get; set; } = new List<SistemaTicket>();
+        public IList<CategoriaTicket> ListaCategorias { get; set; } = new List<CategoriaTicket>();
 
         // nombre del sistema en mayusculas -> tickets en curso
         public Dictionary<string, int> TicketsEnCursoPorSistema { get; set; } = new();
@@ -110,6 +111,11 @@ namespace SigesTI.Web.Pages.Cuenta
                     .GroupBy(t => t.Sistema.Trim().ToUpper())
                     .Select(g => new { Sistema = g.Key, Total = g.Count() })
                     .ToDictionaryAsync(e => e.Sistema, e => e.Total);
+
+                ListaCategorias = await _context.CategoriasTicket
+                    .AsNoTracking()
+                    .OrderBy(c => c.Nombre)
+                    .ToListAsync();
             }
         }
 
@@ -586,6 +592,54 @@ namespace SigesTI.Web.Pages.Cuenta
 
             _context.SistemasTicket.Remove(sistema);
             await RegistrarBitacora("Eliminación", $"Eliminó el sistema {sistema.Nombre}");
+            await _context.SaveChangesAsync();
+            return new JsonResult(new { exito = true });
+        }
+
+        // si el nombre cambia, los tickets se actualizan con el nombre nuevo.
+        // no se borran: una deshabilitada ya no se elige pero queda en sus tickets
+        public async Task<IActionResult> OnPostGuardarCategoriasAsync([FromBody] List<CategoriaTicket> lista)
+        {
+            if (!EsAdmin)
+                return new JsonResult(new { exito = false, mensaje = "Solo el rol Admin puede modificar las categorías." });
+
+            lista ??= new List<CategoriaTicket>();
+            foreach (var c in lista) c.Nombre = CategoriaTicket.Normalizar(c.Nombre);
+
+            if (lista.Any(c => c.Nombre == ""))
+                return new JsonResult(new { exito = false, mensaje = "Todas las categorías deben tener nombre." });
+
+            if (lista.Any(c => c.Nombre.Length > 100))
+                return new JsonResult(new { exito = false, mensaje = "El nombre de una categoría no puede pasar de 100 caracteres." });
+
+            // "Error" y "error" cuentan como la misma
+            var repetida = lista.GroupBy(c => c.Nombre.ToLower()).FirstOrDefault(g => g.Count() > 1);
+            if (repetida != null)
+                return new JsonResult(new { exito = false, mensaje = $"La categoría {repetida.First().Nombre} ya existe." });
+
+            var actuales = await _context.CategoriasTicket.ToListAsync();
+
+            foreach (var c in lista)
+            {
+                var existente = actuales.FirstOrDefault(a => a.IdCategoria == c.IdCategoria);
+
+                if (existente == null)
+                {
+                    existente = new CategoriaTicket();
+                    _context.CategoriasTicket.Add(existente);
+                }
+                else if (existente.Nombre != c.Nombre)
+                {
+                    await _context.Tickets
+                        .Where(t => t.Categoria == existente.Nombre)
+                        .ExecuteUpdateAsync(u => u.SetProperty(t => t.Categoria, c.Nombre));
+                }
+
+                existente.Nombre = c.Nombre;
+                existente.Activo = c.Activo;
+            }
+
+            await RegistrarBitacora("Edición", "Actualizó las categorías de los tickets");
             await _context.SaveChangesAsync();
             return new JsonResult(new { exito = true });
         }

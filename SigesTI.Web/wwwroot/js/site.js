@@ -53,3 +53,32 @@ async function descargarPdfReporte(elemento, nombre, boton) {
         }
     }
 }
+
+// menu del celular: el boton muestra u oculta las opciones debajo de la barra
+const btnMenuMovil = document.getElementById("btnMenuMovil");
+
+function abrirMenuMovil(abrir) {
+    document.querySelector(".layout-navbar").classList.toggle("menu-abierto", abrir);
+    btnMenuMovil.setAttribute("aria-expanded", abrir);
+    btnMenuMovil.querySelector("i").className = abrir ? "bi bi-x-lg" : "bi bi-list";
+}
+
+if (btnMenuMovil) {
+    btnMenuMovil.addEventListener("click", function () {
+        const abrir = this.getAttribute("aria-expanded") !== "true";
+
+        // si estaban abiertas las notificaciones o el menu del usuario, se cierran
+        if (abrir) {
+            document.querySelectorAll(".layout-derecha [data-bs-toggle='dropdown']").forEach(boton => {
+                bootstrap.Dropdown.getInstance(boton)?.hide();
+            });
+        }
+
+        abrirMenuMovil(abrir);
+    });
+
+    // al abrir las notificaciones o el usuario se cierra el menu para que no queden encimados
+    document.querySelectorAll(".layout-derecha .dropdown").forEach(dropdown => {
+        dropdown.addEventListener("show.bs.dropdown", () => abrirMenuMovil(false));
+    });
+}

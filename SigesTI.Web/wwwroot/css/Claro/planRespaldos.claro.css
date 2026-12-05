@@ -1,7 +1,7 @@
 ﻿/* generado con Scripts/GenerarTemaClaro.js */
 @media screen {
     html[data-tema="claro"] .actividades-container {
-        background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.25), transparent 40%), radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.15), transparent 35%), #fcfdfe !important;
+        background: transparent !important;
         color: #3f5879;
     }
     html[data-tema="claro"] .actividades-container * {

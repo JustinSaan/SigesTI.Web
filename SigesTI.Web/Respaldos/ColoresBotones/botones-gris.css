@@ -1,0 +1,147 @@
+/* ==========================================================================
+   COLORES DE BOTONES: principal, secundarias, confirmar y peligro
+   (body sube la prioridad: algunas paginas cargan su hoja despues de esta)
+   ========================================================================== */
+
+/* Principal: celeste */
+html body :is(.btn-guardar, .btn-primary-sigest, .btn-guardar-edicion-sigest, .btn-modal-guardar, .mer-btn-principal) {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(15, 23, 42, 0.8)) !important;
+    border: 1px solid #0284c7 !important;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25) !important;
+}
+
+    html body :is(.btn-guardar, .btn-primary-sigest, .btn-guardar-edicion-sigest, .btn-modal-guardar, .mer-btn-principal):is(:hover, :active) {
+        background: linear-gradient(135deg, rgba(2, 132, 199, 0.6), rgba(3, 105, 161, 0.45)) !important;
+        border-color: #38bdf8 !important;
+        box-shadow: 0 6px 18px rgba(56, 189, 248, 0.3) !important;
+    }
+
+/* Secundarias: todas iguales, cambia el icono */
+html body :is(.btn-imprimir-sigest, .notif-btn-imprimir, .btn-pdf-sigest, .btn-filtros-sigest, .btn-exportar-excel, .btn-limpiar-filtros, .btn-secondary-sigest, .btn-third-sigest, .mer-btn-secundario, .btn-cargar-excel, .btn-imprimir-reporte, .btn-anadir-sistema, .btn-accion-tabla.btn-accion-tabla) {
+    color: #e2e8f0 !important;
+    background: linear-gradient(135deg, rgba(148, 163, 184, 0.12), rgba(15, 23, 42, 0.8)) !important;
+    border: 1px solid #475569 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+}
+
+    html body :is(.btn-imprimir-sigest, .notif-btn-imprimir, .btn-pdf-sigest, .btn-filtros-sigest, .btn-exportar-excel, .btn-limpiar-filtros, .btn-secondary-sigest, .btn-third-sigest, .mer-btn-secundario, .btn-cargar-excel, .btn-imprimir-reporte, .btn-anadir-sistema, .btn-accion-tabla.btn-accion-tabla):is(:hover, :active) {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, rgba(71, 85, 105, 0.75), rgba(51, 65, 85, 0.6)) !important;
+        border-color: #64748b !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3) !important;
+    }
+
+/* Confirmar: verde */
+html body :is(.btn-guardar-estatus-sigest, .notif-btn-autorizar) {
+    color: #ffffff !important;
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.16), rgba(15, 23, 42, 0.8)) !important;
+    border: 1px solid rgba(74, 222, 128, 0.5) !important;
+    box-shadow: 0 4px 14px rgba(22, 163, 74, 0.22) !important;
+}
+
+    html body :is(.btn-guardar-estatus-sigest, .notif-btn-autorizar):is(:hover, :active) {
+        background: linear-gradient(135deg, rgba(22, 163, 74, 0.55), rgba(21, 128, 61, 0.4)) !important;
+        border-color: #4ade80 !important;
+        box-shadow: 0 6px 18px rgba(74, 222, 128, 0.28) !important;
+    }
+
+/* Peligro: rojo, solo lo que borra */
+html body :is(.btn-depurar, .btn-peligro, .mer-btn-eliminar, .btn-accion-tabla.btn-eliminar.btn-eliminar) {
+    color: #fecaca !important;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.14), rgba(15, 23, 42, 0.8)) !important;
+    border: 1px solid rgba(248, 113, 113, 0.5) !important;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.22) !important;
+}
+
+    html body :is(.btn-depurar, .btn-peligro, .mer-btn-eliminar, .btn-accion-tabla.btn-eliminar.btn-eliminar):is(:hover, :active) {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, rgba(220, 38, 38, 0.5), rgba(185, 28, 28, 0.4)) !important;
+        border-color: #f87171 !important;
+        box-shadow: 0 6px 18px rgba(248, 113, 113, 0.28) !important;
+    }
+
+/* iconos */
+html body :is(.btn-guardar, .btn-primary-sigest, .btn-guardar-edicion-sigest, .btn-modal-guardar, .mer-btn-principal, .btn-imprimir-sigest, .notif-btn-imprimir, .btn-pdf-sigest, .btn-filtros-sigest, .btn-exportar-excel, .btn-limpiar-filtros, .btn-secondary-sigest, .btn-third-sigest, .mer-btn-secundario, .btn-cargar-excel, .btn-imprimir-reporte, .btn-anadir-sistema, .btn-accion-tabla.btn-accion-tabla) i {
+    color: #38bdf8 !important;
+}
+
+html body :is(.btn-guardar-estatus-sigest, .notif-btn-autorizar) i {
+    color: #4ade80 !important;
+}
+
+html body :is(.btn-depurar, .btn-peligro, .mer-btn-eliminar, .btn-accion-tabla.btn-eliminar.btn-eliminar) i {
+    color: #f87171 !important;
+}
+
+/* ==========================================================================
+   ASPECTO CLARO
+   ========================================================================== */
+
+html[data-tema="claro"] body :is(.btn-guardar, .btn-primary-sigest, .btn-guardar-edicion-sigest, .btn-modal-guardar, .mer-btn-principal) {
+    color: #075985 !important;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(255, 255, 255, 0.97)) !important;
+    border: 1px solid #7dd3fc !important;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12) !important;
+}
+
+    html[data-tema="claro"] body :is(.btn-guardar, .btn-primary-sigest, .btn-guardar-edicion-sigest, .btn-modal-guardar, .mer-btn-principal):is(:hover, :active) {
+        color: #0c4a6e !important;
+        background: linear-gradient(135deg, #bae6fd, #e0f2fe) !important;
+        border-color: #38bdf8 !important;
+        box-shadow: 0 6px 16px rgba(2, 132, 199, 0.2) !important;
+    }
+
+html[data-tema="claro"] body :is(.btn-imprimir-sigest, .notif-btn-imprimir, .btn-pdf-sigest, .btn-filtros-sigest, .btn-exportar-excel, .btn-limpiar-filtros, .btn-secondary-sigest, .btn-third-sigest, .mer-btn-secundario, .btn-cargar-excel, .btn-imprimir-reporte, .btn-anadir-sistema, .btn-accion-tabla.btn-accion-tabla) {
+    color: #0f172a !important;
+    background: linear-gradient(135deg, rgba(148, 163, 184, 0.14), rgba(255, 255, 255, 0.97)) !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+}
+
+    html[data-tema="claro"] body :is(.btn-imprimir-sigest, .notif-btn-imprimir, .btn-pdf-sigest, .btn-filtros-sigest, .btn-exportar-excel, .btn-limpiar-filtros, .btn-secondary-sigest, .btn-third-sigest, .mer-btn-secundario, .btn-cargar-excel, .btn-imprimir-reporte, .btn-anadir-sistema, .btn-accion-tabla.btn-accion-tabla):is(:hover, :active) {
+        color: #0f172a !important;
+        background: linear-gradient(135deg, #e2e8f0, #f1f5f9) !important;
+        border-color: #94a3b8 !important;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1) !important;
+    }
+
+html[data-tema="claro"] body :is(.btn-guardar-estatus-sigest, .notif-btn-autorizar) {
+    color: #14532d !important;
+    background: linear-gradient(135deg, rgba(22, 163, 74, 0.15), rgba(255, 255, 255, 0.97)) !important;
+    border: 1px solid #86efac !important;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.12) !important;
+}
+
+    html[data-tema="claro"] body :is(.btn-guardar-estatus-sigest, .notif-btn-autorizar):is(:hover, :active) {
+        color: #14532d !important;
+        background: linear-gradient(135deg, #bbf7d0, #dcfce7) !important;
+        border-color: #4ade80 !important;
+        box-shadow: 0 6px 16px rgba(22, 163, 74, 0.2) !important;
+    }
+
+html[data-tema="claro"] body :is(.btn-depurar, .btn-peligro, .mer-btn-eliminar, .btn-accion-tabla.btn-eliminar.btn-eliminar) {
+    color: #7f1d1d !important;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(255, 255, 255, 0.97)) !important;
+    border: 1px solid #fca5a5 !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.1) !important;
+}
+
+    html[data-tema="claro"] body :is(.btn-depurar, .btn-peligro, .mer-btn-eliminar, .btn-accion-tabla.btn-eliminar.btn-eliminar):is(:hover, :active) {
+        color: #7f1d1d !important;
+        background: linear-gradient(135deg, #fecaca, #fee2e2) !important;
+        border-color: #f87171 !important;
+        box-shadow: 0 6px 16px rgba(220, 38, 38, 0.18) !important;
+    }
+
+html[data-tema="claro"] body :is(.btn-guardar, .btn-primary-sigest, .btn-guardar-edicion-sigest, .btn-modal-guardar, .mer-btn-principal, .btn-imprimir-sigest, .notif-btn-imprimir, .btn-pdf-sigest, .btn-filtros-sigest, .btn-exportar-excel, .btn-limpiar-filtros, .btn-secondary-sigest, .btn-third-sigest, .mer-btn-secundario, .btn-cargar-excel, .btn-imprimir-reporte, .btn-anadir-sistema, .btn-accion-tabla.btn-accion-tabla) i {
+    color: #0284c7 !important;
+}
+
+html[data-tema="claro"] body :is(.btn-guardar-estatus-sigest, .notif-btn-autorizar) i {
+    color: #15803d !important;
+}
+
+html[data-tema="claro"] body :is(.btn-depurar, .btn-peligro, .mer-btn-eliminar, .btn-accion-tabla.btn-eliminar.btn-eliminar) i {
+    color: #dc2626 !important;
+}

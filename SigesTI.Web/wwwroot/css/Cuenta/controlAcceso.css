@@ -17,7 +17,7 @@
 
 .actividades-container {
     padding: 24px;
-    background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.25), transparent 40%), radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.15), transparent 35%), #0b132b !important;
+    background: transparent !important;
     min-height: calc(100vh - 120px);
     color: var(--texto);
 }
@@ -49,9 +49,7 @@
     gap: 10px;
 }
 
-.btn-primary-sigest,
-.btn-permisos-sigest,
-.btn-sistemas-sigest {
+.btn-primary-sigest {
     display: inline-flex;
     align-items: center;
     padding: 10px 20px;
@@ -76,49 +74,90 @@
         transform: translateY(-1px);
     }
 
-.btn-permisos-sigest {
-    color: #ffffff !important;
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(15, 23, 42, 0.8)) !important;
-    border: 1px solid rgba(192, 132, 252, 0.6) !important;
-    box-shadow: 0 4px 14px rgba(147, 51, 234, 0.25);
+/* menú de opciones: grupos separados por una línea */
+.opc-grupo + .opc-grupo {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(56, 189, 248, 0.2);
 }
 
-    .btn-permisos-sigest i {
-        color: var(--morado);
-    }
-
-    .btn-permisos-sigest:hover {
-        background: linear-gradient(135deg, #7e22ce, #6b21a8) !important;
-        border-color: #d8b4fe !important;
-        box-shadow: 0 6px 18px rgba(168, 85, 247, 0.45);
-        transform: translateY(-1px);
-    }
-
-        .btn-permisos-sigest:hover i {
-            color: #ffffff;
-        }
-
-.btn-sistemas-sigest {
-    color: #ffffff !important;
-    background: linear-gradient(135deg, rgba(20, 184, 166, 0.18), rgba(15, 23, 42, 0.8)) !important;
-    border: 1px solid rgba(45, 212, 191, 0.6) !important;
-    box-shadow: 0 4px 14px rgba(13, 148, 136, 0.25);
+.opc-grupo-titulo {
+    margin-bottom: 8px;
+    color: var(--texto-suave);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
 }
 
-    .btn-sistemas-sigest i {
-        color: #2dd4bf;
+.opc-item {
+    --opc: 56, 189, 248;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    color: var(--texto);
+    text-align: left;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid var(--borde-suave);
+    border-radius: 12px;
+    transition: all 0.2s ease-in-out;
+}
+
+    .opc-item + .opc-item {
+        margin-top: 8px;
     }
 
-    .btn-sistemas-sigest:hover {
-        background: linear-gradient(135deg, #0f766e, #115e59) !important;
-        border-color: #5eead4 !important;
-        box-shadow: 0 6px 18px rgba(20, 184, 166, 0.45);
-        transform: translateY(-1px);
+    .opc-item:hover {
+        background: rgba(var(--opc), 0.12);
+        border-color: rgba(var(--opc), 0.6);
+        transform: translateX(2px);
     }
 
-        .btn-sistemas-sigest:hover i {
-            color: #ffffff;
-        }
+.opc-morado { --opc: 168, 85, 247; }
+.opc-verde { --opc: 20, 184, 166; }
+.opc-ambar { --opc: 245, 158, 11; }
+
+.opc-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    color: rgb(var(--opc));
+    font-size: 1.05rem;
+    background: rgba(var(--opc), 0.12);
+    border: 1px solid rgba(var(--opc), 0.35);
+    border-radius: 10px;
+}
+
+.opc-texto {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    line-height: 1.25;
+}
+
+    .opc-texto strong {
+        font-size: 0.9rem;
+    }
+
+    .opc-texto small {
+        color: var(--texto-suave);
+        font-size: 0.75rem;
+    }
+
+.opc-flecha {
+    color: var(--texto-suave);
+    transition: transform 0.2s;
+}
+
+.opc-item:hover .opc-flecha {
+    color: rgb(var(--opc));
+    transform: translateX(3px);
+}
 
 .cuenta-resumen {
     display: grid;
@@ -1514,4 +1553,23 @@
     .cuenta-stat-titulo {
         font-size: 0.7rem;
     }
+}
+
+/* categorias de tickets: misma fila que Sistemas, solo nombre y habilitar */
+.sis-fila.cat-fila {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+    .cat-fila .sis-datos .sis-nombre {
+        text-transform: none;
+    }
+
+    .cat-fila.cat-repetida .sis-nombre {
+        border-color: #f87171 !important;
+    }
+
+.cat-aviso {
+    flex: 1 1 100%;
+    font-size: 0.75rem;
+    color: #fbbf24;
 }

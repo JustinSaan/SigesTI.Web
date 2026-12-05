@@ -1111,3 +1111,72 @@
             justify-content: center;
         }
 }
+
+@media (max-width: 767.98px) {
+    /* botones a lo ancho, sin partir el texto */
+    .sol-acciones {
+        width: 100%;
+        gap: 8px;
+    }
+
+        .sol-acciones .btn {
+            flex: 1 1 auto;
+            justify-content: center;
+            padding: 9px 12px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+    /* buscador y mostrar en la misma linea */
+    .sol-panel-encabezado {
+        padding: 14px 16px;
+    }
+
+    .sol-herramientas {
+        flex-wrap: nowrap;
+        width: 100%;
+        gap: 8px;
+    }
+
+    .sol-buscador {
+        flex: 1;
+        min-width: 0;
+        width: auto;
+    }
+
+        .solicitudes-container .sol-buscador .form-control {
+            text-overflow: ellipsis;
+        }
+
+    .sol-cantidad {
+        gap: 6px;
+    }
+
+        .sol-cantidad .form-select {
+            width: 68px;
+        }
+
+    /* tarjetas de dos en dos y mas compactas */
+    .sol-indicador {
+        gap: 10px;
+        padding: 12px;
+        border-radius: 14px;
+    }
+
+        .sol-indicador .sol-icono {
+            width: 36px;
+            height: 36px;
+            font-size: 1.05rem;
+            border-radius: 10px;
+        }
+
+    .sol-indicador-valor {
+        font-size: 1.3rem;
+    }
+
+    .sol-indicador-texto {
+        font-size: 0.68rem;
+        letter-spacing: 0;
+        white-space: nowrap;
+    }
+}

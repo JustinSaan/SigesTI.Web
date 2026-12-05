@@ -70,7 +70,7 @@
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-6 col-xl-3">
             <div class="sol-indicador">
                 <div class="sol-icono"><i class="bi bi-inboxes"></i></div>
                 <div>
@@ -79,7 +79,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-6 col-xl-3">
             <div class="sol-indicador por-autorizar">
                 <div class="sol-icono"><i class="bi bi-shield-exclamation"></i></div>
                 <div>
@@ -88,7 +88,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-6 col-xl-3">
             <div class="sol-indicador pendiente">
                 <div class="sol-icono"><i class="bi bi-hourglass-split"></i></div>
                 <div>
@@ -97,7 +97,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-xl-3">
+        <div class="col-6 col-xl-3">
             <div class="sol-indicador resuelto">
                 <div class="sol-icono"><i class="bi bi-check2-circle"></i></div>
                 <div>
@@ -260,7 +260,7 @@
                                         <button type="button" class="btn btn-accion-tabla btn-editar btn-editar-directo" data-id="@item.IdSolicitud"
                                                 title="@(puedeEditar ? "Editar solicitud" : "La solicitud ya está resuelta")" disabled="@(!puedeEditar)"
                                                 aria-label="Editar la solicitud @item.IdSolicitud.ToString("D4")">
-                                            <i class="bi bi-pencil-square"></i>
+                                            <i class="bi bi-pencil"></i>
                                         </button>
                                     }
                                     @if (permisoEliminar)

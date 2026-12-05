@@ -49,6 +49,8 @@ namespace SigesTI.Web.Pages.Actividades
 
         // cuantos clientes salen en la grafica de mas frecuentes
         private const int MaximoClientes = 5;
+        // con menos tickets no cuenta como frecuente, asi no entran empates de 1 ticket
+        private const int MinimoTicketsCliente = 2;
         private static readonly string[] NombresMeses = { "Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic" };
         private static readonly string[] MesesCompletos = { "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre" };
 
@@ -158,6 +160,10 @@ namespace SigesTI.Web.Pages.Actividades
         public List<ParteGrafica> PartesClientes => Indicadores.ClientesFrecuentes
             .Select((c, i) => new ParteGrafica(c.Key, c.Value, ColoresClientes[i % ColoresClientes.Length]))
             .ToList();
+
+        public string AvisoClientes => Indicadores.TotalTickets == 0
+            ? "Sin tickets en el período"
+            : $"Ningún cliente con {MinimoTicketsCliente} tickets o más";
 
         // internos = tareas programadas sin las Externo, externos = todos los tickets
         public ParteGrafica ParteInternos => new("Servicios internos", Indicadores.ServiciosInternos, ColorInternos);
@@ -278,6 +284,20 @@ namespace SigesTI.Web.Pages.Actividades
             Indicadores.LlamadasPorFecha = periodos.Select(p => Contar("Llamada", p.Inicio, p.Fin)).ToList();
             Indicadores.CorreosPorFecha = periodos.Select(p => Contar("Correo", p.Inicio, p.Fin)).ToList();
 
+            // por semana: promedio en todo el rango y la semana con menos tickets
+            // el minimo solo ve semanas completas, para que una ultima semana corta no lo baje
+            if (Indicadores.AgrupacionEntrada == "Tickets por semana")
+            {
+                var semanas = periodos
+                    .Select((p, i) => (Dias: (p.Fin - p.Inicio).Days, Total: Indicadores.LlamadasPorFecha[i] + Indicadores.CorreosPorFecha[i]))
+                    .ToList();
+                var completas = semanas.Where(s => s.Dias == 7).ToList();
+                double promedio = semanas.Sum(s => s.Total) * 7.0 / dias;
+
+                Indicadores.AgrupacionEntrada = $"Tickets promedio por semana: {Math.Round(promedio, MidpointRounding.AwayFromZero)}  ·  " +
+                                                $"Mínimo por semana: {(completas.Any() ? completas : semanas).Min(s => s.Total)}";
+            }
+
             // un grupo por cada mes del rango, con los dias que abarca ("01 al 18 nov" si va al corte)
             var meses = new List<(DateTime Inicio, DateTime Fin)>();
             for (var mes = new DateTime(desde.Year, desde.Month, 1); mes < hasta; mes = mes.AddMonths(1))
@@ -363,6 +383,7 @@ namespace SigesTI.Web.Pages.Actividades
 
             Indicadores.TicketsPorSistema = Agrupar(tickets, t => t.Sistema?.Trim().ToUpper(), "SIN ESPECIFICAR");
             Indicadores.ClientesFrecuentes = Agrupar(tickets, t => t.Cliente?.Trim().ToUpper(), "SIN CLIENTE")
+                .Where(c => c.Value >= MinimoTicketsCliente)
                 .Take(MaximoClientes)
                 .ToDictionary(c => c.Key, c => c.Value);
             Indicadores.TicketsPorTipo = Agrupar(tickets, t => t.Tipo, "Sin tipo");

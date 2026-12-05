@@ -270,6 +270,74 @@
 
 @media screen {
 
+    /* Botón del menú en celular */
+    html[data-tema="claro"] .layout-hamburguesa {
+        color: #0369a1;
+        background: rgba(255, 255, 255, 0.91);
+        border-color: rgba(148, 163, 184, 0.36);
+    }
+
+        html[data-tema="claro"] .layout-hamburguesa:hover,
+        html[data-tema="claro"] .layout-hamburguesa[aria-expanded="true"] {
+            color: #0f172a;
+            border-color: rgba(56, 189, 248, 0.55);
+        }
+
+    /* Menú del celular en acordeón */
+    @media (max-width: 991.98px) {
+        html[data-tema="claro"] .layout-menu .dropdown {
+            background: rgba(255, 255, 255, 0.91);
+            border-color: rgba(148, 163, 184, 0.36);
+        }
+
+            html[data-tema="claro"] .layout-menu .dropdown:has(> .show),
+            html[data-tema="claro"] .layout-menu .dropdown:has(> .activo) {
+                border-color: rgba(56, 189, 248, 0.6);
+            }
+
+            html[data-tema="claro"] .layout-menu .dropdown > .layout-link {
+                background: transparent;
+                border-color: transparent;
+                box-shadow: none;
+            }
+
+        html[data-tema="claro"] .layout-menu .custom-dropdown-menu {
+            background: transparent !important;
+            border: 0 !important;
+            border-top: 1px solid rgba(148, 163, 184, 0.3) !important;
+            box-shadow: none !important;
+        }
+    }
+
+    /* Datos del usuario en el menú (celular) */
+    html[data-tema="claro"] .layout-user-menu-rol {
+        color: #0369a1;
+    }
+
+    html[data-tema="claro"] .layout-user-menu .layout-user-menu-usuario {
+        color: #64748b;
+    }
+
+    /* Barras de desplazamiento generales */
+    html[data-tema="claro"] ::-webkit-scrollbar-track {
+        background: #fbfcfe;
+    }
+
+    html[data-tema="claro"] ::-webkit-scrollbar-thumb {
+        background: #f5f7fa;
+        border: 1px solid #38bdf8;
+    }
+
+        html[data-tema="claro"] ::-webkit-scrollbar-thumb:hover {
+            background: #dbeffa;
+        }
+
+    @supports not selector(::-webkit-scrollbar) {
+        html[data-tema="claro"] * {
+            scrollbar-color: #cbd5e1 #fbfcfe;
+        }
+    }
+
     /* Interruptor de tema activo (barra superior) */
     html[data-tema="claro"][data-tema="claro"] .layout-tema-switch {
         background: #93d9ff;

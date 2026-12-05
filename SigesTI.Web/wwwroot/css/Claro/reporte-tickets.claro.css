@@ -1,7 +1,7 @@
 ﻿/* generado con Scripts/GenerarTemaClaro.js */
 @media screen {
     html[data-tema="claro"] .actividades-container {
-        background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.25), transparent 40%), radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.15), transparent 35%), #fcfdfe !important;
+        background: transparent !important;
         color: #3f5879;
     }
     html[data-tema="claro"] .actividades-container * {
@@ -319,6 +319,7 @@
     }
     html[data-tema="claro"] .actividades-container input[type="text"],
     html[data-tema="claro"] .actividades-container input[type="date"],
+    html[data-tema="claro"] .actividades-container input[type="month"],
     html[data-tema="claro"] .actividades-container select,
     html[data-tema="claro"] .actividades-container textarea {
         color: #0f172a !important;
@@ -755,5 +756,30 @@
         html[data-tema="claro"] .ts-dropdown .ts-dropdown-content {
             scrollbar-color: #7dd3fc #fbfcfe;
         }
+    }
+
+    html[data-tema="claro"] .modal-content .form-control.is-invalid {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+    }
+
+    html[data-tema="claro"] .modal-content .invalid-feedback {
+        color: #dc2626;
+    }
+
+    html[data-tema="claro"] .btn-link-nuevo {
+        color: #0284c7;
+    }
+
+    html[data-tema="claro"] .modal-content .ts-wrapper[class*="badge-sistema-"] .ts-control {
+        background-color: var(--sis-color) !important;
+    }
+
+    html[data-tema="claro"] .modal-content .ts-wrapper.invalid .ts-control {
+        border-color: #dc2626 !important;
+    }
+
+    html[data-tema="claro"] .aviso-categoria {
+        color: #b45309;
     }
 }

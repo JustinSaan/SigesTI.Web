@@ -17,7 +17,7 @@
         --morado: #7e22ce;
     }
     html[data-tema="claro"] .actividades-container {
-        background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.25), transparent 40%), radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.15), transparent 35%), #fcfdfe !important;
+        background: transparent !important;
         color: var(--texto);
     }
     html[data-tema="claro"] .actividades-container .text-muted {
@@ -44,41 +44,6 @@
         border-color: var(--celeste) !important;
         box-shadow: 0 6px 16px rgba(56, 189, 248, 0.24);
         color: #ffffff !important;
-    }
-    html[data-tema="claro"] .btn-permisos-sigest {
-        color: #0f172a !important;
-        background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(255, 255, 255, 0.97)) !important;
-        border: 1px solid rgba(192, 132, 252, 0.6) !important;
-        box-shadow: 0 4px 14px rgba(147, 51, 234, 0.15);
-    }
-    html[data-tema="claro"] .btn-permisos-sigest i {
-        color: var(--morado);
-    }
-    html[data-tema="claro"] .btn-permisos-sigest:hover {
-        background: linear-gradient(135deg, #7e22ce, #6b21a8) !important;
-        border-color: #d8b4fe !important;
-        box-shadow: 0 6px 18px rgba(168, 85, 247, 0.27);
-        color: #ffffff !important;
-    }
-    html[data-tema="claro"] .btn-permisos-sigest:hover i {
-        color: #ffffff;
-    }
-    html[data-tema="claro"] .btn-sistemas-sigest {
-        color: #0f172a !important;
-        background: linear-gradient(135deg, rgba(20, 184, 166, 0.18), rgba(255, 255, 255, 0.97)) !important;
-        border: 1px solid rgba(45, 212, 191, 0.6) !important;
-        box-shadow: 0 4px 14px rgba(13, 148, 136, 0.15);
-    }
-    html[data-tema="claro"] .btn-sistemas-sigest i {
-        color: #0f766e;
-    }
-    html[data-tema="claro"] .btn-sistemas-sigest:hover {
-        background: linear-gradient(135deg, #dbfaf8, #dcf9f7) !important;
-        border-color: #5eead4 !important;
-        box-shadow: 0 6px 18px rgba(20, 184, 166, 0.27);
-    }
-    html[data-tema="claro"] .btn-sistemas-sigest:hover i {
-        color: #0f172a;
     }
     html[data-tema="claro"] .cuenta-stat {
         background: linear-gradient(145deg, #f4f7fb, #fbfcfe);
@@ -642,41 +607,30 @@
             color: #363636 !important;
         }
 
-    html[data-tema="claro"] .btn-permisos-sigest {
-    background: linear-gradient(135deg, rgba(147, 112, 219, 0.22), rgba(255, 255, 255, 0.97)) !important;
-    border: 1px solid rgba(159, 122, 234, 0.5) !important;
-    color: #5b21b6 !important;
-    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.15) !important;
-}
-
-html[data-tema="claro"] .btn-permisos-sigest:hover {
-    background: linear-gradient(135deg, #e2d9f3, rgba(167, 139, 250, 0.45)) !important;
-    border: 1px solid rgba(87, 5, 250, 0.5) !important;
-    box-shadow: 0 6px 16px rgba(109, 40, 217, 0.24) !important;
-    color: #363636 !important;
-}
-
-    html[data-tema="claro"] .btn-sistemas-sigest {
-        background: linear-gradient(135deg, rgba(14, 233, 47, 0.15), rgba(255, 255, 255, 0.97)) !important;
-        border: 1px solid #50cf7d !important;
-        color: #078b0c !important;
-        box-shadow: 0 4px 12px rgba(2, 199, 24, 0.12) !important;
-    }
-
-        html[data-tema="claro"] .btn-sistemas-sigest:hover {
-            background: linear-gradient(135deg, #dcf9e2, #c8ffe2) !important;
-            box-shadow: 0 6px 16px rgba(94, 248, 56, 0.24) !important;
-            color: #363636 !important;
-        }
-
     html[data-tema="claro"] .btn-primary-sigest i,
-    html[data-tema="claro"] .btn-permisos-sigest i,
-    html[data-tema="claro"] .btn-sistemas-sigest i,
-    html[data-tema="claro"] .btn-primary-sigest:hover i,
-    html[data-tema="claro"] .btn-permisos-sigest:hover i,
-    html[data-tema="claro"] .btn-sistemas-sigest:hover i {
+    html[data-tema="claro"] .btn-primary-sigest:hover i {
         color: inherit;
     }
+
+    html[data-tema="claro"] .opc-grupo + .opc-grupo {
+        border-top-color: #e2e8f0;
+    }
+
+    html[data-tema="claro"] .opc-item {
+        background: #ffffff;
+        border-color: #e2e8f0;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+        html[data-tema="claro"] .opc-item:hover {
+            background: rgba(var(--opc), 0.08);
+            border-color: rgba(var(--opc), 0.5);
+        }
+
+    html[data-tema="claro"] .opc-celeste { --opc: 2, 132, 199; }
+    html[data-tema="claro"] .opc-morado { --opc: 109, 40, 217; }
+    html[data-tema="claro"] .opc-verde { --opc: 15, 118, 110; }
+    html[data-tema="claro"] .opc-ambar { --opc: 180, 83, 9; }
 
     html[data-tema="claro"] .sis-deshabilitar {
         color: #b45309;
@@ -721,4 +675,8 @@ html[data-tema="claro"] .btn-permisos-sigest:hover {
             background: rgba(34, 197, 94, 0.12);
             border-color: rgba(22, 163, 74, 0.5);
         }
+
+    html[data-tema="claro"] .cat-aviso {
+        color: #b45309;
+    }
 }

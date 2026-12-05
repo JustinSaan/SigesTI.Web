@@ -8,30 +8,10 @@
 
     var cultura = new CultureInfo("es-MX");
     var sol = Model.Solicitud;
-    string folio = sol.IdSolicitud.ToString("D4");
-
-    bool tieneEntrega = sol.Estatus == EstatusSolicitud.Resuelto
-                        && sol.FechaEntrega.HasValue
-                        && sol.FechaEntrega.Value.Year > 1901;
-
-    var sistemas = (sol.SistemasDetalle ?? "")
-        .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-        .Where(s => s != "Otros")
-        .ToList();
-
-    if (!string.IsNullOrWhiteSpace(sol.OtrosSistemas))
-    {
-        sistemas.Add(sol.OtrosSistemas);
-    }
-
-    if (!sol.ReqSistemas)
-    {
-        sistemas.Clear();
-    }
-
-    bool hayConfiguraciones = sistemas.Any()
-                              || !string.IsNullOrWhiteSpace(sol.NuevaUnidadRed)
-                              || !string.IsNullOrWhiteSpace(sol.DetalleImpresora);
+    string folio = Model.Folio;
+    bool tieneEntrega = Model.TieneEntrega;
+    var sistemas = Model.Sistemas;
+    bool hayConfiguraciones = Model.HayConfiguraciones;
 }
 
 <!DOCTYPE html>
@@ -179,5 +159,15 @@
         </footer>
 
     </main>
+    <script>
+        // la hoja mide 216 mm (817 px); se reduce al ancho de la pantalla para que se vea igual que en la computadora
+        function ajustarHoja() {
+            const escala = Math.min(1, (document.documentElement.clientWidth - 16) / 817);
+            document.documentElement.style.setProperty("--escala", escala);
+        }
+
+        ajustarHoja();
+        window.addEventListener("resize", ajustarHoja);
+    </script>
 </body>
 </html>

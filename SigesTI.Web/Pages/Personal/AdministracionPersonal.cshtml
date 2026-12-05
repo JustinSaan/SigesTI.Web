@@ -30,8 +30,8 @@
 
     <div class="glass-panel mb-4 overflow-hidden">
         <div class="glass-header d-flex justify-content-between align-items-center">
-            <span><i class="bi bi-people me-2"></i>Lista de Personal (Arrastra <i class="bi bi-grip-vertical"></i> para reordenar)</span>
-            <span class="badge bg-primary px-3 py-2 rounded-pill">Personal Registrado: @Model.ListaPersonal.Count</span>
+            <span><i class="bi bi-people me-2"></i>Lista de Personal <span class="d-none d-md-inline">(Arrastra <i class="bi bi-grip-vertical"></i> para reordenar)</span></span>
+            <span class="badge bg-primary px-3 py-2 rounded-pill">Personal<span class="d-none d-sm-inline"> Registrado</span>: @Model.ListaPersonal.Count</span>
         </div>
         <div class="table-responsive tabla-contenedor-personal">
             <table class="tabla-sigest tabla-personal align-middle text-center text-nowrap mb-0 small">
@@ -109,7 +109,7 @@
                                         @if (puedeEditar)
                                         {
                                             <button type="button" class="btn btn-accion-tabla btn-editar" title="Editar" onclick="abrirModalEditarPersonal(this)">
-                                                <i class="bi bi-pencil-square"></i>
+                                                <i class="bi bi-pencil"></i>
                                             </button>
                                         }
                                         @if (puedeEliminar)

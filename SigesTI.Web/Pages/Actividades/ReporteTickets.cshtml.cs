@@ -7,6 +7,7 @@ using SigesTI.Web.Seguridad;
 using SigesTI.Web.Models;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -27,6 +28,8 @@ namespace SigesTI.Web.Pages.Actividades
         public IList<Ticket> ListaTickets { get; set; } = new List<Ticket>();
         public IList<Cliente> ListaClientes { get; set; } = new List<Cliente>();
         public IList<PersonalModel> ListaEjecutivosSoporte { get; set; } = new List<PersonalModel>();
+        // categorias habilitadas del catalogo, son las opciones del combo
+        public List<string> Categorias { get; set; } = new List<string>();
         // catalogo completo, se usa para los colores de los tickets
         public IList<SistemaTicket> Sistemas { get; set; } = new List<SistemaTicket>();
 
@@ -56,11 +59,28 @@ namespace SigesTI.Web.Pages.Actividades
 
         public bool EnBusqueda => !string.IsNullOrWhiteSpace(Busqueda);
 
+        // vista aparte para revisar los tickets de un mes (yyyy-MM), no entra al reporte
+        [BindProperty(SupportsGet = true)]
+        public string? Mes { get; set; }
+
+        public DateTime? MesElegido { get; set; }
+        public IList<Ticket> TicketsDelMes { get; set; } = new List<Ticket>();
+
         private Dictionary<string, string> _clavesPorNombre = new Dictionary<string, string>();
 
         public async Task OnGetAsync()
         {
             await CargarAsync();
+
+            if (DateTime.TryParseExact(Mes, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var inicioMes))
+            {
+                MesElegido = inicioMes;
+                var finMes = inicioMes.AddMonths(1);
+                TicketsDelMes = await _context.Tickets.AsNoTracking()
+                    .Where(t => t.Activo && t.FechaEntrada >= inicioMes && t.FechaEntrada < finMes)
+                    .OrderByDescending(t => t.FechaEntrada)
+                    .ToListAsync();
+            }
         }
 
         // es POST para poder mandar los puntos relevantes escritos
@@ -87,6 +107,11 @@ namespace SigesTI.Web.Pages.Actividades
                 .ToDictionary(g => g.Key, g => g.First().Clave);
             ListaEjecutivosSoporte = await _context.Personal
                 .Where(p => p.Activo && p.Area == "Soporte Técnico")
+                .ToListAsync();
+            Categorias = await _context.CategoriasTicket
+                .Where(c => c.Activo)
+                .OrderBy(c => c.Nombre)
+                .Select(c => c.Nombre)
                 .ToListAsync();
 
             var inicioDia = FechaReporte.Value.Date;
@@ -301,73 +326,101 @@ namespace SigesTI.Web.Pages.Actividades
             return new JsonResult(contactos);
         }
 
+        // el folio son 4 digitos y no se puede repetir
+        private static bool FolioValido(string numero) =>
+            System.Text.RegularExpressions.Regex.IsMatch(numero, @"^\d{4}$");
+
+        private Task<bool> FolioExisteAsync(string numero) =>
+            _context.Tickets.AnyAsync(t => t.Activo && t.NumeroTicket == numero);
+
+        public async Task<JsonResult> OnGetExisteTicketAsync(string? numero)
+        {
+            return new JsonResult(new { existe = await FolioExisteAsync((numero ?? "").Trim()) });
+        }
+
+        // nombre de la categoria como esta en el catalogo; si es nueva se agrega.
+        // "error " y "Error" son la misma, se queda la que ya existia
+        private async Task<string?> CategoriaDelCatalogoAsync(string? texto)
+        {
+            var nombre = CategoriaTicket.Normalizar(texto);
+            if (nombre == "") return null;
+
+            var existente = await _context.CategoriasTicket
+                .FirstOrDefaultAsync(c => c.Nombre.ToLower() == nombre.ToLower());
+            if (existente != null) return existente.Nombre;
+
+            _context.CategoriasTicket.Add(new CategoriaTicket { Nombre = nombre });
+            return nombre;
+        }
+
+        // alta rapida de cliente desde el modal de ticket nuevo, con su primer usuario
+        [Permiso(Accion.Crear)]
+        public async Task<JsonResult> OnPostCrearClienteAsync(string? Clave, string? Nombre, string? NombreContacto, string? Correo)
+        {
+            var clave = Cliente.NormalizarClave(Clave);
+            var nombre = (Nombre ?? "").Trim();
+            var usuario = (NombreContacto ?? "").Trim();
+            var correo = (Correo ?? "").Trim();
+
+            if (clave == "" || nombre == "" || usuario == "" || correo == "")
+                return new JsonResult(new { success = false, message = "Llena todos los campos." });
+
+            if (await _context.Clientes.AnyAsync(c => c.Activo && c.Clave == clave))
+                return new JsonResult(new { success = false, message = $"Ya existe un cliente con la clave {clave}." });
+
+            var cliente = new Cliente { Clave = clave, Nombre = nombre, Activo = true };
+            cliente.Contactos.Add(new ContactoCliente { NombreContacto = usuario, Correo = correo, Activo = true });
+            _context.Clientes.Add(cliente);
+            await _context.SaveChangesAsync();
+
+            return new JsonResult(new { success = true, id = cliente.Id, clave, nombre, usuario, correo });
+        }
+
+        // usuario nuevo de un cliente que ya existe
+        [Permiso(Accion.Crear)]
+        public async Task<JsonResult> OnPostCrearContactoAsync(int ClienteId, string? NombreContacto, string? Correo)
+        {
+            var usuario = (NombreContacto ?? "").Trim();
+            var correo = (Correo ?? "").Trim();
+
+            if (usuario == "" || correo == "")
+                return new JsonResult(new { success = false, message = "Llena todos los campos." });
+
+            if (await _context.ContactosCliente.AnyAsync(c => c.ClienteId == ClienteId && c.Activo && c.NombreContacto == usuario))
+                return new JsonResult(new { success = false, message = $"{usuario} ya está registrado en este cliente." });
+
+            _context.ContactosCliente.Add(new ContactoCliente { ClienteId = ClienteId, NombreContacto = usuario, Correo = correo, Activo = true });
+            await _context.SaveChangesAsync();
+
+            return new JsonResult(new { success = true, usuario, correo });
+        }
+
         [Permiso(Accion.Crear)]
         public async Task<IActionResult> OnPostCrearTicketAsync(
             string NumeroTicket, DateTime? FechaEntrada, string Hora, string Origen,
-            string ClienteId, string? NuevaClaveCliente, string? NuevoNombreCliente,
-            string? Reporto, string? ReportoManual, string? CorreoReporto,
-            string Ejecutivo, string Sistema, string Tipo, string Estatus,
+            int ClienteId, string? Reporto,
+            string Ejecutivo, string Sistema, string Tipo, string Estatus, string? Categoria,
             string? Escalado, string? AreaEscalada, string? Descripcion,
             string? Comentarios, string? Solucion, DateTime? FechaSolucion)
         {
+            // por si se salta la validacion del navegador
+            NumeroTicket = (NumeroTicket ?? "").Trim();
+            var cliente = await _context.Clientes.FindAsync(ClienteId);
+            bool seEscala = Escalado == "true" || Escalado == "1";
+
+            string? error = !FolioValido(NumeroTicket) ? "El número de ticket debe tener 4 dígitos."
+                : await FolioExisteAsync(NumeroTicket) ? $"Ya existe un ticket con el número {NumeroTicket}."
+                : cliente == null || new[] { Reporto, Ejecutivo, Categoria, Descripcion, Comentarios, Solucion }.Any(string.IsNullOrWhiteSpace)
+                    || (seEscala && string.IsNullOrWhiteSpace(AreaEscalada)) ? "Faltan datos del ticket, no se guardó."
+                : null;
+            if (error != null)
+            {
+                TempData["MensajeError"] = error;
+                return RedirectToPage(new { fechaReporte = FechaReporte?.ToString("yyyy-MM-dd") });
+            }
+
             try
             {
-                string nombreClienteFinal = "";
-                string personaReportoFinal = "";
-                bool seEscala = Escalado == "true" || Escalado == "1";
-
-                // "OTRO" = cliente nuevo, se da de alta junto con quien reporto
-                if (ClienteId == "OTRO" && !string.IsNullOrEmpty(NuevoNombreCliente))
-                {
-                    var nuevoCliente = new Cliente
-                    {
-                        Clave = string.IsNullOrWhiteSpace(NuevaClaveCliente) ? "CLI-" + DateTime.Now.Ticks.ToString().Substring(12) : Cliente.NormalizarClave(NuevaClaveCliente),
-                        Nombre = NuevoNombreCliente,
-                        Activo = true
-                    };
-                    _context.Clientes.Add(nuevoCliente);
-                    await _context.SaveChangesAsync();
-                    nombreClienteFinal = nuevoCliente.Nombre;
-
-                    if (!string.IsNullOrEmpty(ReportoManual))
-                    {
-                        _context.ContactosCliente.Add(new ContactoCliente
-                        {
-                            ClienteId = nuevoCliente.Id,
-                            NombreContacto = ReportoManual,
-                            Correo = CorreoReporto,
-                            Activo = true
-                        });
-                        await _context.SaveChangesAsync();
-                        personaReportoFinal = ReportoManual;
-                    }
-                }
-                else if (int.TryParse(ClienteId, out int idCliente))
-                {
-                    var clienteExistente = await _context.Clientes.FindAsync(idCliente);
-                    if (clienteExistente != null)
-                    {
-                        nombreClienteFinal = clienteExistente.Nombre;
-                        // contacto nuevo: se guarda en los contactos del cliente
-                        if (Reporto == "OTRO" && !string.IsNullOrEmpty(ReportoManual))
-                        {
-                            _context.ContactosCliente.Add(new ContactoCliente
-                            {
-                                ClienteId = idCliente,
-                                NombreContacto = ReportoManual,
-                                Correo = CorreoReporto,
-                                Activo = true
-                            });
-                            await _context.SaveChangesAsync();
-                            personaReportoFinal = ReportoManual;
-                        }
-                        else
-                        {
-                            personaReportoFinal = Reporto ?? "";
-                        }
-                    }
-                }
-
                 DateTime fechaEntradaFinal = FechaEntrada?.Date ?? DateTime.Today;
 
                 var nuevoTicket = new Ticket
@@ -375,12 +428,13 @@ namespace SigesTI.Web.Pages.Actividades
                     FechaEntrada = fechaEntradaFinal,
                     Hora = string.IsNullOrEmpty(Hora) ? DateTime.Now.ToString("hh:mm tt") : Hora,
                     NumeroTicket = NumeroTicket,
-                    Cliente = nombreClienteFinal,
+                    Cliente = cliente!.Nombre,
                     Ejecutivo = Ejecutivo,
-                    Reporto = personaReportoFinal,
+                    Reporto = Reporto!.Trim(),
                     Estatus = Estatus,
                     Sistema = Sistema.Trim(),
                     Tipo = Tipo,
+                    Categoria = await CategoriaDelCatalogoAsync(Categoria),
                     Origen = Origen,
                     Descripcion = Descripcion,
                     Comentarios = Comentarios,
@@ -408,7 +462,7 @@ namespace SigesTI.Web.Pages.Actividades
         [Permiso(Accion.Editar)]
         public async Task<IActionResult> OnPostActualizarTicketAsync(
             int TicketId, DateTime? FechaEntrada, string? Hora, string Cliente, string Reporto, string Ejecutivo,
-            string Sistema, string Tipo, string Estatus, string Escalado,
+            string Sistema, string Tipo, string Estatus, string? Categoria, string Escalado,
             string? AreaEscalada, DateTime? FechaSolucion, string? Descripcion,
             string? Comentarios, string? Solucion)
         {
@@ -437,6 +491,7 @@ namespace SigesTI.Web.Pages.Actividades
                     ticket.Ejecutivo = Ejecutivo;
                     ticket.Sistema = Sistema.Trim();
                     ticket.Tipo = Tipo;
+                    ticket.Categoria = await CategoriaDelCatalogoAsync(Categoria);
                     ticket.Estatus = Estatus;
                     ticket.Escalado = seEscala;
                     ticket.AreaEscalada = seEscala ? AreaEscalada : null;
@@ -465,7 +520,7 @@ namespace SigesTI.Web.Pages.Actividades
                 TempData["MensajeError"] = "Ocurrió un problema al actualizar el ticket.";
             }
 
-            return RedirectToPage(new { fechaReporte = fechaRedireccion.ToString("yyyy-MM-dd") });
+            return RedirectToPage(new { fechaReporte = fechaRedireccion.ToString("yyyy-MM-dd"), mes = Mes });
         }
 
         public class ConcentradoSistemaDto

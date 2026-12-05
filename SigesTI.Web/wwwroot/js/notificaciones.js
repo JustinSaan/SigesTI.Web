@@ -89,6 +89,7 @@ function abrirVistaRequerimiento(idSolicitud) {
         $("#subtituloVistaRequerimiento").text(data.solicitante + " · " + data.estatus);
         $("#btnAutorizarRequerimiento").toggleClass("d-none", !data.puedeAutorizar);
         $("#iframeVistaRequerimiento").attr("src", "/Solicitudes/Formato?id=" + idSolicitud);
+        $("#btnPdfRequerimiento").attr("href", "/Solicitudes/Formato?handler=Pdf&id=" + idSolicitud);
 
         bootstrap.Modal.getOrCreateInstance(document.getElementById("modalVistaRequerimiento")).show();
     });
@@ -180,6 +181,12 @@ $(document).ready(function () {
     $("#btnAutorizarRequerimiento").on("click", autorizarRequerimiento);
 
     $("#btnImprimirRequerimiento").on("click", function () {
+        // en celular el navegador imprime la pagina y no el iframe, asi que se abre el pdf para imprimirlo desde ahi
+        if (window.innerWidth < 992) {
+            window.open("/Solicitudes/Formato?handler=Pdf&ver=true&id=" + solicitudEnVistaPrevia, "_blank");
+            return;
+        }
+
         var iframe = document.getElementById("iframeVistaRequerimiento");
         iframe.contentWindow.focus();
         iframe.contentWindow.print();
