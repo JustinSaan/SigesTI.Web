@@ -141,14 +141,26 @@
 
         <section class="firmas">
             <div class="firma">
+                @if (!string.IsNullOrEmpty(sol.FirmaAutoriza))
+                {
+                    <img class="firma-imagen" src="@FirmaSvg.Src(sol.FirmaAutoriza)" alt="Firma de @sol.AutorizadoPor" />
+                }
                 <strong>@(string.IsNullOrEmpty(sol.AutorizaAdmin) ? " " : sol.AutorizaAdmin)</strong>
                 <span>Autoriza</span>
             </div>
             <div class="firma">
+                @if (!string.IsNullOrEmpty(sol.FirmaResponsable))
+                {
+                    <img class="firma-imagen" src="@FirmaSvg.Src(sol.FirmaResponsable)" alt="Firma del responsable del área" />
+                }
                 <strong>@(Model.TieneResponsable ? Model.ResponsableArea : " ")</strong>
                 <span>Responsable del área</span>
             </div>
             <div class="firma">
+                @if (!string.IsNullOrEmpty(sol.FirmaSoporte))
+                {
+                    <img class="firma-imagen" src="@FirmaSvg.Src(sol.FirmaSoporte)" alt="Firma de soporte" />
+                }
                 <strong>@(string.IsNullOrEmpty(sol.EjecutivoAsignado) ? " " : sol.EjecutivoAsignado)</strong>
                 <span>@Model.AreaEntrega</span>
             </div>
@@ -159,15 +171,6 @@
         </footer>
 
     </main>
-    <script>
-        // la hoja mide 216 mm (817 px); se reduce al ancho de la pantalla para que se vea igual que en la computadora
-        function ajustarHoja() {
-            const escala = Math.min(1, (document.documentElement.clientWidth - 16) / 817);
-            document.documentElement.style.setProperty("--escala", escala);
-        }
-
-        ajustarHoja();
-        window.addEventListener("resize", ajustarHoja);
-    </script>
+    <script src="~/js/Reportes/ajustar-hoja.js" asp-append-version="true"></script>
 </body>
 </html>

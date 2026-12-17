@@ -55,6 +55,10 @@ namespace SigesTI.Web.Models
         [StringLength(100)]
         public string? Categoria { get; set; }
 
+        // igual que la categoria, solo se ve al abrir el ticket
+        [StringLength(100)]
+        public string? Subcategoria { get; set; }
+
         [StringLength(500)]
         public string? Descripcion { get; set; }
 

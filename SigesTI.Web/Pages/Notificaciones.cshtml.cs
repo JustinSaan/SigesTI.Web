@@ -104,10 +104,62 @@ namespace SigesTI.Web.Pages
                 folio = sol.IdSolicitud.ToString("D4"),
                 solicitante = sol.Personal?.Nombre ?? "N/A",
                 estatus = EstatusSolicitud.Texto(sol.Estatus),
-                puedeAutorizar = _notificaciones.PuedeAutorizar(sol, IdUsuarioActual)
+                puedeAutorizar = _notificaciones.PuedeAutorizar(sol, IdUsuarioActual),
+                firmoAutoriza = sol.FirmaAutoriza != null,
+                motivoSinFirma = MotivoSinFirma(sol)
             });
         }
 
+        // por qué el botón "Firmar" está inhabilitado; null si el usuario puede firmar ya
+        private string? MotivoSinFirma(Solicitud sol)
+        {
+            string? rol = _notificaciones.FirmaPendiente(sol, IdUsuarioActual);
+
+            if (rol == null) return "No tienes firmas pendientes en este requerimiento.";
+            if (rol == "Soporte" && !_notificaciones.SoportePuedeFirmar(sol))
+                return "Soporte firma al final, cuando ya está autorizado y firmó el responsable del área.";
+
+            return null;
+        }
+
+        // firma de quien autoriza, del responsable del área o de soporte; el servidor decide cuál le toca
+        // trazos: puntos del recuadro de firma, con ellos se arma el svg
+        public JsonResult OnPostFirmar(int id, string? trazos)
+        {
+            string? firma = FirmaSvg.Crear(trazos);
+            if (firma == null)
+            {
+                return new JsonResult(new { success = false, message = "Firma dentro del recuadro." });
+            }
+
+            var sol = _context.Solicitudes
+                .Include(s => s.Personal)
+                .FirstOrDefault(s => s.IdSolicitud == id);
+
+            if (sol == null)
+            {
+                return new JsonResult(new { success = false, message = "La solicitud ya no existe." });
+            }
+
+            string? motivo = MotivoSinFirma(sol);
+            if (motivo != null)
+            {
+                return new JsonResult(new { success = false, message = motivo });
+            }
+
+            switch (_notificaciones.FirmaPendiente(sol, IdUsuarioActual))
+            {
+                case "Autoriza": sol.FirmaAutoriza = firma; break;
+                case "Responsable": sol.FirmaResponsable = firma; break;
+                default: sol.FirmaSoporte = firma; break;
+            }
+
+            _context.SaveChanges();
+
+            return new JsonResult(new { success = true, folio = sol.IdSolicitud.ToString("D4") });
+        }
+
+        // solo se autoriza si quien autoriza ya firmó (OnPostFirmar)
         public JsonResult OnPostAutorizar(int id)
         {
             var sol = _context.Solicitudes
@@ -126,6 +178,11 @@ namespace SigesTI.Web.Pages
                     : "Este requerimiento ya fue autorizado.";
 
                 return new JsonResult(new { success = false, message = motivo });
+            }
+
+            if (sol.FirmaAutoriza == null)
+            {
+                return new JsonResult(new { success = false, message = "Firma el requerimiento antes de autorizarlo." });
             }
 
             string usuario = HttpContext.Session.GetString("NombreCompleto") ?? sol.AutorizaAdmin ?? "Sistema";

@@ -349,7 +349,10 @@
                         <button type="button" class="notif-btn-imprimir" id="btnImprimirRequerimiento">
                             <i class="bi bi-printer me-1"></i> Imprimir
                         </button>
-                        <button type="button" class="notif-btn-autorizar d-none" id="btnAutorizarRequerimiento">
+                        <button type="button" class="notif-btn-imprimir" id="btnFirmarRequerimiento" disabled>
+                            <i class="bi bi-pen-fill me-1"></i> Firmar
+                        </button>
+                        <button type="button" class="notif-btn-autorizar d-none" id="btnAutorizarRequerimiento" disabled>
                             <i class="bi bi-patch-check-fill me-1"></i> Autorizar requerimiento
                         </button>
                         <button type="button" class="mer-btn-cerrar" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
@@ -358,6 +361,39 @@
 
                 <div class="modal-body notif-vista-previa">
                     <iframe id="iframeVistaRequerimiento" title="Vista previa del requerimiento"></iframe>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Firma de quien autoriza (notificaciones.js) -->
+    <div class="modal fade modal-notificacion" id="modalFirma" tabindex="-1" aria-labelledby="tituloFirma" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="notif-modal-icono"><i class="bi bi-pen"></i></div>
+                        <div>
+                            <h5 class="modal-title mb-0" id="tituloFirma">Firmar requerimiento</h5>
+                            <small class="notif-modal-subtitulo">Firma con el mouse o con el dedo</small>
+                        </div>
+                    </div>
+                    <button type="button" class="mer-btn-cerrar" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
+                </div>
+
+                <div class="modal-body">
+                    <canvas id="lienzoFirma" class="firma-lienzo" width="600" height="240"></canvas>
+                </div>
+
+                <div class="modal-footer firma-pie">
+                    <button type="button" class="notif-btn-imprimir" id="btnLimpiarFirma">
+                        <i class="bi bi-eraser me-1"></i> Limpiar
+                    </button>
+                    <button type="button" class="notif-btn-autorizar" id="btnConfirmarFirma" disabled>
+                        <i class="bi bi-check-circle-fill me-1"></i> Guardar firma
+                    </button>
                 </div>
 
             </div>

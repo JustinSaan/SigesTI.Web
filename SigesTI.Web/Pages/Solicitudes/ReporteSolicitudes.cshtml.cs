@@ -61,7 +61,7 @@ namespace SigesTI.Web.Pages.Solicitudes
         // el PDF se arma en ReporteSolicitudesPdf.cs
 
         [Permiso(Accion.Exportar)]
-        public IActionResult OnGetPdf()
+        public IActionResult OnGetPdf(bool ver = false)
         {
             CargarRegistros();
 
@@ -70,7 +70,10 @@ namespace SigesTI.Web.Pages.Solicitudes
 
             byte[] pdf = ReporteSolicitudesPdf.Generar(Registros, filtros, ahora);
 
-            return File(pdf, "application/pdf", $"ReporteDeSolicitudes_{ahora:dd-MM-yyyy}.pdf");
+            // ver: se abre en el navegador para imprimirlo desde el celular
+            return ver
+                ? File(pdf, "application/pdf")
+                : File(pdf, "application/pdf", $"ReporteDeSolicitudes_{ahora:dd-MM-yyyy}.pdf");
         }
 
         private void CargarRegistros()

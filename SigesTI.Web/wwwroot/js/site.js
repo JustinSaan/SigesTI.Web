@@ -18,6 +18,24 @@ function imprimirConNombre(nombre) {
     document.title = tituloAnterior;
 }
 
+// En celular y tableta la hoja de la vista previa conserva su ancho de computadora
+// y se reduce completa al ancho del modal (el css la escala con --escala)
+function ajustarHojaVistaPrevia() {
+    document.querySelectorAll(".modal.show #seccionImpresion").forEach(hoja => {
+        if (window.innerWidth >= 992) {
+            hoja.style.removeProperty("--escala");
+            return;
+        }
+
+        const fondo = getComputedStyle(hoja.parentElement);
+        const disponible = hoja.parentElement.clientWidth - parseFloat(fondo.paddingLeft) - parseFloat(fondo.paddingRight);
+        hoja.style.setProperty("--escala", Math.min(1, disponible / parseFloat(getComputedStyle(hoja).width)));
+    });
+}
+
+document.addEventListener("shown.bs.modal", ajustarHojaVistaPrevia);
+window.addEventListener("resize", ajustarHojaVistaPrevia);
+
 /*
  * Descarga como PDF el reporte que se ve en la vista previa (necesita html2pdf.js en la página).
  * Mientras se genera, el botón queda deshabilitado.

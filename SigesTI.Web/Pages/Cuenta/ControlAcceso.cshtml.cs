@@ -114,7 +114,8 @@ namespace SigesTI.Web.Pages.Cuenta
 
                 ListaCategorias = await _context.CategoriasTicket
                     .AsNoTracking()
-                    .OrderBy(c => c.Nombre)
+                    .Include(c => c.Subcategorias)
+                    .OrderBy(c => c.IdSistema).ThenBy(c => c.Nombre)
                     .ToListAsync();
             }
         }
@@ -604,20 +605,35 @@ namespace SigesTI.Web.Pages.Cuenta
                 return new JsonResult(new { exito = false, mensaje = "Solo el rol Admin puede modificar las categorías." });
 
             lista ??= new List<CategoriaTicket>();
-            foreach (var c in lista) c.Nombre = CategoriaTicket.Normalizar(c.Nombre);
+            foreach (var c in lista)
+            {
+                c.Nombre = CategoriaTicket.Normalizar(c.Nombre);
+                c.Subcategorias ??= new();
+                foreach (var s in c.Subcategorias) s.Nombre = CategoriaTicket.Normalizar(s.Nombre);
+            }
 
-            if (lista.Any(c => c.Nombre == ""))
-                return new JsonResult(new { exito = false, mensaje = "Todas las categorías deben tener nombre." });
+            var nombres = lista.Select(c => c.Nombre).Concat(lista.SelectMany(c => c.Subcategorias).Select(s => s.Nombre)).ToList();
+            if (nombres.Any(n => n == ""))
+                return new JsonResult(new { exito = false, mensaje = "Todas las categorías y subcategorías deben tener nombre." });
 
-            if (lista.Any(c => c.Nombre.Length > 100))
-                return new JsonResult(new { exito = false, mensaje = "El nombre de una categoría no puede pasar de 100 caracteres." });
+            if (nombres.Any(n => n.Length > 100))
+                return new JsonResult(new { exito = false, mensaje = "El nombre de una categoría o subcategoría no puede pasar de 100 caracteres." });
 
-            // "Error" y "error" cuentan como la misma
-            var repetida = lista.GroupBy(c => c.Nombre.ToLower()).FirstOrDefault(g => g.Count() > 1);
+            var sistemas = await _context.SistemasTicket.ToDictionaryAsync(s => s.IdSistema, s => s.Nombre);
+            var sinSistema = lista.FirstOrDefault(c => !sistemas.ContainsKey(c.IdSistema ?? 0));
+            if (sinSistema != null)
+                return new JsonResult(new { exito = false, mensaje = $"Elige el sistema de la categoría {sinSistema.Nombre}." });
+
+            // "Error" y "error" cuentan como la misma, pero puede estar en varios sistemas
+            var repetida = lista.GroupBy(c => new { c.IdSistema, Nombre = c.Nombre.ToLower() }).FirstOrDefault(g => g.Count() > 1);
             if (repetida != null)
-                return new JsonResult(new { exito = false, mensaje = $"La categoría {repetida.First().Nombre} ya existe." });
+                return new JsonResult(new { exito = false, mensaje = $"La categoría {repetida.First().Nombre} ya existe en ese sistema." });
 
-            var actuales = await _context.CategoriasTicket.ToListAsync();
+            var conSubRepetida = lista.FirstOrDefault(c => c.Subcategorias.GroupBy(s => s.Nombre.ToLower()).Any(g => g.Count() > 1));
+            if (conSubRepetida != null)
+                return new JsonResult(new { exito = false, mensaje = $"La categoría {conSubRepetida.Nombre} tiene subcategorías repetidas." });
+
+            var actuales = await _context.CategoriasTicket.Include(c => c.Subcategorias).ToListAsync();
 
             foreach (var c in lista)
             {
@@ -628,14 +644,38 @@ namespace SigesTI.Web.Pages.Cuenta
                     existente = new CategoriaTicket();
                     _context.CategoriasTicket.Add(existente);
                 }
-                else if (existente.Nombre != c.Nombre)
+
+                // solo los tickets de su sistema, otro puede tener una con el mismo nombre
+                var nombreSistema = sistemas.GetValueOrDefault(existente.IdSistema ?? 0);
+                var ticketsCategoria = _context.Tickets
+                    .Where(t => t.Categoria == existente.Nombre && t.Sistema == nombreSistema);
+
+                // primero las subcategorias, que se buscan con el nombre anterior de la categoria
+                foreach (var s in c.Subcategorias)
                 {
-                    await _context.Tickets
-                        .Where(t => t.Categoria == existente.Nombre)
-                        .ExecuteUpdateAsync(u => u.SetProperty(t => t.Categoria, c.Nombre));
+                    var sub = existente.Subcategorias.FirstOrDefault(a => a.IdSubcategoria == s.IdSubcategoria && a.IdSubcategoria != 0);
+
+                    if (sub == null)
+                    {
+                        sub = new SubcategoriaTicket();
+                        existente.Subcategorias.Add(sub);
+                    }
+                    else if (sub.Nombre != s.Nombre)
+                    {
+                        await ticketsCategoria
+                            .Where(t => t.Subcategoria == sub.Nombre)
+                            .ExecuteUpdateAsync(u => u.SetProperty(t => t.Subcategoria, s.Nombre));
+                    }
+
+                    sub.Nombre = s.Nombre;
+                    sub.Activo = s.Activo;
                 }
 
+                if (existente.IdCategoria != 0 && existente.Nombre != c.Nombre)
+                    await ticketsCategoria.ExecuteUpdateAsync(u => u.SetProperty(t => t.Categoria, c.Nombre));
+
                 existente.Nombre = c.Nombre;
+                existente.IdSistema = c.IdSistema;
                 existente.Activo = c.Activo;
             }
 

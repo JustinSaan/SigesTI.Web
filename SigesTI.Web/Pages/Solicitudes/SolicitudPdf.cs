@@ -127,12 +127,12 @@ namespace SigesTI.Web.Pages.Solicitudes
                         }
 
                         // firmas
-                        columna.Item().PaddingTop(42).ShowEntire().Row(fila =>
+                        columna.Item().PaddingTop(2).ShowEntire().Row(fila =>
                         {
                             fila.Spacing(21);
-                            Firma(fila.RelativeItem(), string.IsNullOrEmpty(sol.AutorizaAdmin) ? " " : sol.AutorizaAdmin, "Autoriza");
-                            Firma(fila.RelativeItem(), modelo.TieneResponsable ? modelo.ResponsableArea : " ", "Responsable del área");
-                            Firma(fila.RelativeItem(), string.IsNullOrEmpty(sol.EjecutivoAsignado) ? " " : sol.EjecutivoAsignado, modelo.AreaEntrega);
+                            Firma(fila.RelativeItem(), string.IsNullOrEmpty(sol.AutorizaAdmin) ? " " : sol.AutorizaAdmin, "Autoriza", sol.FirmaAutoriza);
+                            Firma(fila.RelativeItem(), modelo.TieneResponsable ? modelo.ResponsableArea : " ", "Responsable del área", sol.FirmaResponsable);
+                            Firma(fila.RelativeItem(), string.IsNullOrEmpty(sol.EjecutivoAsignado) ? " " : sol.EjecutivoAsignado, modelo.AreaEntrega, sol.FirmaSoporte);
                         });
                     });
 
@@ -204,12 +204,21 @@ namespace SigesTI.Web.Pages.Solicitudes
             });
         }
 
-        private static void Firma(IContainer contenedor, string nombre, string etiqueta)
+        // el espacio de 40 sobre la linea va en las tres para que queden parejas; ahi se dibuja la firma si la hay
+        private static void Firma(IContainer contenedor, string nombre, string etiqueta, string? imagen)
         {
-            contenedor.BorderTop(0.75f).BorderColor(TextoSuave).PaddingTop(6).Column(firma =>
+            contenedor.Column(firma =>
             {
-                firma.Item().AlignCenter().Text(nombre).FontSize(8.25f).Bold();
-                firma.Item().AlignCenter().Text(etiqueta.ToUpper()).FontSize(7.5f).LetterSpacing(0.06f).FontColor(TextoTenue);
+                var espacio = firma.Item().Height(40).AlignCenter().AlignBottom();
+                if (string.IsNullOrEmpty(imagen)) { /* sin firma: queda el espacio en blanco */ }
+                else if (FirmaSvg.EsSvg(imagen)) espacio.Svg(imagen).FitArea();
+                else espacio.Image(Convert.FromBase64String(imagen)).FitArea(); // firmas guardadas antes como png
+
+                firma.Item().BorderTop(0.75f).BorderColor(TextoSuave).PaddingTop(6).Column(texto =>
+                {
+                    texto.Item().AlignCenter().Text(nombre).FontSize(8.25f).Bold();
+                    texto.Item().AlignCenter().Text(etiqueta.ToUpper()).FontSize(7.5f).LetterSpacing(0.06f).FontColor(TextoTenue);
+                });
             });
         }
     }

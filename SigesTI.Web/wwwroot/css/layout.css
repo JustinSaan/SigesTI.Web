@@ -1010,3 +1010,44 @@ html[data-tema="claro"] .layout-tema-switch {
         gap: 6px;
     }
 }
+
+/* Vistas previas de reportes en celular y tableta: igual que la del requerimiento,
+   la x arriba a la derecha y los botones abajo a lo ancho */
+@media (max-width: 991.98px) {
+    .modal-header:has(> .sol-vista-acciones, > .cuenta-vista-acciones, > .reporte-acciones) {
+        position: relative;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 14px 16px;
+    }
+
+        .modal-header:has(> .sol-vista-acciones, > .cuenta-vista-acciones, > .reporte-acciones) > .d-flex {
+            padding-right: 44px;
+        }
+
+    :is(.sol-vista-acciones, .cuenta-vista-acciones, .reporte-acciones) {
+        flex-wrap: wrap;
+        width: 100%;
+        margin-left: 0;
+        gap: 8px;
+    }
+
+        :is(.sol-vista-acciones, .cuenta-vista-acciones, .reporte-acciones) .btn {
+            flex: 1 1 auto;
+            justify-content: center;
+            padding: 9px 12px;
+            font-size: 0.8rem;
+        }
+
+        :is(.sol-vista-acciones, .cuenta-vista-acciones, .reporte-acciones) .mer-btn-cerrar {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            margin: 0 !important;
+        }
+
+    /* la hoja conserva su ancho de computadora y se reduce completa (site.js pone la escala) */
+    .modal #seccionImpresion {
+        zoom: var(--escala, 1);
+    }
+}

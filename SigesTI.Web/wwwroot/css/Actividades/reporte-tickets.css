@@ -1669,3 +1669,9 @@ select.form-select option {
     font-size: 0.78rem;
     color: #fbbf24;
 }
+
+@media (max-width: 991.98px) {
+    .vista-previa-fondo {
+        padding: 8px !important;
+    }
+}

@@ -13,12 +13,18 @@ namespace SigesTI.Web.Models
         [Key]
         public int IdCategoria { get; set; }
 
+        // sistema al que pertenece; sin sistema no sale en los tickets
+        public int? IdSistema { get; set; }
+
         [Required]
         [StringLength(100)]
         public string Nombre { get; set; } = string.Empty;
 
         // deshabilitada ya no se puede elegir, pero sigue en los tickets que la tienen
         public bool Activo { get; set; } = true;
+
+        [ForeignKey("IdCategoria")]
+        public List<SubcategoriaTicket> Subcategorias { get; set; } = new();
 
         // sin espacios al inicio, al final ni dobles: "  Error   de red " -> "Error de red"
         public static string Normalizar(string? nombre) =>

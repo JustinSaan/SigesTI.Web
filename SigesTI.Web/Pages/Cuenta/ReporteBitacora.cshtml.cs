@@ -49,14 +49,17 @@ namespace SigesTI.Web.Pages.Cuenta
         }
 
         [Permiso(Accion.Exportar)]
-        public async Task<IActionResult> OnGetPdfAsync()
+        public async Task<IActionResult> OnGetPdfAsync(bool ver = false)
         {
             var registros = await CargarRegistrosAsync();
             DateTime ahora = DateTime.Now;
 
             byte[] pdf = ReporteBitacoraPdf.Generar(registros, ahora);
 
-            return File(pdf, "application/pdf", $"BitacoraDeActividades_{ahora:dd-MM-yyyy}.pdf");
+            // ver: se abre en el navegador para imprimirlo desde el celular
+            return ver
+                ? File(pdf, "application/pdf")
+                : File(pdf, "application/pdf", $"BitacoraDeActividades_{ahora:dd-MM-yyyy}.pdf");
         }
 
         private async Task<List<BitacoraUsuario>> CargarRegistrosAsync()

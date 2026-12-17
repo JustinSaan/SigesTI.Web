@@ -306,6 +306,16 @@ function nombreArchivoReporte() {
 }
 
 function imprimirReporteBitacora() {
+    // en celular el navegador imprime la pagina y no el iframe, asi que se abre el pdf para imprimirlo desde ahi
+    if (window.innerWidth < 992) {
+        const filtros = new URLSearchParams(new FormData(document.getElementById("formReporteBitacora")));
+        filtros.set("handler", "Pdf");
+        filtros.set("ver", "true");
+
+        window.open("/Cuenta/ReporteBitacora?" + filtros.toString(), "_blank");
+        return;
+    }
+
     const iframe = document.getElementById("iframeReporteBitacora");
 
     // el titulo es el nombre del archivo si eligen Guardar como PDF

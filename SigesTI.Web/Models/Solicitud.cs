@@ -49,6 +49,12 @@ namespace SigesTI.Web.Models
         public string? AutorizadoPor { get; set; }
         public DateTime? FechaAutorizacion { get; set; }
 
+        // Firmas del formato, en svg (Models/FirmaSvg.cs):
+        // quien autoriza, el responsable del área del solicitante y el ejecutivo de soporte
+        public string? FirmaAutoriza { get; set; }
+        public string? FirmaResponsable { get; set; }
+        public string? FirmaSoporte { get; set; }
+
         // Propiedad de navegación opcional
         public Personal? Personal { get; set; }
 

@@ -1268,3 +1268,14 @@
     transform: scale(0.96);
 }
 
+
+/* en celular la hoja toma el ancho que tiene en la computadora (modal-xl) y se reduce */
+@media (max-width: 991.98px) {
+    .modal-body.reporte-fondo {
+        padding: 8px !important;
+    }
+
+    .reporte-fondo > #seccionImpresion {
+        width: 1092px;
+    }
+}

@@ -165,6 +165,21 @@
       ],
       "port": 5248,
       "autoPort": false
+    },
+    {
+      "name": "SigesTI.Web Manual",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "C:/Users/Soporte2/AppData/Local/Temp/claude/s/504888798396/scratchpad/build/SigesTI.Web.dll",
+        "--urls",
+        "http://localhost:5249",
+        "--environment",
+        "Development",
+        "--contentRoot",
+        "C:/Users/Soporte2/source/repos/JustinSaan/SigesTI.Web/SigesTI.Web"
+      ],
+      "port": 5249,
+      "autoPort": false
     }
   ]
 }

@@ -220,6 +220,16 @@ $(document).ready(function () {
 
     // el titulo es el nombre del archivo si eligen Guardar como PDF
     $("#btnImprimirReporte").on("click", function () {
+        // en celular el navegador imprime la pagina y no el iframe, asi que se abre el pdf para imprimirlo desde ahi
+        if (window.innerWidth < 992) {
+            var filtros = new URLSearchParams(new FormData(document.getElementById("formReporteSolicitudes")));
+            filtros.set("handler", "Pdf");
+            filtros.set("ver", "true");
+
+            window.open("/Solicitudes/ReporteSolicitudes?" + filtros.toString(), "_blank");
+            return;
+        }
+
         var iframe = document.getElementById("iframeReporteSolicitudes");
         var ahora = new Date();
         var dos = valor => String(valor).padStart(2, "0");

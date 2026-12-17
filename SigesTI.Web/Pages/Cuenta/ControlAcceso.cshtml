@@ -35,7 +35,7 @@
     <partial name="_ColoresSistemas" model="Model.ListaSistemas" />
     <script>
         window.ticketsEnCursoPorSistema = @Json.Serialize(Model.TicketsEnCursoPorSistema);
-        window.catalogoCategorias = @Json.Serialize(Model.ListaCategorias.Select(c => new { id = c.IdCategoria, nombre = c.Nombre, activo = c.Activo }));
+        window.catalogoCategorias = @Json.Serialize(Model.ListaCategorias.Select(c => new { id = c.IdCategoria, idSistema = c.IdSistema, nombre = c.Nombre, activo = c.Activo, subcategorias = c.Subcategorias.OrderBy(s => s.Nombre).Select(s => new { id = s.IdSubcategoria, nombre = s.Nombre, activo = s.Activo }) }));
     </script>
 }
 
@@ -861,13 +861,21 @@
                         <div class="mer-icono"><i class="bi bi-tags-fill"></i></div>
                         <div>
                             <h5 class="modal-title mb-0" id="tituloCategorias">Categorías</h5>
-                            <small class="mer-subtitulo">Categorías que se eligen al registrar un ticket</small>
+                            <small class="mer-subtitulo">Categorías y subcategorías de cada sistema para los tickets</small>
                         </div>
                     </div>
                     <button type="button" class="mer-btn-cerrar" data-bs-dismiss="modal" aria-label="Cerrar" title="Cerrar"><i class="bi bi-x-lg"></i></button>
                 </div>
 
                 <div class="modal-body">
+                    <select id="filtroCategorias" class="form-select mb-3" aria-label="Ver las categorías de un sistema">
+                        <option value="">Todos los sistemas</option>
+                        @foreach (var s in Model.ListaSistemas)
+                        {
+                            <option value="@s.IdSistema">@s.Nombre</option>
+                        }
+                    </select>
+
                     <div id="listaCategorias" class="sis-lista"></div>
 
                     <button type="button" class="sis-agregar" id="btnAgregarCategoria">
@@ -875,9 +883,10 @@
                     </button>
                     <p class="sis-nota">
                         <i class="bi bi-info-circle"></i>
-                        Si cambias el nombre de una categoría, sus tickets se actualizan con el nombre nuevo.
-                        Una categoría deshabilitada ya no se puede elegir, pero sigue en los tickets donde ya se usó.
-                        No se permiten dos categorías iguales aunque cambien mayúsculas o espacios ("Error" y "error ").
+                        Si cambias el nombre de una categoría o subcategoría, sus tickets se actualizan con el nombre nuevo.
+                        Una deshabilitada ya no se puede elegir, pero sigue en los tickets donde ya se usó.
+                        Un sistema no puede tener dos categorías iguales aunque cambien mayúsculas o espacios ("Error" y "error ").
+                        Si eliminas un sistema, también se eliminan sus categorías.
                     </p>
                 </div>
 

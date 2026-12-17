@@ -46,5 +46,8 @@ namespace SigesTI.Web.Models
 
         // Al solicitante, cuando su requerimiento se marca como resuelto
         public const string RequerimientoResuelto = "RequerimientoResuelto";
+
+        // Al responsable del área del solicitante, cuando se genera el requerimiento
+        public const string FirmaResponsable = "FirmaResponsable";
     }
 }

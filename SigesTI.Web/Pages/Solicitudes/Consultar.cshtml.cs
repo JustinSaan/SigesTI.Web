@@ -70,7 +70,8 @@ namespace SigesTI.Web.Pages.Solicitudes
                 query = query.Where(s => s.Estatus == FiltrarEstatus);
             }
 
-            Solicitudes = query.OrderByDescending(s => s.FechaIngreso).ToList();
+            // con la misma fecha va primero el folio mas reciente
+            Solicitudes = query.OrderByDescending(s => s.FechaIngreso).ThenByDescending(s => s.IdSolicitud).ToList();
         }
 
         private void CargarListadosYCombos()
@@ -264,6 +265,10 @@ namespace SigesTI.Web.Pages.Solicitudes
             sol.OtrosSistemas = modelo.ReqSistemas ? modelo.OtrosSistemas : null;
             sol.NuevaUnidadRed = modelo.NuevaUnidadRed;
             sol.EjecutivoAsignado = modelo.EjecutivoAsignado;
+
+            // cada firma es de su persona: si cambian a quien autoriza (antes de autorizar) o al de soporte, se borra
+            if (estabaPorAutorizar && sol.AutorizaAdmin != autorizadorAnterior) sol.FirmaAutoriza = null;
+            if (sol.EjecutivoAsignado != ejecutivoAnterior) sol.FirmaSoporte = null;
 
             _context.SaveChanges();
 

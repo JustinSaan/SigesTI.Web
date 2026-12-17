@@ -121,6 +121,7 @@
             data-sistema="@item.Sistema"
             data-tipo="@item.Tipo"
             data-categoria="@item.Categoria"
+            data-subcategoria="@item.Subcategoria"
             data-origen="@item.Origen"
             data-estatus="@item.Estatus"
             data-escalado="@item.Escalado.ToString().ToLower()"
@@ -602,7 +603,8 @@
 
                             <div class="col-auto campo-lg">
                                 <label class="form-label small text-muted">Sistema</label>
-                                <select id="regSistema" name="Sistema" class="form-select form-select-sm" onchange="aplicarColorSelectSistema(this)" required>
+                                <select id="regSistema" name="Sistema" class="form-select form-select-sm" onchange="cambiarSistema(this, comboNuevoCategoria)" required>
+                                    <option value="">-- Selecciona Sistema --</option>
                                     @foreach (var s in Model.SistemasParaElegir)
                                     {
                                         <option value="@s.Nombre">@s.Nombre</option>
@@ -620,12 +622,16 @@
                             </div>
                             <div class="col-auto campo-lg">
                                 <label class="form-label small text-muted">Categoría</label>
-                                <select id="regCategoria" name="Categoria" class="form-select form-select-sm" required>
+                                @* se habilita al elegir el sistema *@
+                                <select id="regCategoria" name="Categoria" class="form-select form-select-sm" required disabled>
                                     <option value="">-- Selecciona o escribe --</option>
-                                    @foreach (var cat in Model.Categorias)
-                                    {
-                                        <option value="@cat">@cat</option>
-                                    }
+                                </select>
+                                <div class="aviso-categoria d-none"></div>
+                            </div>
+                            <div class="col-auto campo-lg">
+                                <label class="form-label small text-muted">Subcategoría</label>
+                                <select id="regSubcategoria" name="Subcategoria" class="form-select form-select-sm" disabled>
+                                    <option value="">-- Selecciona o escribe --</option>
                                 </select>
                                 <div class="aviso-categoria d-none"></div>
                             </div>
@@ -838,7 +844,7 @@
                             </div>
                             <div class="col-auto campo-lg">
                                 <label class="form-label small text-muted">Sistema</label>
-                                <select id="editSistema" name="Sistema" class="form-select form-select-sm" onchange="aplicarColorSelectSistema(this)" required>
+                                <select id="editSistema" name="Sistema" class="form-select form-select-sm" onchange="cambiarSistema(this, comboEditCategoria)" required>
                                     @* si el ticket tiene uno deshabilitado se agrega al abrirlo (abrirModalDetalleDesdeFila) *@
                                     @foreach (var s in Model.SistemasParaElegir)
                                     {
@@ -859,10 +865,13 @@
                                 <label class="form-label small text-muted">Categoría</label>
                                 <select id="editCategoria" name="Categoria" class="form-select form-select-sm">
                                     <option value="">-- Selecciona o escribe --</option>
-                                    @foreach (var cat in Model.Categorias)
-                                    {
-                                        <option value="@cat">@cat</option>
-                                    }
+                                </select>
+                                <div class="aviso-categoria d-none"></div>
+                            </div>
+                            <div class="col-auto campo-lg">
+                                <label class="form-label small text-muted">Subcategoría</label>
+                                <select id="editSubcategoria" name="Subcategoria" class="form-select form-select-sm">
+                                    <option value="">-- Selecciona o escribe --</option>
                                 </select>
                                 <div class="aviso-categoria d-none"></div>
                             </div>
@@ -1194,6 +1203,8 @@
                 const usuarioSesion = "@(HttpContext.Session.GetString("Usuario") ?? "")";
                 const nombreSesion = "@(HttpContext.Session.GetString("NombreCompleto") ?? "")";
                 const fechaReporteActual = "@(Model.FechaReporte?.ToString("dd-MM-yyyy"))";
+
+                const categoriasTicket = @Json.Serialize(Model.Categorias.Select(c => new { idSistema = c.IdSistema, nombre = c.Nombre, subcategorias = c.Subcategorias.Where(s => s.Activo).OrderBy(s => s.Nombre).Select(s => s.Nombre) }));
 
                 const labelsSistemas = @Json.Serialize(concentradoSistemas.Select(s => s.Sistema));
                 const dataTotales = @Json.Serialize(concentradoSistemas.Select(s => s.Total));

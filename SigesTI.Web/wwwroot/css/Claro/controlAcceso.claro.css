@@ -679,4 +679,8 @@
     html[data-tema="claro"] .cat-aviso {
         color: #b45309;
     }
+
+    html[data-tema="claro"] .cat-ver-subs {
+        color: #0369a1;
+    }
 }

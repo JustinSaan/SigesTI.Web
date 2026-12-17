@@ -589,8 +589,17 @@ function abrirModalDetalleDesdeFila(filaElem) {
     ponerValor("editEstatus", estatus || "En curso");
 
     const categoria = filaElem.dataset.categoria || "";
+    cargarCategorias(comboEditCategoria, valorSistema);
+    // si ya tenia categoria no se puede quedar sin ella al cambiar de sistema
+    document.getElementById("editCategoria").required = !!categoria;
     if (categoria) comboEditCategoria.addOption({ value: categoria, text: categoria });
     ponerValor("editCategoria", categoria);
+
+    const subcategoria = filaElem.dataset.subcategoria || "";
+    cargarSubcategorias(comboEditCategoria);
+    document.getElementById("editSubcategoria").required = !!subcategoria;
+    if (subcategoria) comboEditSubcategoria.addOption({ value: subcategoria, text: subcategoria });
+    ponerValor("editSubcategoria", subcategoria);
 
     const esEscalado = (escalado === "true");
     ponerValor("editEscalado", esEscalado ? "true" : "false");
@@ -613,7 +622,7 @@ function abrirModalDetalleDesdeFila(filaElem) {
 
     const campos = [
         "editFechaEntrada", "editHora", "editCliente", "editReporto", "editEjecutivo", "editSistema",
-        "editTipo", "editCategoria", "editEstatus", "editEscalado", "editAreaEscalada",
+        "editTipo", "editCategoria", "editSubcategoria", "editEstatus", "editEscalado", "editAreaEscalada",
         "txtDetalleDescripcion", "txtDetalleComentarios", "txtDetalleSolucion"
     ];
 
@@ -648,6 +657,7 @@ function abrirModalDetalleDesdeFila(filaElem) {
         const combo = document.getElementById(idCampo).tomselect;
         if (combo) editable ? combo.enable() : combo.disable();
     });
+    if (!categoria) comboEditSubcategoria.disable();
 
     const modalElem = document.getElementById("modalDetalleTicket");
     if (modalElem) {
@@ -660,6 +670,8 @@ let comboEditCliente = null;
 let comboEditReporto = null;
 let comboNuevoCategoria = null;
 let comboEditCategoria = null;
+let comboNuevoSubcategoria = null;
+let comboEditSubcategoria = null;
 
 // convierte un <select> en combo donde se puede escribir para buscar
 function crearComboBuscable(select, opciones) {
@@ -703,15 +715,15 @@ function inicializarCombosCliente() {
         comboEditCliente.on('change', (valor) => cargarContactosDetalle(idClienteDetalle(valor), ''));
     }
 
-    // categoria: se elige una que ya existe o se escribe una nueva.
+    // categoria y subcategoria: se elige una que ya existe o se escribe una nueva.
     // si lo escrito ya existe con otras mayusculas o espacios, se avisa y se elige la existente
-    const opcionesCategoria = {
-        placeholder: 'Elige o escribe una categoría...',
+    const opcionesCatalogo = (tipo, placeholder) => ({
+        placeholder,
         createOnBlur: true,
         create(texto, callback) {
             const nombre = normalizarCategoria(texto);
             const existente = categoriaExistente(this, nombre);
-            avisarCategoria(this, existente ? `La categoría "${existente}" ya existe, se eligió esa.` : '');
+            avisarCategoria(this, existente ? `La ${tipo} "${existente}" ya existe, se eligió esa.` : '');
             if (existente) {
                 this.setValue(existente);
                 callback();
@@ -725,18 +737,66 @@ function inicializarCombosCliente() {
                 const existente = categoriaExistente(this, data.input);
                 return existente
                     ? `<div class="create">Ya existe "<strong>${escape(existente)}</strong>"</div>`
-                    : `<div class="create">+ Nueva categoría "<strong>${escape(normalizarCategoria(data.input))}</strong>"</div>`;
+                    : `<div class="create">+ Nueva ${tipo} "<strong>${escape(normalizarCategoria(data.input))}</strong>"</div>`;
             },
             no_results: () => '<div class="no-results">Sin coincidencias</div>'
         }
-    };
+    });
+    const opcionesCategoria = opcionesCatalogo('categoría', 'Primero elige el sistema');
+    const opcionesSubcategoria = opcionesCatalogo('subcategoría', 'Primero elige la categoría');
     comboNuevoCategoria = crearComboBuscable(document.getElementById('regCategoria'), opcionesCategoria);
     comboEditCategoria = crearComboBuscable(document.getElementById('editCategoria'), opcionesCategoria);
+    comboNuevoSubcategoria = crearComboBuscable(document.getElementById('regSubcategoria'), opcionesSubcategoria);
+    comboEditSubcategoria = crearComboBuscable(document.getElementById('editSubcategoria'), opcionesSubcategoria);
+
+    // cada categoria sabe cual es su combo de subcategorias
+    comboNuevoCategoria.comboSub = comboNuevoSubcategoria;
+    comboEditCategoria.comboSub = comboEditSubcategoria;
+    [comboNuevoCategoria, comboEditCategoria].forEach(combo =>
+        combo.on('change', () => cargarSubcategorias(combo)));
 
     // los demas combos de los modales con el mismo diseño
     document.querySelectorAll('.modal-ticket select.form-select:not(.tomselected)').forEach(select => {
         crearComboBuscable(select, { placeholder: select.querySelector('option[value=""]')?.textContent });
     });
+}
+
+// cambia las opciones del combo y lo bloquea si todavia no se puede usar
+function llenarCombo(combo, nombres, habilitado, placeholder) {
+    combo.clear(true);
+    combo.clearOptions();
+    avisarCategoria(combo, '');
+    nombres.forEach(nombre => combo.addOption({ value: nombre, text: nombre }));
+
+    combo.settings.placeholder = placeholder;
+    combo.inputState();
+    habilitado ? combo.enable() : combo.disable();
+}
+
+// deja en el combo solo las categorias del sistema; sin sistema queda bloqueado
+function cargarCategorias(combo, sistema) {
+    combo.idSistema = claveSistema(sistema);
+    const nombres = categoriasTicket.filter(c => c.idSistema === combo.idSistema).map(c => c.nombre);
+
+    llenarCombo(combo, nombres, !!sistema, sistema ? 'Elige o escribe una categoría...' : 'Primero elige el sistema');
+    cargarSubcategorias(combo);
+}
+
+// subcategorias de la categoria elegida. Solo es obligatoria si la categoria tiene alguna
+function cargarSubcategorias(comboCategoria) {
+    const combo = comboCategoria.comboSub;
+    const nombre = comboCategoria.getValue();
+    const categoria = categoriasTicket.find(c => c.idSistema === comboCategoria.idSistema && c.nombre === nombre);
+    const nombres = categoria ? categoria.subcategorias : [];
+
+    combo.input.required = nombres.length > 0;
+    llenarCombo(combo, nombres, !!nombre,
+        !nombre ? 'Primero elige la categoría' : nombres.length ? 'Elige o escribe una subcategoría...' : 'Opcional, escribe una nueva...');
+}
+
+function cambiarSistema(selectSistema, comboCategoria) {
+    aplicarColorSelectSistema(selectSistema);
+    cargarCategorias(comboCategoria, selectSistema.value);
 }
 
 // igual que CategoriaTicket.Normalizar del servidor
@@ -827,7 +887,7 @@ function aplicarColorSelectSistema(selectElement) {
         .filter(clase => clase.startsWith('badge-sistema-'))
         .forEach(clase => destino.classList.remove(clase));
 
-    destino.classList.add(`badge-sistema-${claveSistema(selectElement.value)}`);
+    if (selectElement.value) destino.classList.add(`badge-sistema-${claveSistema(selectElement.value)}`);
 }
 
 window.chartSistemasInstance = null;

@@ -47,6 +47,37 @@ namespace SigesTI.Web.Seguridad
             return UsuarioDePersonal(persona)?.IdUsuario == idUsuario;
         }
 
+        // Jefe del área del solicitante: el que firma como "Responsable del área" (mismo criterio que el formato)
+        public Personal? ResponsableDeArea(string? area)
+        {
+            return _context.Personal.FirstOrDefault(p => p.Area == area && p.EsResponsable);
+        }
+
+        /*
+         * Firma que le falta poner al usuario: "Autoriza", "Responsable", "Soporte" o null si no le toca ninguna.
+         * Quien autoriza solo firma mientras está "Por autorizar". Necesita sol.Personal cargado.
+         */
+        public string? FirmaPendiente(Solicitud sol, int? idUsuario)
+        {
+            if (idUsuario == null) return null;
+
+            var persona = _context.Personal.FirstOrDefault(p => p.IdUsuario == idUsuario);
+            if (persona == null) return null;
+
+            if (sol.FirmaAutoriza == null && PuedeAutorizar(sol, idUsuario)) return "Autoriza";
+            if (sol.FirmaResponsable == null && ResponsableDeArea(sol.Personal?.Area)?.Id == persona.Id) return "Responsable";
+            if (sol.FirmaSoporte == null && persona.Nombre == sol.EjecutivoAsignado) return "Soporte";
+
+            return null;
+        }
+
+        // Soporte firma al final: ya autorizado y con la firma del responsable (si el área tiene responsable)
+        public bool SoportePuedeFirmar(Solicitud sol)
+        {
+            return sol.Estatus != EstatusSolicitud.PorAutorizar &&
+                   (sol.FirmaResponsable != null || ResponsableDeArea(sol.Personal?.Area) == null);
+        }
+
         // Aviso al administrador elegido. Devuelve false si no tiene usuario en el sistema.
         public bool SolicitarAutorizacion(Solicitud sol, string nombreSolicitante)
         {
@@ -57,6 +88,16 @@ namespace SigesTI.Web.Seguridad
                 $"{nombreSolicitante} ha generado un requerimiento, se requiere autorización");
 
             return true;
+        }
+
+        // Aviso al responsable del área del solicitante para que firme el requerimiento nuevo
+        public void SolicitarFirmaResponsable(Solicitud sol, Personal solicitante)
+        {
+            var responsable = UsuarioDePersonal(ResponsableDeArea(solicitante.Area));
+            if (responsable == null) return;
+
+            Agregar(responsable.IdUsuario, sol.IdSolicitud, TiposNotificacion.FirmaResponsable,
+                $"{solicitante.Nombre} ha generado un requerimiento, se requiere tu firma como responsable del área");
         }
 
         // Se usa cuando cambian al administrador antes de que autorice

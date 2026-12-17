@@ -125,6 +125,7 @@ namespace SigesTI.Web.Pages.Solicitudes
             _context.SaveChanges();
 
             bool administradorNotificado = _notificaciones.SolicitarAutorizacion(NuevaSolicitud, personal.Nombre);
+            _notificaciones.SolicitarFirmaResponsable(NuevaSolicitud, personal);
 
             _notificaciones.ActualizarPendientesSoporte(NuevaSolicitud.EjecutivoAsignado, avisar: true);
             _context.SaveChanges();

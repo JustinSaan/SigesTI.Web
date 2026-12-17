@@ -28,8 +28,8 @@ namespace SigesTI.Web.Pages.Actividades
         public IList<Ticket> ListaTickets { get; set; } = new List<Ticket>();
         public IList<Cliente> ListaClientes { get; set; } = new List<Cliente>();
         public IList<PersonalModel> ListaEjecutivosSoporte { get; set; } = new List<PersonalModel>();
-        // categorias habilitadas del catalogo, son las opciones del combo
-        public List<string> Categorias { get; set; } = new List<string>();
+        // categorias habilitadas; el combo solo muestra las del sistema elegido
+        public List<CategoriaTicket> Categorias { get; set; } = new List<CategoriaTicket>();
         // catalogo completo, se usa para los colores de los tickets
         public IList<SistemaTicket> Sistemas { get; set; } = new List<SistemaTicket>();
 
@@ -109,9 +109,10 @@ namespace SigesTI.Web.Pages.Actividades
                 .Where(p => p.Activo && p.Area == "Soporte Técnico")
                 .ToListAsync();
             Categorias = await _context.CategoriasTicket
-                .Where(c => c.Activo)
+                .Include(c => c.Subcategorias)
+                .AsNoTracking()
+                .Where(c => c.Activo && c.IdSistema != null)
                 .OrderBy(c => c.Nombre)
-                .Select(c => c.Nombre)
                 .ToListAsync();
 
             var inicioDia = FechaReporte.Value.Date;
@@ -338,19 +339,41 @@ namespace SigesTI.Web.Pages.Actividades
             return new JsonResult(new { existe = await FolioExisteAsync((numero ?? "").Trim()) });
         }
 
-        // nombre de la categoria como esta en el catalogo; si es nueva se agrega.
+        // deja la categoria y subcategoria como estan en el catalogo del sistema; si son nuevas se agregan.
         // "error " y "Error" son la misma, se queda la que ya existia
-        private async Task<string?> CategoriaDelCatalogoAsync(string? texto)
+        private async Task AsignarCategoriaAsync(Ticket ticket, string? categoria, string? subcategoria)
         {
-            var nombre = CategoriaTicket.Normalizar(texto);
-            if (nombre == "") return null;
+            var nombre = CategoriaTicket.Normalizar(categoria);
+            var nombreSub = CategoriaTicket.Normalizar(subcategoria);
+
+            // sin categoria no puede haber subcategoria
+            ticket.Categoria = nombre == "" ? null : nombre;
+            ticket.Subcategoria = nombre == "" || nombreSub == "" ? null : nombreSub;
+            if (ticket.Categoria == null) return;
+
+            // si el sistema ya se elimino, el ticket solo conserva el texto
+            var sistema = await _context.SistemasTicket.FirstOrDefaultAsync(s => s.Nombre == ticket.Sistema);
+            if (sistema == null) return;
 
             var existente = await _context.CategoriasTicket
-                .FirstOrDefaultAsync(c => c.Nombre.ToLower() == nombre.ToLower());
-            if (existente != null) return existente.Nombre;
+                .Include(c => c.Subcategorias)
+                .FirstOrDefaultAsync(c => c.IdSistema == sistema.IdSistema && c.Nombre.ToLower() == nombre.ToLower());
+            if (existente == null)
+            {
+                existente = new CategoriaTicket { Nombre = nombre, IdSistema = sistema.IdSistema };
+                _context.CategoriasTicket.Add(existente);
+            }
+            ticket.Categoria = existente.Nombre;
 
-            _context.CategoriasTicket.Add(new CategoriaTicket { Nombre = nombre });
-            return nombre;
+            if (ticket.Subcategoria == null) return;
+
+            var sub = existente.Subcategorias.FirstOrDefault(s => s.Nombre.Equals(nombreSub, StringComparison.OrdinalIgnoreCase));
+            if (sub == null)
+            {
+                sub = new SubcategoriaTicket { Nombre = nombreSub };
+                existente.Subcategorias.Add(sub);
+            }
+            ticket.Subcategoria = sub.Nombre;
         }
 
         // alta rapida de cliente desde el modal de ticket nuevo, con su primer usuario
@@ -399,7 +422,7 @@ namespace SigesTI.Web.Pages.Actividades
         public async Task<IActionResult> OnPostCrearTicketAsync(
             string NumeroTicket, DateTime? FechaEntrada, string Hora, string Origen,
             int ClienteId, string? Reporto,
-            string Ejecutivo, string Sistema, string Tipo, string Estatus, string? Categoria,
+            string Ejecutivo, string Sistema, string Tipo, string Estatus, string? Categoria, string? Subcategoria,
             string? Escalado, string? AreaEscalada, string? Descripcion,
             string? Comentarios, string? Solucion, DateTime? FechaSolucion)
         {
@@ -410,7 +433,7 @@ namespace SigesTI.Web.Pages.Actividades
 
             string? error = !FolioValido(NumeroTicket) ? "El número de ticket debe tener 4 dígitos."
                 : await FolioExisteAsync(NumeroTicket) ? $"Ya existe un ticket con el número {NumeroTicket}."
-                : cliente == null || new[] { Reporto, Ejecutivo, Categoria, Descripcion, Comentarios, Solucion }.Any(string.IsNullOrWhiteSpace)
+                : cliente == null || new[] { Reporto, Ejecutivo, Sistema, Categoria, Descripcion, Comentarios, Solucion }.Any(string.IsNullOrWhiteSpace)
                     || (seEscala && string.IsNullOrWhiteSpace(AreaEscalada)) ? "Faltan datos del ticket, no se guardó."
                 : null;
             if (error != null)
@@ -434,7 +457,6 @@ namespace SigesTI.Web.Pages.Actividades
                     Estatus = Estatus,
                     Sistema = Sistema.Trim(),
                     Tipo = Tipo,
-                    Categoria = await CategoriaDelCatalogoAsync(Categoria),
                     Origen = Origen,
                     Descripcion = Descripcion,
                     Comentarios = Comentarios,
@@ -446,6 +468,7 @@ namespace SigesTI.Web.Pages.Actividades
                     Activo = true
                 };
 
+                await AsignarCategoriaAsync(nuevoTicket, Categoria, Subcategoria);
                 _context.Tickets.Add(nuevoTicket);
                 await _context.SaveChangesAsync();
 
@@ -462,7 +485,7 @@ namespace SigesTI.Web.Pages.Actividades
         [Permiso(Accion.Editar)]
         public async Task<IActionResult> OnPostActualizarTicketAsync(
             int TicketId, DateTime? FechaEntrada, string? Hora, string Cliente, string Reporto, string Ejecutivo,
-            string Sistema, string Tipo, string Estatus, string? Categoria, string Escalado,
+            string Sistema, string Tipo, string Estatus, string? Categoria, string? Subcategoria, string Escalado,
             string? AreaEscalada, DateTime? FechaSolucion, string? Descripcion,
             string? Comentarios, string? Solucion)
         {
@@ -491,7 +514,7 @@ namespace SigesTI.Web.Pages.Actividades
                     ticket.Ejecutivo = Ejecutivo;
                     ticket.Sistema = Sistema.Trim();
                     ticket.Tipo = Tipo;
-                    ticket.Categoria = await CategoriaDelCatalogoAsync(Categoria);
+                    await AsignarCategoriaAsync(ticket, Categoria, Subcategoria);
                     ticket.Estatus = Estatus;
                     ticket.Escalado = seEscala;
                     ticket.AreaEscalada = seEscala ? AreaEscalada : null;

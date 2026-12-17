@@ -319,6 +319,46 @@
         box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
     }
 
+/* el modal de firma se abre encima de la vista previa: su fondo oscuro queda entre los dos */
+#modalFirma {
+    z-index: 1057;
+}
+
+.modal-backdrop ~ .modal-backdrop {
+    z-index: 1056;
+}
+
+/* Firma: hoja blanca en los dos temas; touch-action evita que la pagina se mueva al firmar en el celular */
+.firma-lienzo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 600 / 240;
+    background: #ffffff;
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.firma-pie {
+    flex-wrap: nowrap;
+    gap: 10px;
+}
+
+    .firma-pie > button {
+        flex: 1 1 0;
+        justify-content: center;
+        margin: 0;
+    }
+
+/* inhabilitados: se atenuan y el title dice por que */
+.notif-modal-acciones button:disabled,
+.notif-btn-autorizar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
 /* --------------------------------------------------------------------------
    4. SCROLLBAR (mismo estilo que Control de acceso y Tareas)
    -------------------------------------------------------------------------- */
@@ -398,7 +438,7 @@
         width: 100%;
     }
 
-        .notif-modal-acciones .mer-btn-cerrar {
+        .modal-notificacion .modal-header .mer-btn-cerrar {
             position: absolute;
             top: 14px;
             right: 16px;
