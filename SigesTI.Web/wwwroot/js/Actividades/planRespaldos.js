@@ -77,6 +77,20 @@ function alternarEjecutivoManual(tipo) {
     }
 }
 
+// ejecutivo con el que se abrio el modal, para saber si se cambio
+let ejecutivoOriginalEditar = '';
+
+function alternarAsignadoDesde() {
+    const cambio = document.getElementById('selectEjecutivoEditar').value !== ejecutivoOriginalEditar
+        || (ejecutivoOriginalEditar === 'manual');
+    document.getElementById('divAsignadoDesde').classList.toggle('d-none', !cambio);
+}
+
+function fechaHoyIso() {
+    const hoy = new Date();
+    return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+}
+
 // se manda el id de Personal o el nombre a mano, nunca los dos
 function obtenerEjecutivoSeleccionado(tipo) {
     const valor = document.getElementById(`selectEjecutivo${tipo}`).value;
@@ -139,7 +153,9 @@ function abrirModalEditarDesdeFila(elemento) {
 
     document.getElementById('lblEquipoEditar').textContent = `${hostname} · ${ip}`;
 
-    cargarEjecutivos('Editar', personalId, ejecutivoManual);
+    document.getElementById('txtAsignadoDesde').value = fechaHoyIso();
+    ejecutivoOriginalEditar = personalId || (ejecutivoManual ? 'manual' : '');
+    cargarEjecutivos('Editar', personalId, ejecutivoManual).then(alternarAsignadoDesde);
 
     const selectFechas = document.getElementById('selectFechaProgramacion');
     selectFechas.innerHTML = '<option value="">Seleccione una fecha...</option>';
@@ -353,7 +369,8 @@ async function guardarEdicionEquipo() {
         ejecutivoManual: ejecutivo.ejecutivoManual,
         hostname: hostname,
         direccionIP: ip,
-        activo: activo
+        activo: activo,
+        asignadoDesde: document.getElementById('txtAsignadoDesde').value || null
     };
 
     try {
@@ -400,7 +417,8 @@ async function agregarFechaAEquipoExistente() {
         hostname: hostname,
         direccionIP: ip,
         activo: activo,
-        nuevasFechas: [nuevaFecha]
+        nuevasFechas: [nuevaFecha],
+        asignadoDesde: document.getElementById('txtAsignadoDesde').value || null
     };
 
     try {
@@ -492,7 +510,7 @@ function escaparHtml(texto) {
         .replace(/'/g, '&#39;');
 }
 
-// ejecutivos de la tabla principal, solo los del area elegida si hay una
+// ejecutivos de la tabla principal y los que tuvieron un equipo antes, solo los del area elegida si hay una
 function cargarEjecutivosFiltroConsulta() {
     const areaSeleccionada = document.getElementById('filtroConsultaArea').value.toLowerCase();
     const selectEjecutivo = document.getElementById('filtroConsultaEjecutivo');
@@ -503,6 +521,11 @@ function cargarEjecutivosFiltroConsulta() {
         if (!personalId) return;
         if (areaSeleccionada && (tr.dataset.area || '').toLowerCase() !== areaSeleccionada) return;
         if (!ejecutivos.has(personalId)) ejecutivos.set(personalId, tr.dataset.ejecutivo || '');
+    });
+
+    JSON.parse(selectEjecutivo.dataset.historicos || '[]').forEach(h => {
+        if (areaSeleccionada && h.Area.toLowerCase() !== areaSeleccionada) return;
+        if (!ejecutivos.has(String(h.Id))) ejecutivos.set(String(h.Id), h.Nombre);
     });
 
     selectEjecutivo.innerHTML = '<option value="">-- Todos los Ejecutivos --</option>';

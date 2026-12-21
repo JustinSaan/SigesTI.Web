@@ -38,6 +38,11 @@ namespace SigesTI.Web.Models
         // Puede autorizar solicitudes de requerimiento (aparece en "Autorización" al generar)
         public bool PuedeAutorizar { get; set; }
 
+        // Al eliminarla ya no aparece para elegirla, pero se conserva para el historial
+        public bool Eliminado { get; set; }
+
+        public DateTime? FechaEliminado { get; set; }
+
         // Agrega una unidad de red a la lista separada por comas, sin repetirla
         public void AgregarUnidadRed(string unidad)
         {

@@ -266,10 +266,19 @@ $(document).ready(function () {
         $combo.empty().append('<option value="">Seleccione personal</option>');
         if (!area) return;
 
-        $.getJSON("/Solicitudes/Consultar?handler=FiltrarPersonal", { area: area }, function (personal) {
+        $.getJSON("/Solicitudes/Consultar?handler=FiltrarPersonal", { area: area, incluir: idSeleccionado }, function (personal) {
             var jefe = llenarComboPersonal($combo, personal, idSeleccionado);
-            $("#modal_Responsable").val(jefe);
+            // al abrir una solicitud el responsable ya viene en su detalle
+            if (!idSeleccionado) $("#modal_Responsable").val(jefe);
         });
+    }
+
+    function seleccionarConTemporal($combo, valor) {
+        $combo.find("option.temporal").remove();
+        if (valor && !$combo.find("option").filter((i, o) => o.value === valor).length) {
+            $("<option class='temporal'>").val(valor).text(valor).appendTo($combo);
+        }
+        $combo.val(valor);
     }
 
     function mostrarDesplegable($check, $contenedor) {
@@ -327,14 +336,9 @@ $(document).ready(function () {
                 $("#modal_Puesto").val(data.puesto);
                 $("#modal_Correo").val(data.correo);
                 $("#modal_Responsable").val(data.responsableArea);
-                $("#modal_EjecutivoAsignado").val(data.ejecutivoAsignado);
-                // si quien autorizo ya no tiene el permiso se agrega solo para esta solicitud
-                var $autoriza = $("#modal_AutorizaAdmin");
-                $autoriza.find("option.temporal").remove();
-                if (data.autorizaAdmin && !$autoriza.find("option").filter((i, o) => o.value === data.autorizaAdmin).length) {
-                    $("<option class='temporal'>").val(data.autorizaAdmin).text(data.autorizaAdmin).appendTo($autoriza);
-                }
-                $autoriza.val(data.autorizaAdmin);
+                // si el ejecutivo ya no esta o quien autorizo ya no tiene el permiso, se agrega solo para esta solicitud
+                seleccionarConTemporal($("#modal_EjecutivoAsignado"), data.ejecutivoAsignado);
+                seleccionarConTemporal($("#modal_AutorizaAdmin"), data.autorizaAdmin);
                 $("#modal_DescripcionRequisito").text(data.descripcionRequisito);
                 renderizarHistorial(document.getElementById("modal_Historial"), data.seguimiento);
 

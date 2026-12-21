@@ -255,15 +255,13 @@ namespace SigesTI.Web.Pages.Actividades
         // 2. puntos relevantes
         private static void PuntosRelevantes(IContainer contenedor, string? puntos)
         {
-            string texto = string.IsNullOrWhiteSpace(puntos) ? "Sin observaciones registradas." : puntos.Trim();
-
             contenedor
                 .Border(0.75f).BorderColor("#E2E8F0")
                 .BorderLeft(3).BorderColor("#0284C7")
                 .CornerRadius(3)
                 .Background("#F1F5F9")
                 .PaddingVertical(6).PaddingHorizontal(7.5f)
-                .Text(texto).FontSize(9).LineHeight(1.35f);
+                .Element(c => TextoConFormatoPdf.Dibujar(c, puntos, "Sin observaciones registradas.", 9, 1.35f));
         }
 
         // 3. detalle completo (17 columnas)

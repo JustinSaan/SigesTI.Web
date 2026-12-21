@@ -1,0 +1,102 @@
+/* editor de los puntos relevantes (Quill), con los colores de los dos temas */
+.editor-puntos {
+    --ep-fondo: #0f172a;
+    --ep-barra: #172a45;
+    --ep-borde: #334155;
+    --ep-texto: #ffffff;
+    --ep-tenue: #94a3b8;
+    --ep-icono: #cbd5e1;
+    --ep-activo: #38bdf8;
+    --ep-fondo-activo: rgba(56, 189, 248, 0.18);
+    border: 1px solid var(--ep-borde);
+    border-radius: 8px;
+    background: var(--ep-fondo);
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html[data-tema="claro"] .editor-puntos {
+    --ep-fondo: #fbfcfe;
+    --ep-barra: #edf2f8;
+    --ep-borde: #d2dae4;
+    --ep-texto: #0f172a;
+    --ep-tenue: #475569;
+    --ep-icono: #334155;
+    --ep-activo: #0369a1;
+    --ep-fondo-activo: rgba(56, 189, 248, 0.22);
+}
+
+.editor-puntos:focus-within {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+}
+
+.editor-puntos .ql-toolbar.ql-snow {
+    border: 0;
+    border-bottom: 1px solid var(--ep-borde);
+    background: var(--ep-barra);
+    padding: 6px 8px;
+    font-family: inherit;
+}
+
+.editor-puntos .ql-toolbar button {
+    border-radius: 5px;
+    margin-right: 2px;
+}
+
+.editor-puntos .ql-toolbar button .ql-stroke {
+    stroke: var(--ep-icono);
+}
+
+.editor-puntos .ql-toolbar button .ql-fill {
+    fill: var(--ep-icono);
+}
+
+.editor-puntos .ql-toolbar button:hover,
+.editor-puntos .ql-toolbar button:focus-visible,
+.editor-puntos .ql-toolbar button.ql-active {
+    background: var(--ep-fondo-activo);
+    outline: none;
+}
+
+.editor-puntos .ql-toolbar button:hover .ql-stroke,
+.editor-puntos .ql-toolbar button:focus-visible .ql-stroke,
+.editor-puntos .ql-toolbar button.ql-active .ql-stroke {
+    stroke: var(--ep-activo);
+}
+
+.editor-puntos .ql-toolbar button:hover .ql-fill,
+.editor-puntos .ql-toolbar button:focus-visible .ql-fill,
+.editor-puntos .ql-toolbar button.ql-active .ql-fill {
+    fill: var(--ep-activo);
+}
+
+.editor-puntos .ql-container.ql-snow {
+    border: 0;
+    height: auto;
+    font-family: inherit;
+    font-size: 1rem;
+}
+
+.editor-puntos .ql-editor {
+    height: 205px;
+    min-height: 120px;
+    resize: vertical;
+    padding: 8px 12px;
+    line-height: 1.5;
+    color: var(--ep-texto);
+}
+
+.editor-puntos .ql-editor.ql-blank::before {
+    left: 12px;
+    right: 12px;
+    font-style: normal;
+    color: var(--ep-tenue);
+}
+
+/* mismo contenido en la vista previa y al imprimir */
+.box-print-resumen.ql-editor {
+    height: auto;
+    overflow: visible;
+    line-height: 1.5;
+}

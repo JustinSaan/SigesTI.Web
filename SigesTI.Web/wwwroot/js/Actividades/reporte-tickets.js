@@ -1,13 +1,12 @@
 ﻿// impresion y excel
 
 function abrirVistaPreviaImpresion() {
-    const txtPuntos = document.getElementById("txtPuntosRelevantes")?.value;
     const chkActividades = document.getElementById("chkActividades")?.checked;
     const txtActividades = document.getElementById("txtSoportesInternos")?.value;
 
     const printPuntos = document.getElementById("printPuntosRelevantes");
     if (printPuntos) {
-        printPuntos.innerText = txtPuntos || "Sin observaciones registradas.";
+        puntosRelevantes.pintarEn(printPuntos);
     }
 
     const tablaInd = document.getElementById("tablaIndicadores");
@@ -63,8 +62,39 @@ function descargarPdfTickets() {
     form.elements["FechaReporte"].value = document.getElementById("fechaReporteConsulta")?.value || "";
     form.elements["FiltroSistema"].value = document.getElementById("FiltroSistema")?.value || "";
     form.elements["Busqueda"].value = document.getElementById("txtBusqueda")?.value || "";
-    form.elements["PuntosRelevantes"].value = document.getElementById("txtPuntosRelevantes")?.value || "";
+    form.elements["PuntosRelevantes"].value = puntosRelevantes.json();
     form.submit();
+}
+
+// la libreria no escribe celdas con varios formatos, por eso se cambia la celda de la hoja 1 ya dentro del archivo
+function ponerFormatoEnCelda(wb, celda, tramos, fuente) {
+    const archivo = XLSX.CFB.read(new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx' })), { type: 'array' });
+    const hoja = XLSX.CFB.find(archivo, '/xl/worksheets/sheet1.xml');
+
+    const escapar = texto => texto
+        .replace(/[\u0000-\u0008\u000b-\u001f]/g, '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const contenido = tramos.map(t =>
+        `<r><rPr>${t.negritas ? '<b/>' : ''}${t.cursiva ? '<i/>' : ''}${t.subrayado ? '<u/>' : ''}` +
+        `<sz val="${fuente.sz}"/><rFont val="${fuente.name}"/></rPr>` +
+        `<t xml:space="preserve">${escapar(t.texto)}</t></r>`).join('');
+
+    const xml = new TextDecoder().decode(new Uint8Array(hoja.content));
+    const nuevo = xml.replace(new RegExp(`<c r="${celda}"([^>]*?) t="str"[^>]*>.*?</c>`, 's'),
+        (_, antes) => `<c r="${celda}"${antes} t="inlineStr"><is>${contenido}</is></c>`);
+
+    hoja.content = new TextEncoder().encode(nuevo);
+    hoja.size = hoja.content.length;
+    return XLSX.CFB.write(archivo, { type: 'array', fileType: 'zip', compression: true });
+}
+
+function descargarExcel(datos, nombre) {
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(new Blob([new Uint8Array(datos)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    enlace.download = nombre;
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000);
 }
 
 function exportarExcelLocal() {
@@ -154,9 +184,12 @@ function exportarExcelLocal() {
         rows.push([]);
 
         // 2. puntos relevantes
-        const txtPuntos = document.getElementById('txtPuntosRelevantes')?.value || 'Sin observaciones registradas.';
+        const tramosPuntos = puntosRelevantes.tramos();
+        if (!tramosPuntos.length) tramosPuntos.push({ texto: 'Sin observaciones registradas.' });
+        const txtPuntos = tramosPuntos.map(t => t.texto).join('');
         rows.push([{ v: '2. PUNTOS RELEVANTES DEL DÍA', s: { font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: '0F172A' } } } }]);
         rows.push([{ v: txtPuntos, s: { font: fontGeneral, alignment: { wrapText: true, vertical: 'top' }, fill: { fgColor: { rgb: 'F1F5F9' } }, border: borderNegro } }]);
+        const filaPuntos = rows.length;
         rows.push([]);
 
         // 3. actividades adicionales
@@ -255,6 +288,11 @@ function exportarExcelLocal() {
             { wch: 13 }
         ];
 
+        // Excel no ajusta solo el alto de las celdas combinadas; a lo ancho caben unos 280 caracteres (409 es el alto maximo)
+        const renglonesPuntos = txtPuntos.split('\n').reduce((total, r) => total + Math.max(1, Math.ceil(r.length / 280)), 0);
+        ws['!rows'] = [];
+        ws['!rows'][filaPuntos - 1] = { hpt: Math.min(409, renglonesPuntos * 13 + 4) };
+
         XLSX.utils.book_append_sheet(wb, ws, 'Reporte Diario');
 
         // hoja 2: concentrado por sistema, mismas columnas que la pantalla
@@ -326,7 +364,7 @@ function exportarExcelLocal() {
         XLSX.utils.book_append_sheet(wb, wsConcentrado, 'Concentrado por Sistema');
 
         const nombreArchivo = nombreReporte("ReporteDiarioDeTickets") + ".xlsx";
-        XLSX.writeFile(wb, nombreArchivo);
+        descargarExcel(ponerFormatoEnCelda(wb, `A${filaPuntos}`, tramosPuntos, fontGeneral), nombreArchivo);
     } catch (err) {
         console.error('Error al exportar Excel estilizado:', err);
         alert('Ocurrió un error al generar la exportación a Excel.');
@@ -922,14 +960,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // los puntos relevantes se guardan en el navegador por fecha consultada
     const inputFecha = document.getElementById("fechaReporteConsulta");
-    const txtPuntos = document.getElementById("txtPuntosRelevantes");
-    if (inputFecha && txtPuntos) {
-        const keyPuntos = `sigesti_puntos_${inputFecha.value}`;
-        txtPuntos.value = localStorage.getItem(keyPuntos) || "";
-        txtPuntos.addEventListener("input", function () {
-            localStorage.setItem(keyPuntos, this.value);
-        });
-    }
+    if (inputFecha) puntosRelevantes.iniciar(`sigesti_puntos_${inputFecha.value}`);
 
     const btnGenerar = document.getElementById("btnGenerarReporte");
     if (btnGenerar) btnGenerar.addEventListener("click", abrirVistaPreviaImpresion);

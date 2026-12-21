@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using SigesTI.Web.Data;
 using SigesTI.Web.Models;
 
@@ -31,7 +32,7 @@ namespace SigesTI.Web.Seguridad
         {
             if (string.IsNullOrWhiteSpace(nombrePersonal)) return null;
 
-            var persona = _context.Personal.FirstOrDefault(p => p.Nombre == nombrePersonal);
+            var persona = _context.Personal.FirstOrDefault(p => p.Nombre == nombrePersonal && !p.Eliminado);
             return UsuarioDePersonal(persona);
         }
 
@@ -41,7 +42,7 @@ namespace SigesTI.Web.Seguridad
         {
             if (idUsuario == null || sol.Estatus != EstatusSolicitud.PorAutorizar) return false;
 
-            var persona = _context.Personal.FirstOrDefault(p => p.Nombre == sol.AutorizaAdmin);
+            var persona = _context.Personal.FirstOrDefault(p => p.Nombre == sol.AutorizaAdmin && !p.Eliminado);
             if (persona == null || !persona.PuedeAutorizar) return false;
 
             return UsuarioDePersonal(persona)?.IdUsuario == idUsuario;
@@ -50,7 +51,29 @@ namespace SigesTI.Web.Seguridad
         // Jefe del área del solicitante: el que firma como "Responsable del área" (mismo criterio que el formato)
         public Personal? ResponsableDeArea(string? area)
         {
-            return _context.Personal.FirstOrDefault(p => p.Area == area && p.EsResponsable);
+            return _context.Personal.FirstOrDefault(p => p.Area == area && p.EsResponsable && !p.Eliminado);
+        }
+
+        // El nombre guardado en la solicitud es de un responsable del área que ya se eliminó
+        public static Task<bool> FueResponsableEliminado(ApplicationDbContext context, string? nombre, string? area)
+        {
+            return context.Personal.AnyAsync(p => p.Eliminado && p.EsResponsable && p.Nombre == nombre && p.Area == area);
+        }
+
+        // Nombre del responsable para mostrar en la solicitud. Necesita sol.Personal cargado.
+        public static async Task<string> NombreResponsable(ApplicationDbContext context, Solicitud sol)
+        {
+            string? area = sol.Personal?.Area;
+
+            if (sol.ResponsableArea != null && await FueResponsableEliminado(context, sol.ResponsableArea, area))
+            {
+                return sol.ResponsableArea;
+            }
+
+            return await context.Personal
+                .Where(p => p.Area == area && p.EsResponsable && !p.Eliminado)
+                .Select(p => p.Nombre)
+                .FirstOrDefaultAsync() ?? "Sin jefe asignado";
         }
 
         /*

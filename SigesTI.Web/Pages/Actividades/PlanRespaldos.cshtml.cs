@@ -20,6 +20,9 @@ namespace SigesTI.Web.Pages.Actividades
         public List<string> Areas { get; set; } = new();
         public List<EquipoDto> EquiposMatriz { get; set; } = new();
 
+        // quienes tuvieron un equipo antes, para poder filtrarlos en la consulta
+        public List<EjecutivoHistoricoDto> EjecutivosHistoricos { get; set; } = new();
+
         public async Task OnGetAsync()
         {
             Areas = await _context.Personal
@@ -41,8 +44,8 @@ namespace SigesTI.Web.Pages.Actividades
             EquiposMatriz = equipos.Select(e => new EquipoDto
             {
                 Id = e.Id,
-                Area = ObtenerArea(e),
-                Ejecutivo = ObtenerNombreEjecutivo(e),
+                Area = e.NombreArea,
+                Ejecutivo = e.NombreEjecutivo,
                 PersonalId = e.PersonalId,
                 EjecutivoManual = e.EjecutivoManual,
                 SiguienteRespaldo = CalcularSiguienteRespaldo(e),
@@ -62,12 +65,19 @@ namespace SigesTI.Web.Pages.Actividades
                         Observaciones = p.Observaciones
                     }).ToList()
             }).ToList();
+
+            EjecutivosHistoricos = equipos
+                .SelectMany(e => e.Programaciones)
+                .Where(p => p.PersonalHistoricoId.HasValue)
+                .Select(p => new EjecutivoHistoricoDto(p.PersonalHistoricoId!.Value, p.EjecutivoHistorico ?? "", p.AreaHistorica ?? ""))
+                .Distinct()
+                .ToList();
         }
 
         public async Task<JsonResult> OnGetEjecutivosPorAreaAsync(string area)
         {
             var ejecutivos = await _context.Personal
-                .Where(p => p.Area == area)
+                .Where(p => p.Area == area && !p.Eliminado)
                 .Select(p => new { id = p.Id, nombre = p.Nombre })
                 .ToListAsync();
 
@@ -85,23 +95,27 @@ namespace SigesTI.Web.Pages.Actividades
                 .ToListAsync();
 
             var respaldos = equipos
-                .Select(e => new
+                .SelectMany(e => e.Programaciones.Select(p => new
                 {
                     Equipo = e,
-                    Area = ObtenerArea(e)
-                })
+                    Programacion = p,
+                    // cada respaldo sale con quien tenia el equipo en ese momento
+                    Area = p.AreaHistorica ?? e.NombreArea,
+                    Ejecutivo = p.EjecutivoHistorico ?? e.NombreEjecutivo,
+                    PersonalId = p.EjecutivoHistorico != null ? p.PersonalHistoricoId : e.PersonalId
+                }))
                 .Where(x => string.IsNullOrEmpty(area) || string.Equals(x.Area, area, StringComparison.OrdinalIgnoreCase))
-                .Where(x => !personalId.HasValue || x.Equipo.PersonalId == personalId)
-                .SelectMany(x => x.Equipo.Programaciones.Select(p => new
+                .Where(x => !personalId.HasValue || x.PersonalId == personalId)
+                .Select(x => new
                 {
-                    dia = p.FechaProgramada.Day,
+                    dia = x.Programacion.FechaProgramada.Day,
                     area = x.Area,
-                    ejecutivo = ObtenerNombreEjecutivo(x.Equipo),
+                    ejecutivo = x.Ejecutivo,
                     hostname = x.Equipo.Hostname,
                     ip = x.Equipo.DireccionIP,
-                    estatus = ObtenerEstatusCalendario(p, fechaHoy),
-                    observaciones = p.Observaciones
-                }))
+                    estatus = ObtenerEstatusCalendario(x.Programacion, fechaHoy),
+                    observaciones = x.Programacion.Observaciones
+                })
                 .OrderBy(r => r.dia)
                 .ThenBy(r => r.ejecutivo)
                 .ToList();
@@ -164,14 +178,19 @@ namespace SigesTI.Web.Pages.Actividades
         public async Task<IActionResult> OnPostActualizarEquipoAsync([FromBody] EditarEquipoRequest request)
         {
             var equipo = await _context.EquiposRespaldo
+                .Include(e => e.Personal)
                 .Include(e => e.Programaciones)
                 .FirstOrDefaultAsync(e => e.Id == request.Id);
 
             if (equipo == null) return NotFound();
 
+            // antes de cambiar el area, para que el historial guarde la que tenia
+            equipo.CambiarEjecutivo(
+                request.PersonalId > 0 ? request.PersonalId : null,
+                LimpiarEjecutivoManual(request.PersonalId, request.EjecutivoManual),
+                request.AsignadoDesde ?? DateTime.Today);
+
             equipo.Area = request.Area;
-            equipo.PersonalId = request.PersonalId > 0 ? request.PersonalId : null;
-            equipo.EjecutivoManual = LimpiarEjecutivoManual(request.PersonalId, request.EjecutivoManual);
             equipo.Hostname = request.Hostname;
             equipo.DireccionIP = request.DireccionIP;
             equipo.Activo = request.Activo;
@@ -221,6 +240,10 @@ namespace SigesTI.Web.Pages.Actividades
             if (prog == null) return NotFound();
 
             prog.FechaProgramada = request.NuevaFecha;
+
+            // si un respaldo atrasado se pasa a una fecha que viene, le toca a quien tiene el equipo ahora
+            if (prog.Estado != "Realizado" && request.NuevaFecha.Date >= DateTime.Today) prog.QuitarHistorico();
+
             await _context.SaveChangesAsync();
             return new JsonResult(new { success = true });
         }
@@ -242,19 +265,6 @@ namespace SigesTI.Web.Pages.Actividades
             return new JsonResult(new { success = true });
         }
 
-        private static string ObtenerArea(EquipoRespaldo e)
-        {
-            return !string.IsNullOrEmpty(e.Area) ? e.Area : (e.Personal?.Area ?? "Sin Área / General");
-        }
-
-        // primero el de la tabla Personal, si no el escrito a mano, si no "Sin Ejecutivo Asignado"
-        private static string ObtenerNombreEjecutivo(EquipoRespaldo e)
-        {
-            if (e.Personal != null) return e.Personal.Nombre;
-            if (!string.IsNullOrWhiteSpace(e.EjecutivoManual)) return e.EjecutivoManual;
-            return "Sin Ejecutivo Asignado";
-        }
-
         // el nombre a mano solo se guarda si no se eligio a alguien de Personal
         private static string? LimpiarEjecutivoManual(int? personalId, string? ejecutivoManual)
         {
@@ -274,7 +284,7 @@ namespace SigesTI.Web.Pages.Actividades
         private static string CalcularSiguienteRespaldo(EquipoRespaldo e)
         {
             var hoy = DateTime.Today;
-            bool esDesarrollo = ObtenerArea(e).ToLower().Contains("desarrollo");
+            bool esDesarrollo = e.NombreArea.ToLower().Contains("desarrollo");
 
             if (esDesarrollo)
             {
@@ -338,6 +348,8 @@ namespace SigesTI.Web.Pages.Actividades
             public List<ProgramacionDto> Programaciones { get; set; } = new();
         }
 
+        public record EjecutivoHistoricoDto(int Id, string Nombre, string Area);
+
         public class ProgramacionDto
         {
             public int Id { get; set; }
@@ -367,6 +379,9 @@ namespace SigesTI.Web.Pages.Actividades
             public string DireccionIP { get; set; } = string.Empty;
             public bool Activo { get; set; }
             public List<DateTime>? NuevasFechas { get; set; }
+
+            // desde cuando tiene el equipo el nuevo ejecutivo; vacio = hoy
+            public DateTime? AsignadoDesde { get; set; }
         }
 
         public class CambiarEstadoRequest

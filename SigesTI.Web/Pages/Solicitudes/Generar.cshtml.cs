@@ -56,7 +56,7 @@ namespace SigesTI.Web.Pages.Solicitudes
             };
 
             SoporteOptions = _context.Personal
-                .Where(p => p.Area == "Soporte Técnico" || p.Area == "Soporte" || p.Area == "Sistemas")
+                .Where(p => !p.Eliminado && (p.Area == "Soporte Técnico" || p.Area == "Soporte" || p.Area == "Sistemas"))
                 .Select(p => new SelectListItem
                 {
                     Value = p.Nombre,
@@ -92,7 +92,7 @@ namespace SigesTI.Web.Pages.Solicitudes
                 return Error("Escriba la descripción del requisito.");
             }
 
-            var personal = _context.Personal.FirstOrDefault(p => p.Id == NuevaSolicitud.IdPersonal);
+            var personal = _context.Personal.FirstOrDefault(p => p.Id == NuevaSolicitud.IdPersonal && !p.Eliminado);
             if (personal == null)
             {
                 return Error("Seleccione un solicitante válido.");
@@ -146,7 +146,7 @@ namespace SigesTI.Web.Pages.Solicitudes
         public JsonResult OnGetFiltrarPersonal(string area)
         {
             var listaPersonal = _context.Personal
-                .Where(p => p.Area == area)
+                .Where(p => p.Area == area && !p.Eliminado)
                 .Select(p => new
                 {
                     id = p.Id,

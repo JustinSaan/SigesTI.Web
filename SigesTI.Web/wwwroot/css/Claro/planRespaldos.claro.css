@@ -602,6 +602,9 @@
     html[data-tema="claro"] .modal-respaldo-sigest .form-label {
         color: #475569 !important;
     }
+    html[data-tema="claro"] .modal-respaldo-sigest .ayuda-asignado {
+        color: #475569;
+    }
     html[data-tema="claro"] .modal-respaldo-sigest .form-control,
     html[data-tema="claro"] .modal-respaldo-sigest .form-select {
         background-color: #fcfdfe !important;

@@ -53,12 +53,6 @@ namespace SigesTI.Web.Pages.Cuenta
         [BindProperty]
         public UsuarioInput UsuarioForm { get; set; } = new();
 
-        public const int MesesMinimosBitacora = 3;
-
-        public DateTime FechaLimiteDepuracion => DateTime.Today.AddMonths(-MesesMinimosBitacora);
-
-        public DateTime UltimoDiaDepurable => FechaLimiteDepuracion.AddDays(-1);
-
         public async Task OnGetAsync()
         {
             ListaUsuarios = await _context.UsuariosSistema
@@ -461,16 +455,16 @@ namespace SigesTI.Web.Pages.Cuenta
                     return RedirectToPage();
                 }
 
-                DateTime hastaReal = hasta.Value.Date < UltimoDiaDepurable ? hasta.Value.Date : UltimoDiaDepurable;
-
                 string rango = desde.HasValue
-                    ? $"del {desde.Value:dd/MM/yyyy} al {hastaReal:dd/MM/yyyy}"
-                    : $"hasta el {hastaReal:dd/MM/yyyy}";
+                    ? $"del {desde.Value:dd/MM/yyyy} al {hasta.Value:dd/MM/yyyy}"
+                    : $"hasta el {hasta.Value:dd/MM/yyyy}";
 
                 await RegistrarBitacora("Depuración", $"Depuró {eliminados} registros de la bitácora {rango}");
                 await _context.SaveChangesAsync();
 
-                TempData["Exito"] = $"Se eliminaron {eliminados} registros de la bitácora.";
+                TempData["Exito"] = eliminados == 1
+                    ? "Se eliminó 1 registro de la bitácora."
+                    : $"Se eliminaron {eliminados} registros de la bitácora.";
             }
             catch (Exception ex)
             {
@@ -481,16 +475,10 @@ namespace SigesTI.Web.Pages.Cuenta
             return RedirectToPage();
         }
 
-        // lo de los ultimos 3 meses nunca se borra
+        // incluye completo el dia final
         private IQueryable<BitacoraUsuario> ConsultaDepuracion(DateTime? desde, DateTime hasta)
         {
             DateTime fin = hasta.Date.AddDays(1);
-
-            if (fin > FechaLimiteDepuracion)
-            {
-                fin = FechaLimiteDepuracion;
-            }
-
             var consulta = _context.BitacoraUsuarios.Where(b => b.FechaHora < fin);
 
             if (desde.HasValue)

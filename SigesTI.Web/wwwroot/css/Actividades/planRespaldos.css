@@ -1057,6 +1057,12 @@ tr.fila-inactiva:hover td {
     margin-bottom: 4px !important;
 }
 
+.modal-respaldo-sigest .ayuda-asignado {
+    color: #94a3b8;
+    font-size: 0.75rem;
+    margin-top: 4px;
+}
+
 .modal-respaldo-sigest .form-control,
 .modal-respaldo-sigest .form-select {
     background-color: #0b132b !important;

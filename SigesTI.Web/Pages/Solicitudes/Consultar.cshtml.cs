@@ -85,12 +85,14 @@ namespace SigesTI.Web.Pages.Solicitudes
                 new SelectListItem { Value = "Cobranza", Text = "Cobranza" }
             };
 
+            // los eliminados siguen en el filtro si tienen solicitudes
             ListaPersonalFiltro = _context.Personal
-                .Select(p => new SelectListItem { Value = p.Id.ToString(), Text = p.Nombre })
+                .Where(p => !p.Eliminado || _context.Solicitudes.Any(s => s.IdPersonal == p.Id))
+                .Select(p => new SelectListItem { Value = p.Id.ToString(), Text = p.Eliminado ? p.Nombre + " (eliminado)" : p.Nombre })
                 .ToList();
 
             SoporteOptions = _context.Personal
-                .Where(p => p.Area == "Soporte Técnico" || p.Area == "Soporte" || p.Area == "Sistemas")
+                .Where(p => !p.Eliminado && (p.Area == "Soporte Técnico" || p.Area == "Soporte" || p.Area == "Sistemas"))
                 .Select(p => new SelectListItem { Value = p.Nombre, Text = p.Nombre })
                 .ToList();
 
@@ -108,17 +110,13 @@ namespace SigesTI.Web.Pages.Solicitudes
                 .ToList();
         }
 
-        public JsonResult OnGetDetalleSolicitud(int id)
+        public async Task<JsonResult> OnGetDetalleSolicitudAsync(int id)
         {
             var sol = _context.Solicitudes
                 .Include(s => s.Personal)
                 .FirstOrDefault(s => s.IdSolicitud == id);
 
             if (sol == null) return new JsonResult(null);
-
-            string? areaNombre = sol.Personal?.Area;
-            var jefe = _context.Personal
-                .FirstOrDefault(p => p.Area == areaNombre && p.EsResponsable);
 
             // las fechas viejas guardadas como 1900 no cuentan como entrega
             bool tieneEntrega = sol.Estatus == EstatusSolicitud.Resuelto
@@ -135,7 +133,7 @@ namespace SigesTI.Web.Pages.Solicitudes
                 idPersonal = sol.IdPersonal,
                 puesto = sol.PuestoSolicitante ?? "",
                 correo = sol.CorreoSolicitante ?? "",
-                responsableArea = jefe?.Nombre ?? "Sin jefe asignado",
+                responsableArea = await NotificacionesService.NombreResponsable(_context, sol),
                 impresoraConfigurada = sol.TieneImpresoraConfigurada ?? "No",
                 detalleImpresora = sol.DetalleImpresora ?? "",
                 reqSistemas = sol.ReqSistemas,
@@ -197,7 +195,7 @@ namespace SigesTI.Web.Pages.Solicitudes
 
             if (modelo.IdPersonal > 0 && modelo.IdPersonal != sol.IdPersonal)
             {
-                if (!_context.Personal.Any(p => p.Id == modelo.IdPersonal))
+                if (!_context.Personal.Any(p => p.Id == modelo.IdPersonal && !p.Eliminado))
                 {
                     return Error("Seleccione un solicitante válido.");
                 }
@@ -321,16 +319,17 @@ namespace SigesTI.Web.Pages.Solicitudes
             return new JsonResult(new { success = true });
         }
 
-        public JsonResult OnGetFiltrarPersonal(string area)
+        // incluir: solicitante de la solicitud abierta, aunque ya se haya eliminado
+        public JsonResult OnGetFiltrarPersonal(string area, int incluir = 0)
         {
             var listaPersonal = _context.Personal
-                .Where(p => p.Area == area)
+                .Where(p => p.Area == area && (!p.Eliminado || p.Id == incluir))
                 .Select(p => new {
                     id = p.Id,
                     nombre = p.Nombre,
                     correo = p.Correo,
                     puesto = p.Puesto,
-                    esResponsable = p.EsResponsable
+                    esResponsable = p.EsResponsable && !p.Eliminado
                 }).ToList();
 
             return new JsonResult(listaPersonal);

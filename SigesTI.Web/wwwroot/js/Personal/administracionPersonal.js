@@ -95,7 +95,7 @@ function eliminarPersonal(boton) {
     mostrarConfirmacion({
         icono: 'warning',
         titulo: '¿Eliminar personal?',
-        mensaje: `¿Estás seguro de eliminar a <b>${escaparHtml(fila.dataset.nombre)}</b>? Esta acción no se puede deshacer.`,
+        mensaje: `¿Estás seguro de eliminar a <b>${escaparHtml(fila.dataset.nombre)}</b>? Su nombre se conserva en lo que ya hizo y los equipos de respaldo que tenga quedan sin ejecutivo.`,
         textoConfirmar: 'Sí, eliminar',
         alConfirmar: async function () {
             try {

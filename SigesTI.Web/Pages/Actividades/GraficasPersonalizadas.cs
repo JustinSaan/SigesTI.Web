@@ -86,8 +86,8 @@ namespace SigesTI.Web.Pages.Actividades
                         .Where(p => p.FechaProgramada >= desde && p.FechaProgramada < hasta).ToListAsync();
 
                     return respaldos.Select(p => Registro(p.FechaProgramada,
-                        ("Equipo", p.EquipoRespaldo?.Hostname), ("Area", p.EquipoRespaldo?.Area),
-                        ("Ejecutivo", p.EquipoRespaldo?.Personal?.Nombre ?? p.EquipoRespaldo?.EjecutivoManual), ("Estado", p.Estado))).ToList();
+                        ("Equipo", p.EquipoRespaldo?.Hostname), ("Area", p.AreaHistorica ?? p.EquipoRespaldo?.Area),
+                        ("Ejecutivo", p.EjecutivoHistorico ?? p.EquipoRespaldo?.Personal?.Nombre ?? p.EquipoRespaldo?.EjecutivoManual), ("Estado", p.Estado))).ToList();
                 }),
 
             new("campana", "Campaña de renovación", "Clientes", Campos(

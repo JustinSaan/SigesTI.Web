@@ -145,11 +145,7 @@ namespace SigesTI.Web.Pages.Solicitudes
                 }
             }
 
-            string? area = sol.Personal?.Area;
-            ResponsableArea = await _context.Personal
-                .Where(p => p.Area == area && p.EsResponsable)
-                .Select(p => p.Nombre)
-                .FirstOrDefaultAsync() ?? "Sin jefe asignado";
+            ResponsableArea = await NotificacionesService.NombreResponsable(_context, sol);
 
             string? areaEjecutivo = await _context.Personal
                 .Where(p => p.Nombre == sol.EjecutivoAsignado)

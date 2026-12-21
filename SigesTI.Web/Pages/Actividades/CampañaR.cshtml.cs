@@ -87,13 +87,22 @@ namespace SigesTI.Web.Pages
                     .ToListAsync();
 
                 CalcularMetricas(Detalles);
+
+                // los eliminados que tienen clientes en esta campaña siguen en los combos
+                var asignados = Detalles.Select(d => d.EjecutivoAsignado).Distinct().ToList();
+                var eliminados = await _context.Personal
+                    .Where(p => p.Eliminado && asignados.Contains(p.Nombre))
+                    .Select(p => p.Nombre)
+                    .ToListAsync();
+
+                EjecutivosSoporte = EjecutivosSoporte.Union(eliminados).ToList();
             }
         }
 
         private async Task<List<string>> ObtenerEjecutivosSoporteAsync()
         {
             return await _context.Personal
-                .Where(p => p.Area == "Soporte Técnico" || p.Area == "Soporte Tecnico")
+                .Where(p => !p.Eliminado && (p.Area == "Soporte Técnico" || p.Area == "Soporte Tecnico"))
                 .Select(p => p.Nombre)
                 .ToListAsync();
         }

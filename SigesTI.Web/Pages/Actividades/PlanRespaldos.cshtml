@@ -313,7 +313,7 @@
                             <div class="mer-tarjeta-titulo"><i class="bi bi-laptop"></i> Datos del Equipo</div>
                             <div class="mb-3">
                                 <label class="form-label">Área</label>
-                                <select class="form-select" id="selectAreaEditar" onchange="cargarEjecutivos('Editar')">
+                                <select class="form-select" id="selectAreaEditar" onchange="cargarEjecutivos('Editar').then(alternarAsignadoDesde)">
                                     <option value="">Sin Área / General</option>
                                     @foreach (var area in Model.Areas)
                                     {
@@ -323,11 +323,17 @@
                             </div>
                             <div class="mb-3">
                                 <label class="form-label">Ejecutivo</label>
-                                <select class="form-select" id="selectEjecutivoEditar" onchange="alternarEjecutivoManual('Editar')">
+                                <select class="form-select" id="selectEjecutivoEditar" onchange="alternarEjecutivoManual('Editar'); alternarAsignadoDesde()">
                                     <option value="">Sin Ejecutivo Asignado</option>
                                 </select>
                                 @* solo aparece con "Otro", este nombre no se guarda en Personal *@
                                 <input type="text" class="form-control mt-2 d-none" id="txtEjecutivoManualEditar" maxlength="150" placeholder="Nombre del ejecutivo" />
+                                @* solo aparece al elegir a otro ejecutivo *@
+                                <div class="mt-2 d-none" id="divAsignadoDesde">
+                                    <label class="form-label" for="txtAsignadoDesde">Tiene el equipo desde</label>
+                                    <input type="date" class="form-control" id="txtAsignadoDesde" />
+                                    <div class="ayuda-asignado">Los respaldos anteriores a esta fecha conservan el nombre de quien lo tenía.</div>
+                                </div>
                             </div>
                             <div class="row g-2">
                                 <div class="col-6 mb-3">
@@ -463,7 +469,7 @@
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Ejecutivo</label>
-                            <select class="form-select" id="filtroConsultaEjecutivo">
+                            <select class="form-select" id="filtroConsultaEjecutivo" data-historicos="@System.Text.Json.JsonSerializer.Serialize(Model.EjecutivosHistoricos)">
                                 <option value="">-- Todos los Ejecutivos --</option>
                             </select>
                         </div>

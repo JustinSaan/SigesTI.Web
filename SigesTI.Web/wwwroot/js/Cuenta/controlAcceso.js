@@ -332,7 +332,12 @@ function descargarPdfBitacora() {
     window.location.href = "/Cuenta/ReporteBitacora?" + filtros.toString();
 }
 
+let conteoDepuracionActual = 0;
+
 async function actualizarConteoDepuracion() {
+    // si cambian la fecha mientras se cuenta, la respuesta anterior ya no sirve
+    const numeroConteo = ++conteoDepuracionActual;
+
     const desde = document.getElementById("depurarDesde").value;
     const hasta = document.getElementById("depurarHasta").value;
     const conteo = document.getElementById("conteoDepuracion");
@@ -360,12 +365,14 @@ async function actualizarConteoDepuracion() {
         const parametros = new URLSearchParams({ handler: "ContarDepuracion", desde: desde, hasta: hasta });
         const respuesta = await fetch("?" + parametros.toString());
         const datos = await respuesta.json();
+        if (numeroConteo !== conteoDepuracionActual) return;
 
         conteo.textContent = datos.total.toLocaleString("es-MX");
         texto.textContent = datos.total === 1 ? "registro se eliminará" : "registros se eliminarán";
         boton.disabled = datos.total === 0;
         boton.dataset.total = datos.total;
     } catch {
+        if (numeroConteo !== conteoDepuracionActual) return;
         conteo.textContent = "—";
         texto.textContent = "no se pudo calcular, intenta de nuevo";
     }
@@ -373,11 +380,21 @@ async function actualizarConteoDepuracion() {
 
 function confirmarDepuracion() {
     const total = parseInt(document.getElementById("btnConfirmarDepuracion").dataset.total, 10);
+    const enTexto = fecha => fecha.split("-").reverse().join("/");
+    const desde = document.getElementById("depurarDesde").value;
+    const hasta = document.getElementById("depurarHasta").value;
+
+    const cantidad = total === 1
+        ? "Se eliminará <b>1</b> registro"
+        : "Se eliminarán <b>" + total.toLocaleString("es-MX") + "</b> registros";
+    const rango = desde
+        ? "del <b>" + enTexto(desde) + "</b> al <b>" + enTexto(hasta) + "</b>"
+        : "desde el primero hasta el <b>" + enTexto(hasta) + "</b>";
 
     mostrarConfirmacion({
         icono: "warning",
         titulo: "¿Eliminar registros?",
-        mensaje: "Se eliminarán <b>" + total.toLocaleString("es-MX") + "</b> registros de la bitácora.<br><br>Esta acción no se puede deshacer.",
+        mensaje: cantidad + " de la bitácora, " + rango + ".<br><br>Esta acción no se puede deshacer.",
         textoConfirmar: "Sí, eliminar",
         textoCancelar: "Cancelar",
         alConfirmar: function () {

@@ -167,7 +167,9 @@
 }
 
 <link rel="stylesheet" href="~/lib/tom-select/dist/css/tom-select.bootstrap5.min.css" />
+<link rel="stylesheet" href="~/lib/quill/dist/quill.snow.css" />
 <link rel="stylesheet" href="~/css/Actividades/reporte-tickets.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/Actividades/puntos-relevantes.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/Claro/reporte-tickets.claro.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/Reportes/reporte-encabezado.css" asp-append-version="true" />
 <partial name="_ColoresSistemas" model="Model.Sistemas" />
@@ -414,7 +416,23 @@
                     <i class="bi bi-card-text me-2"></i>Puntos Relevantes del Día
                 </div>
                 <div class="p-3">
-                    <textarea id="txtPuntosRelevantes" class="form-control" rows="8" placeholder="Escribe un breve resumen de cada uno de los tickets atendidos hoy..."></textarea>
+                    <div class="editor-puntos">
+                        <div id="barraPuntosRelevantes">
+                            <span class="ql-formats">
+                                <button type="button" class="ql-bold" title="Negritas (Ctrl+B)" aria-label="Negritas"></button>
+                                <button type="button" class="ql-italic" title="Cursiva (Ctrl+I)" aria-label="Cursiva"></button>
+                                <button type="button" class="ql-underline" title="Subrayado (Ctrl+U)" aria-label="Subrayado"></button>
+                            </span>
+                            <span class="ql-formats">
+                                <button type="button" class="ql-list" value="bullet" title="Viñetas" aria-label="Viñetas"></button>
+                                <button type="button" class="ql-list" value="ordered" title="Lista numerada" aria-label="Lista numerada"></button>
+                            </span>
+                            <span class="ql-formats">
+                                <button type="button" class="ql-clean" title="Borrar formato" aria-label="Borrar formato"></button>
+                            </span>
+                        </div>
+                        <div id="editorPuntosRelevantes" data-placeholder="Escribe un breve resumen de cada uno de los tickets atendidos hoy..."></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1196,6 +1214,7 @@
         <script src="~/lib/chart.js/dist/chart.umd.js"></script>
         <script src="~/lib/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.min.js"></script>
         <script src="~/lib/tom-select/dist/js/tom-select.complete.min.js"></script>
+        <script src="~/lib/quill/dist/quill.js"></script>
 
         <script>
                 const rolUsuario = "@(HttpContext.Session.GetString("Rol") ?? "")";
@@ -1212,5 +1231,6 @@
                 const dataCerradosAtrasados = @Json.Serialize(concentradoSistemas.Select(s => s.CerradosAtrasados));
                 const dataEnCurso = @Json.Serialize(concentradoSistemas.Select(s => s.EnCurso));
         </script>
+    <script src="~/js/Actividades/puntos-relevantes.js" asp-append-version="true"></script>
     <script src="~/js/Actividades/reporte-tickets.js" asp-append-version="true"></script>
 }

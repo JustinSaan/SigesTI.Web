@@ -33,6 +33,7 @@ namespace SigesTI.Web.Pages.Personal
         {
             ListaPersonal = await _context.Personal
                 .AsNoTracking()
+                .Where(p => !p.Eliminado)
                 .OrderBy(p => p.Orden)
                 .ToListAsync();
 
@@ -88,7 +89,7 @@ namespace SigesTI.Web.Pages.Personal
                 }
 
                 var ligadoA = await _context.Personal
-                    .Where(p => p.IdUsuario == dto.IdUsuario && p.Id != dto.Id)
+                    .Where(p => p.IdUsuario == dto.IdUsuario && p.Id != dto.Id && !p.Eliminado)
                     .Select(p => p.Nombre)
                     .FirstOrDefaultAsync();
 
@@ -109,7 +110,7 @@ namespace SigesTI.Web.Pages.Personal
             else
             {
                 persona = await _context.Personal.FindAsync(dto.Id);
-                if (persona == null)
+                if (persona == null || persona.Eliminado)
                 {
                     return new JsonResult(new { success = false, message = "La persona ya no existe." });
                 }
@@ -119,7 +120,7 @@ namespace SigesTI.Web.Pages.Personal
             if (dto.EsResponsable)
             {
                 var responsablesAnteriores = await _context.Personal
-                    .Where(p => p.Area == dto.Area && p.EsResponsable && p.Id != dto.Id)
+                    .Where(p => p.Area == dto.Area && p.EsResponsable && p.Id != dto.Id && !p.Eliminado)
                     .ToListAsync();
 
                 foreach (var r in responsablesAnteriores)
@@ -141,31 +142,113 @@ namespace SigesTI.Web.Pages.Personal
             return new JsonResult(new { success = true });
         }
 
+        // No se borra el registro: se oculta para que su nombre siga en lo que ya hizo
         [Permiso(Accion.Eliminar)]
         public async Task<IActionResult> OnPostEliminarAsync(int id)
         {
             var persona = await _context.Personal.FindAsync(id);
-            if (persona == null)
+            if (persona == null || persona.Eliminado)
             {
                 return new JsonResult(new { success = false, message = "La persona ya no existe." });
             }
 
-            bool tieneTareas = await _context.TareasProgramadas.AnyAsync(t => t.PersonaAsignadaId == id);
-            bool tieneSolicitudes = await _context.Solicitudes.AnyAsync(s => s.IdPersonal == id);
-            bool tieneEquipos = await _context.EquiposRespaldo.AnyAsync(e => e.PersonalId == id);
-
-            if (tieneTareas || tieneSolicitudes || tieneEquipos)
+            string? pendientes = await DescribirPendientesAsync(persona);
+            if (pendientes != null)
             {
                 return new JsonResult(new
                 {
                     success = false,
-                    message = "No se puede eliminar porque tiene tareas, solicitudes o equipos de respaldo asignados. Puedes marcarla como Inactiva."
+                    message = $"Todavía tiene pendientes: {pendientes}. Termínalos o asígnalos a otra persona y vuelve a intentarlo."
                 });
             }
 
-            _context.Personal.Remove(persona);
+            // sus equipos quedan sin ejecutivo; los respaldos anteriores conservan su nombre
+            var equipos = await _context.EquiposRespaldo
+                .Include(e => e.Personal)
+                .Include(e => e.Programaciones)
+                .Where(e => e.PersonalId == id)
+                .ToListAsync();
+
+            foreach (var equipo in equipos)
+            {
+                if (string.IsNullOrEmpty(equipo.Area)) equipo.Area = persona.Area;
+                equipo.CambiarEjecutivo(null, null, DateTime.Today);
+            }
+
+            if (persona.EsResponsable)
+            {
+                await ConservarResponsableAsync(persona);
+            }
+
+            persona.Eliminado = true;
+            persona.FechaEliminado = DateTime.Now;
+            persona.Activo = false;
+            persona.PuedeAutorizar = false;
+            persona.IdUsuario = null;
+
             await _context.SaveChangesAsync();
             return new JsonResult(new { success = true });
+        }
+
+        // Solo cuenta lo que sigue abierto; lo terminado es historial y no impide eliminar
+        private async Task<string?> DescribirPendientesAsync(Models.Personal persona)
+        {
+            var tareas = await _context.TareasProgramadas
+                .Where(t => t.PersonaAsignadaId == persona.Id && t.Estatus != "Resuelta")
+                .OrderBy(t => t.Id)
+                .Select(t => t.Tarea)
+                .ToListAsync();
+
+            var folios = await _context.Solicitudes
+                .Where(s => s.Estatus != Models.EstatusSolicitud.Resuelto &&
+                            (s.IdPersonal == persona.Id ||
+                             s.EjecutivoAsignado == persona.Nombre ||
+                             (s.Estatus == Models.EstatusSolicitud.PorAutorizar && s.AutorizaAdmin == persona.Nombre)))
+                .OrderBy(s => s.IdSolicitud)
+                .Select(s => s.IdSolicitud)
+                .ToListAsync();
+
+            var partes = new List<string>();
+
+            if (tareas.Count > 0)
+            {
+                partes.Add((tareas.Count == 1 ? "1 tarea sin resolver" : $"{tareas.Count} tareas sin resolver") +
+                           $" ({string.Join(", ", tareas.Take(3))}{(tareas.Count > 3 ? "…" : "")})");
+            }
+
+            if (folios.Count > 0)
+            {
+                partes.Add((folios.Count == 1 ? "1 solicitud sin resolver" : $"{folios.Count} solicitudes sin resolver") +
+                           $" ({string.Join(", ", folios.Take(5).Select(f => $"#{f:D4}"))}{(folios.Count > 5 ? "…" : "")})");
+            }
+
+            return partes.Count > 0 ? string.Join(" y ", partes) : null;
+        }
+
+        // Las solicitudes que ya firmó o que se resolvieron con esta persona como responsable del área
+        // conservan su nombre en el formato; las demás toman al nuevo responsable
+        private async Task ConservarResponsableAsync(Models.Personal persona)
+        {
+            var solicitudes = await _context.Solicitudes
+                .Where(s => s.Personal != null && s.Personal.Area == persona.Area)
+                .ToListAsync();
+
+            foreach (var s in solicitudes)
+            {
+                bool cerrada = s.FirmaResponsable != null || s.Estatus == Models.EstatusSolicitud.Resuelto;
+
+                if (!cerrada)
+                {
+                    if (s.ResponsableArea == persona.Nombre) s.ResponsableArea = null;
+                    continue;
+                }
+
+                // si ya guarda a otro responsable eliminado, ese es el que estaba entonces
+                if (!await NotificacionesService.FueResponsableEliminado(_context, s.ResponsableArea, persona.Area))
+                {
+                    s.ResponsableArea = persona.Nombre;
+                }
+            }
         }
 
         [Permiso(Accion.Editar)]
