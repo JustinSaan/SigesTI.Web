@@ -116,7 +116,7 @@ namespace SigesTI.Web.Pages.Actividades
                             fila.RelativeItem().Element(c => Panel(c, "Comparativa mensual", ind.TotalTickets, AltoGraficaHoja1,
                                 g => Grafica(g, ind.TotalTickets, (an, al) => GraficasSvg.Columnas(an, al, ind.MesesComparativa, modelo.SeriesMensuales, ind.TituloComparativa), "Sin tickets en el período")));
                             fila.RelativeItem().Element(c => Panel(c, "Tiempo promedio de resolución", ind.TotalCerrados, AltoGraficaHoja1,
-                                g => Grafica(g, ind.TotalCerrados, (an, al) => GraficasSvg.Promedio(an, al, modelo.PromedioResolucion, "días promedio", modelo.DetalleResolucion, modelo.PartesResolucion, ColorEnTiempo), "Sin tickets cerrados en el período")));
+                                g => Grafica(g, ind.TotalCerrados, (an, al) => GraficasSvg.Promedio(an, al, modelo.PromedioResolucion, modelo.EtiquetaResolucion, modelo.DetalleResolucion, modelo.PartesResolucion, ColorEnTiempo), "Sin tickets cerrados en el período")));
                         });
 
                         // graficas personalizadas activas: cuatro por hoja, de dos en dos
@@ -208,14 +208,8 @@ namespace SigesTI.Web.Pages.Actividades
 
                 Tarjeta(fila, "TIEMPO PROMEDIO DE RESOLUCIÓN", $"{modelo.PromedioResolucion} {modelo.UnidadResolucion}", Cian, IconoTiempo, datos =>
                 {
-                    datos.Item().AlignCenter().Text($"Mismo día {Numero(modelo.PorcentajeMismoDia)}%  ·  Más de 3 días {modelo.CerradosTardados}")
+                    datos.Item().AlignCenter().Text($"Mismo día: {modelo.TextoMismoDia}")
                         .FontSize(7.5f).FontColor(TextoSuave);
-                    // datos.Item().PaddingTop(2).Text($"Calculado con {modelo.CerradosCalculados} tickets cerrados").AlignCenter().FontSize(7.5f).SemiBold().FontColor(Cian);
-                    if (modelo.PromedioConTardados != "")
-                    {
-                        datos.Item().PaddingTop(2).Text($"Con los de más de 7 días: {modelo.PromedioConTardados}")
-                            .AlignCenter().FontSize(7.5f).FontColor(TextoSuave);
-                    }
                 });
             });
         }

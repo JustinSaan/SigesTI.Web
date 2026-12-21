@@ -1,0 +1,142 @@
+/* ==========================================================================
+   COMBOS (<select>) CON EL MISMO DISEÑO QUE LOS DEL MODAL "NUEVO TICKET"
+
+   Se usa el select personalizable del navegador (appearance: base-select):
+   el <select> sigue siendo el mismo para el código (value, onchange, opciones
+   que se cargan por JS), solo cambia cómo se ve la lista desplegable.
+   Si el navegador todavía no lo soporta, se queda la lista normal.
+
+   El "#_" dentro de :not() no existe en la página: solo sube la prioridad
+   para que este diseño le gane a los estilos de opciones de cada pantalla.
+   Los combos de Tom Select (.tomselected) ya tienen su propio diseño.
+   ========================================================================== */
+
+@supports (appearance: base-select) {
+
+    select:not([multiple], [size], .tomselected, #_),
+    select:not([multiple], [size], .tomselected, #_)::picker(select) {
+        appearance: base-select !important;
+    }
+
+    /* los .form-select ocupan todo el ancho, como antes */
+    select.form-select:not([multiple], [size], .tomselected, #_) {
+        display: flex;
+        align-items: center;
+    }
+
+    select.text-center:not([multiple], [size], .tomselected, #_) {
+        justify-content: center;
+    }
+
+    /* flechita: los que ya dibujan la suya no llevan la del navegador */
+    select:not([multiple], [size], .tomselected, #_)::picker-icon {
+        margin-inline-start: auto;
+        padding-inline-start: 8px;
+        color: #94a3b8;
+        transition: rotate 0.2s ease;
+    }
+
+    select:not([multiple], [size], .tomselected, #_):open::picker-icon {
+        rotate: 180deg;
+    }
+
+    select.form-select:not([multiple], [size], .tomselected, #_)::picker-icon,
+    select.select-campana-custom:not([multiple], [size], .tomselected, #_)::picker-icon {
+        display: none;
+    }
+
+    /* lista desplegable */
+    select:not([multiple], [size], .tomselected, #_)::picker(select) {
+        margin-block: 4px;
+        padding: 0;
+        max-height: 240px;
+        overflow-y: auto;
+        background: #0f172a;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 10px;
+        color: #e2e8f0;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+        scrollbar-width: thin;
+        scrollbar-color: #334155 #0f172a;
+    }
+
+    select:not([multiple], [size], .tomselected, #_) option {
+        min-height: 0;
+        padding: 7px 12px !important;
+        font-size: 0.85rem;
+        font-weight: 400;
+        text-align: left;
+        background: transparent !important;
+        border: none;
+        outline: none;
+        cursor: pointer;
+    }
+
+        /* las opciones con color propio (ej. estatus) lo conservan */
+        select:not([multiple], [size], .tomselected, #_) option:not([class*="text-"]) {
+            color: #e2e8f0 !important;
+        }
+
+        select:not([multiple], [size], .tomselected, #_) option:checked {
+            background: rgba(56, 189, 248, 0.1) !important;
+        }
+
+            select:not([multiple], [size], .tomselected, #_) option:checked:not([class*="text-"]) {
+                color: #7dd3fc !important;
+            }
+
+        select:not([multiple], [size], .tomselected, #_) option:hover,
+        select:not([multiple], [size], .tomselected, #_) option:focus-visible {
+            background: rgba(56, 189, 248, 0.18) !important;
+        }
+
+            select:not([multiple], [size], .tomselected, #_) option:hover:not([class*="text-"]),
+            select:not([multiple], [size], .tomselected, #_) option:focus-visible:not([class*="text-"]) {
+                color: #ffffff !important;
+            }
+
+        select:not([multiple], [size], .tomselected, #_) option:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        select:not([multiple], [size], .tomselected, #_) option::checkmark {
+            display: none;
+        }
+
+    select:not([multiple], [size], .tomselected, #_) optgroup {
+        padding-top: 4px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #94a3b8;
+    }
+
+    /* ---------- tema claro ---------- */
+    html[data-tema="claro"] select:not([multiple], [size], .tomselected, #_)::picker-icon {
+        color: #475569;
+    }
+
+    html[data-tema="claro"] select:not([multiple], [size], .tomselected, #_)::picker(select) {
+        background: #fbfcfe;
+        color: #3f5879;
+        box-shadow: 0 12px 30px rgba(15, 23, 41, 0.17);
+        scrollbar-color: #7dd3fc #fbfcfe;
+    }
+
+    html[data-tema="claro"] select:not([multiple], [size], .tomselected, #_) option:not([class*="text-"]) {
+        color: #3f5879 !important;
+    }
+
+    html[data-tema="claro"] select:not([multiple], [size], .tomselected, #_) option:checked:not([class*="text-"]) {
+        color: #0369a1 !important;
+    }
+
+    html[data-tema="claro"] select:not([multiple], [size], .tomselected, #_) option:hover:not([class*="text-"]),
+    html[data-tema="claro"] select:not([multiple], [size], .tomselected, #_) option:focus-visible:not([class*="text-"]) {
+        color: #0f172a !important;
+    }
+
+    html[data-tema="claro"] select:not([multiple], [size], .tomselected, #_) optgroup {
+        color: #475569;
+    }
+}

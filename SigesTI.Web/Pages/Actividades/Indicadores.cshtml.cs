@@ -119,41 +119,38 @@ namespace SigesTI.Web.Pages.Actividades
             .Select(r => new ParteGrafica(r.Nombre, Indicadores.ResolucionPorRango.GetValueOrDefault(r.Nombre), r.Color))
             .ToList();
 
-        // promedio sin los de mas de 7 dias, con guion si todos tardaron mas
-        public string PromedioResolucion => Indicadores.CerradosEnPromedio == 0 && Indicadores.TotalCerrados > 0
-            ? "—"
-            : Decimal(Indicadores.PromedioResolucionDias);
+        // los dias se muestran en enteros; menos de medio dia se muestra como "<1"
+        private static string DiasEnteros(double dias)
+        {
+            int enteros = (int)Math.Round(dias, MidpointRounding.AwayFromZero);
+            return enteros == 0 ? "<1" : enteros.ToString();
+        }
 
-        public string UnidadResolucion => Indicadores.PromedioResolucionDias == 1 ? "día" : "días";
+        private static string UnidadDias(string dias) => dias == "1" || dias == "<1" ? "día" : "días";
 
-        // promedio de todos los cerrados, vacio si ninguno paso de 7 dias
-        public string PromedioConTardados => Indicadores.CerradosEnPromedio == Indicadores.TotalCerrados
-            ? ""
-            : $"{Decimal(Indicadores.PromedioTotalDias)} {(Indicadores.PromedioTotalDias == 1 ? "día" : "días")}";
+        // promedio solo de los resueltos en 7 dias o menos, en dias enteros; guion si todos tardaron mas
+        public string PromedioResolucion => Indicadores.CerradosEnPromedio == 0 ? "—" : DiasEnteros(Indicadores.PromedioResolucionDias);
 
-        // "27 de 31" si se quitaron los de mas de 7 dias
-        public string CerradosCalculados => Indicadores.CerradosEnPromedio == Indicadores.TotalCerrados
-            ? Indicadores.TotalCerrados.ToString()
-            : $"{Indicadores.CerradosEnPromedio} de {Indicadores.TotalCerrados}";
+        public string UnidadResolucion => UnidadDias(PromedioResolucion);
 
-        private static string Decimal(double valor) => valor.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+        // texto bajo la cifra grande de la grafica: "días en promedio"
+        public string EtiquetaResolucion => $"{UnidadResolucion} en promedio";
 
-        // los que tardaron mas de 3 dias, para la tarjeta
-        public int CerradosTardados => Indicadores.ResolucionPorRango.GetValueOrDefault("4 a 7 días") + Indicadores.ResolucionPorRango.GetValueOrDefault("Más de 7 días");
+        // porcentaje del mismo dia sin decimales
+        public int PorcentajeMismoDia => (int)Math.Round(Indicadores.TotalCerrados > 0 ? Indicadores.CerradosEnTiempo * 100.0 / Indicadores.TotalCerrados : 0, MidpointRounding.AwayFromZero);
 
-        public double PorcentajeMismoDia => Porcentaje(Indicadores.CerradosEnTiempo, Indicadores.TotalCerrados);
+        // "18 de 26 (69%)"
+        public string TextoMismoDia => $"{Indicadores.CerradosEnTiempo} de {Indicadores.TotalCerrados} ({PorcentajeMismoDia}%)";
 
         public List<string> DetalleResolucion
         {
             get
             {
-                var lineas = new List<string>
+                return new List<string>
                 {
-                    // $"{CerradosCalculados} {(Indicadores.TotalCerrados == 1 ? "ticket cerrado" : "tickets cerrados")}",
-                    $"{PorcentajeMismoDia}% el mismo día"
+                    $"{Indicadores.CerradosEnTiempo} de {Indicadores.TotalCerrados} tickets",
+                    $"resueltos el mismo día ({PorcentajeMismoDia}%)"
                 };
-                if (PromedioConTardados != "") lineas.AddRange(new[] { "Con los de más de 7 días:", PromedioConTardados });
-                return lineas;
             }
         }
 
@@ -367,8 +364,9 @@ namespace SigesTI.Web.Pages.Actividades
 
             var enPromedio = cerrados.Where(c => c.Dias <= MaximoDiasPromedio).ToList();
             Indicadores.CerradosEnPromedio = enPromedio.Count;
-            Indicadores.PromedioResolucionDias = enPromedio.Any() ? Math.Round(enPromedio.Average(c => c.Dias), 1) : 0;
-            Indicadores.PromedioTotalDias = cerrados.Any() ? Math.Round(cerrados.Average(c => c.Dias), 1) : 0;
+            // sin redondear aqui, la pantalla los muestra en dias enteros
+            Indicadores.PromedioResolucionDias = enPromedio.Any() ? enPromedio.Average(c => c.Dias) : 0;
+            Indicadores.PromedioTotalDias = cerrados.Any() ? cerrados.Average(c => c.Dias) : 0;
 
             var porRango = cerrados.GroupBy(c => RangosResolucion.First(r => c.Dias <= r.Hasta).Nombre).ToList();
             Indicadores.ResolucionPorRango = porRango.ToDictionary(g => g.Key, g => g.Count());

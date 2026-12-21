@@ -186,13 +186,7 @@
             </div>
             <div class="ind-kpi-valor">@Model.PromedioResolucion<small> @Model.UnidadResolucion</small></div>
             <div class="ind-kpi-detalle ind-kpi-desglose">
-                <span><i class="bi bi-check2-all"></i> Mismo día: <strong>@Model.PorcentajeMismoDia%</strong></span>
-                <span><i class="bi bi-exclamation-triangle"></i> Más de 3 días: <strong>@Model.CerradosTardados</strong></span>
-                @* <span><i class="bi bi-ticket-detailed"></i> Calculado con <strong>@Model.CerradosCalculados</strong> tickets cerrados</span> *@
-                @if (Model.PromedioConTardados != "")
-                {
-                    <span><i class="bi bi-hourglass-split"></i> Con los de más de 7 días: <strong>@Model.PromedioConTardados</strong></span>
-                }
+                <span><i class="bi bi-check2-all"></i> Mismo día: <strong>@Model.TextoMismoDia</strong></span>
             </div>
         </article>
     </section>
@@ -234,7 +228,7 @@
                     <input type="month" id="CompararCon" name="CompararCon" form="formFiltros" value="@Model.CompararCon" />
                 </label>);
             Panel("bi-stopwatch", "Tiempo promedio de resolución", ind.TotalCerrados, ind.TotalCerrados > 0,
-                () => GraficasSvg.Promedio(AnchoGrafica, AltoGrafica, Model.PromedioResolucion, "días promedio", Model.DetalleResolucion, Model.PartesResolucion, "#10B981", ind.TicketsPorRango),
+                () => GraficasSvg.Promedio(AnchoGrafica, AltoGrafica, Model.PromedioResolucion, Model.EtiquetaResolucion, Model.DetalleResolucion, Model.PartesResolucion, "#10B981", ind.TicketsPorRango),
                 "Sin tickets cerrados en el período");
         }
     </section>
