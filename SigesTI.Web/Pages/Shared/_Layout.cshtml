@@ -5,17 +5,17 @@
     string nombreCompleto = Context.Session.GetString("NombreCompleto") ?? nombreUsuario;
     string rolUsuario = Context.Session.GetString("Rol") ?? "Sin rol";
 
-    // Iniciales para el botón del usuario en celular (sin títulos como "Ing." o "Lic.")
+    // iniciales para el boton del usuario en celular, sin titulos como "Ing." o "Lic."
     var palabrasNombre = nombreCompleto.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(p => !p.EndsWith(".")).ToList();
     string iniciales = string.Concat(palabrasNombre.Take(2).Select(p => char.ToUpper(p[0])));
     if (iniciales == "" && nombreUsuario != "") iniciales = nombreUsuario.Substring(0, 1).ToUpper();
 
-    // Página abierta, para resaltar su opción y su grupo en el menú
+    // pagina abierta, para resaltar su opcion y su grupo en el menu
     string paginaActual = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
     string Activo(string pagina) => paginaActual == pagina ? "active" : "";
     string GrupoActivo(params string[] carpetas) => carpetas.Any(c => paginaActual.StartsWith(c + "/")) ? "activo" : "";
 
-    // Solo se muestran las opciones del menú que el rol puede ver
+    // solo se muestran las opciones que el rol puede ver
     bool verGenerar = await Permisos.PuedeAsync(Modulos.GenerarSolicitud, Accion.Ver);
     bool verConsultar = await Permisos.PuedeAsync(Modulos.ConsultarSolicitudes, Accion.Ver);
     bool verTickets = await Permisos.PuedeAsync(Modulos.ReporteTickets, Accion.Ver);
@@ -37,7 +37,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"]</title>
 
-    <!-- Aplica el aspecto guardado antes de pintar la página, para que no parpadee -->
+    @* el tema se aplica antes de pintar la pagina para que no parpadee *@
     <script>
         try {
             if (localStorage.getItem("tema") === "claro") document.documentElement.setAttribute("data-tema", "claro");
@@ -52,7 +52,6 @@
     <link rel="stylesheet" href="~/css/notificaciones.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/SigesTI.Web.styles.css" asp-append-version="true" />
 
-    <!-- Tema claro: solo aplica con <html data-tema="claro"> -->
     <link rel="stylesheet" href="~/css/Claro/site.claro.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Claro/layout.claro.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Claro/notificaciones.claro.css" asp-append-version="true" />
@@ -61,7 +60,7 @@
 
     @await RenderSectionAsync("Styles", required: false)
     <link rel="stylesheet" href="~/css/botones.css" asp-append-version="true" />
-    <!-- Combos (select) con el diseño del modal Nuevo ticket, va al final para ganarle a cada pantalla -->
+    @* va al final para ganarle a cada pantalla *@
     <link rel="stylesheet" href="~/css/combos.css" asp-append-version="true" />
 </head>
 <body class="layout-body">
@@ -70,15 +69,12 @@
         <nav class="layout-navbar">
             <div class="layout-navbar-inner">
 
-                <!-- Logo izquierdo -->
                 <a class="layout-brand" asp-area="" asp-page="/Index">
                     <img src="~/SigesST.png" alt="Logo" width="190" height="52">
                 </a>
 
-                <!-- Menú centrado -->
                 <div class="layout-menu">
 
-                    <!-- Dropdown: Requerimientos -->
                     @if (verMenuRequerimientos)
                     {
                         <div class="dropdown d-inline-block">
@@ -113,7 +109,6 @@
                         </div>
                     }
 
-                    <!-- Dropdown: Actividades -->
                     @if (verMenuActividades)
                     {
                         <div class="dropdown d-inline-block">
@@ -173,7 +168,6 @@
                         </div>
                     }
 
-                    <!-- Dropdown: Cuenta -->
                     @if (verMenuCuenta)
                     {
                         <div class="dropdown d-inline-block">
@@ -207,13 +201,10 @@
                             </ul>
                         </div>
                     }
-
                 </div>
 
-                <!-- Notificaciones y usuario (Derecha) -->
                 <div class="layout-derecha">
 
-                    <!-- Notificaciones (notificaciones.js) -->
                     <div class="dropdown notif-dropdown">
                         <button type="button"
                                 class="notif-boton"
@@ -238,7 +229,6 @@
                         </div>
                     </div>
 
-                    <!-- Usuario y menú desplegable -->
                     <div class="dropdown layout-user-dropdown">
 
                         <button type="button"
@@ -257,7 +247,6 @@
                             </span>
 
                             <i class="bi bi-chevron-down layout-user-arrow"></i>
-
                         </button>
 
                         <ul class="dropdown-menu dropdown-menu-end layout-user-menu custom-dropdown-menu shadow-lg border-0"
@@ -267,7 +256,7 @@
                                 <span class="layout-user-iniciales">@iniciales</span>
                                 <div class="layout-user-menu-datos">
                                     <span>Sesión iniciada como</span>
-                                    <!-- Nombre y rol: solo en celular, porque ahí la barra ya no los muestra -->
+                                    @* nombre y rol solo en celular, ahi la barra ya no los muestra *@
                                     <strong class="layout-user-menu-nombre">@nombreCompleto</strong>
                                     <small class="layout-user-menu-rol">@rolUsuario</small>
                                     <strong class="layout-user-menu-usuario">@nombreUsuario</strong>
@@ -306,22 +295,15 @@
                                     </button>
                                 </form>
                             </li>
-
                         </ul>
-
                     </div>
 
-                    <!-- Botón del menú en celular y tableta vertical -->
                     <button type="button" class="layout-hamburguesa" id="btnMenuMovil" aria-label="Menú" aria-expanded="false">
                         <i class="bi bi-list"></i>
                     </button>
-
                 </div>
-
             </div>
-
         </nav>
-
     </header>
 
     <main role="main" class="layout-main">
@@ -330,7 +312,7 @@
         </div>
     </main>
 
-    <!-- Vista previa de un requerimiento (se abre desde las notificaciones y desde Consultar) -->
+    @* vista previa de un requerimiento, se abre desde las notificaciones y desde Consultar *@
     <div class="modal fade modal-notificacion" id="modalVistaRequerimiento" tabindex="-1" aria-labelledby="tituloVistaRequerimiento" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered modal-fullscreen-lg-down">
             <div class="modal-content">
@@ -364,12 +346,10 @@
                 <div class="modal-body notif-vista-previa">
                     <iframe id="iframeVistaRequerimiento" title="Vista previa del requerimiento"></iframe>
                 </div>
-
             </div>
         </div>
     </div>
 
-    <!-- Firma de quien autoriza (notificaciones.js) -->
     <div class="modal fade modal-notificacion" id="modalFirma" tabindex="-1" aria-labelledby="tituloFirma" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -397,7 +377,6 @@
                         <i class="bi bi-check-circle-fill me-1"></i> Guardar firma
                     </button>
                 </div>
-
             </div>
         </div>
     </div>
@@ -422,8 +401,6 @@
     <script src="~/lib/sweetalert2/dist/sweetalert2.all.min.js"></script>
     <script src="~/js/alertas.js" asp-append-version="true"></script>
     <script src="~/js/sesion.js" asp-append-version="true"></script>
-    <script src="~/js/modales.js" asp-append-version="true"></script>
-    <script src="~/js/logout.js" asp-append-version="true"></script>
     <script src="~/js/notificaciones.js" asp-append-version="true"></script>
     <script src="~/js/miCuenta.js" asp-append-version="true"></script>
     <script src="~/js/tema.js" asp-append-version="true"></script>

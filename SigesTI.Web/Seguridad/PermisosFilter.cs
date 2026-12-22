@@ -4,10 +4,8 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace SigesTI.Web.Seguridad
 {
-    /*
-     * Revisa los permisos antes de ejecutar cualquier handler.
-     * Las páginas sin [Modulo] (Login, Index, Error...) no se revisan.
-     */
+    // Revisa los permisos antes de ejecutar cualquier handler.
+    // Las páginas sin [Modulo] (Login, Index, Error...) no se revisan.
     public class PermisosFilter : IAsyncPageFilter
     {
         private readonly PermisosService _permisos;

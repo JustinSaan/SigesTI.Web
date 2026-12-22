@@ -1,18 +1,12 @@
-/* ==========================================================================
-   COMBOS (<select>) CON EL MISMO DISEÑO QUE LOS DEL MODAL "NUEVO TICKET"
-
-   Se usa el select personalizable del navegador (appearance: base-select):
+/* Se usa el select personalizable del navegador (appearance: base-select):
    el <select> sigue siendo el mismo para el código (value, onchange, opciones
    que se cargan por JS), solo cambia cómo se ve la lista desplegable.
    Si el navegador todavía no lo soporta, se queda la lista normal.
-
    El "#_" dentro de :not() no existe en la página: solo sube la prioridad
    para que este diseño le gane a los estilos de opciones de cada pantalla.
-   Los combos de Tom Select (.tomselected) ya tienen su propio diseño.
-   ========================================================================== */
+   Los combos de Tom Select (.tomselected) ya tienen su propio diseño. */
 
 @supports (appearance: base-select) {
-
     select:not([multiple], [size], .tomselected, #_),
     select:not([multiple], [size], .tomselected, #_)::picker(select) {
         appearance: base-select !important;
@@ -45,7 +39,6 @@
         display: none;
     }
 
-    /* lista desplegable */
     select:not([multiple], [size], .tomselected, #_)::picker(select) {
         margin-block: 4px;
         padding: 0;
@@ -111,7 +104,6 @@
         color: #94a3b8;
     }
 
-    /* ---------- tema claro ---------- */
     html[data-tema="claro"] select:not([multiple], [size], .tomselected, #_)::picker-icon {
         color: #475569;
     }

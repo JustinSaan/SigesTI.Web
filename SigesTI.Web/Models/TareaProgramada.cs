@@ -1,5 +1,4 @@
-﻿using System;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SigesTI.Web.Models
@@ -27,9 +26,8 @@ namespace SigesTI.Web.Models
         [Required]
         public int PersonaAsignadaId { get; set; }
 
-        // Mapeo corregido hacia la tabla Personal
         [ForeignKey("PersonaAsignadaId")]
-        public virtual SigesTI.Web.Models.Personal? PersonaAsignada { get; set; }
+        public virtual Personal? PersonaAsignada { get; set; }
 
         [Required]
         public DateTime FechaSolicitud { get; set; } = DateTime.Today;
@@ -46,5 +44,16 @@ namespace SigesTI.Web.Models
         public string Estatus { get; set; } = "Pendiente";
 
         public DateTime FechaCreacion { get; set; } = DateTime.Now;
+    }
+
+    [Table("TiposTareaProgramada")]
+    public class TipoTareaProgramada
+    {
+        [Key]
+        public int Id { get; set; }
+
+        [Required]
+        [StringLength(100)]
+        public string Nombre { get; set; } = string.Empty;
     }
 }

@@ -13,10 +13,8 @@ namespace SigesTI.Web.Pages.InicioSesion
             _sesionesActivas = sesionesActivas;
         }
 
-        /*
-         * Cierra la sesión únicamente mediante POST.
-         * Al cerrarla, el usuario ya puede entrar desde otro equipo.
-         */
+        // Cierra la sesión únicamente mediante POST.
+        // Al cerrarla, el usuario ya puede entrar desde otro equipo.
         public IActionResult OnPost()
         {
             int? idUsuario = HttpContext.Session.GetInt32("IdUsuario");
@@ -31,10 +29,8 @@ namespace SigesTI.Web.Pages.InicioSesion
             return RedirectToPage("/InicioSesion/Login");
         }
 
-        /*
-         * Si alguien intenta entrar directamente por URL,
-         * se regresa al inicio del sistema.
-         */
+        // Si alguien intenta entrar directamente por URL,
+        // se regresa al inicio del sistema.
         public IActionResult OnGet()
         {
             return RedirectToPage("/Index");

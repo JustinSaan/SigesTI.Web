@@ -1,14 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace SigesTI.Web.Models
 {
     public class Personal
     {
         [Key]
-        public int Id { get; set; } // Nota: Si en tu base de datos se llama IdPersonal, déjalo como IdPersonal
+        public int Id { get; set; }
 
         [Required(ErrorMessage = "El nombre es obligatorio")]
         public string Nombre { get; set; } = string.Empty;
@@ -22,7 +19,6 @@ namespace SigesTI.Web.Models
 
         public bool Activo { get; set; } = true;
 
-        // NUEVOS CAMPOS AGREGADOS CON ÉXITO
         [Required(ErrorMessage = "El puesto es obligatorio")]
         public string Puesto { get; set; } = string.Empty;
 

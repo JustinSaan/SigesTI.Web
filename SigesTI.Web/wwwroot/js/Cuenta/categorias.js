@@ -209,10 +209,9 @@ async function guardarCategorias() {
     boton.disabled = true;
 
     try {
-        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || "";
         const respuesta = await fetch("?handler=GuardarCategorias", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "RequestVerificationToken": token },
+            headers: { "Content-Type": "application/json", "RequestVerificationToken": obtenerToken() },
             body: JSON.stringify(lista)
         });
         if (!respuesta.ok) throw new Error(respuesta.status);

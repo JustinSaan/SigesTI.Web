@@ -1,17 +1,11 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using SigesTI.Web.Data;
 using SigesTI.Web.Seguridad;
 using SigesTI.Web.Models;
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
-using System.Threading.Tasks;
-
-using PersonalModel = SigesTI.Web.Models.Personal;
+using System.Text.RegularExpressions;
 
 namespace SigesTI.Web.Pages.Actividades
 {
@@ -27,9 +21,9 @@ namespace SigesTI.Web.Pages.Actividades
 
         public IList<Ticket> ListaTickets { get; set; } = new List<Ticket>();
         public IList<Cliente> ListaClientes { get; set; } = new List<Cliente>();
-        public IList<PersonalModel> ListaEjecutivosSoporte { get; set; } = new List<PersonalModel>();
+        public IList<Models.Personal> ListaEjecutivosSoporte { get; set; } = new List<Models.Personal>();
         // categorias habilitadas; el combo solo muestra las del sistema elegido
-        public List<CategoriaTicket> Categorias { get; set; } = new List<CategoriaTicket>();
+        public List<CategoriaTicket> Categorias { get; set; } = new();
         // catalogo completo, se usa para los colores de los tickets
         public IList<SistemaTicket> Sistemas { get; set; } = new List<SistemaTicket>();
 
@@ -38,14 +32,14 @@ namespace SigesTI.Web.Pages.Actividades
 
         // columnas de los indicadores y opciones del filtro: los que se pueden elegir
         // mas los que tienen tickets ese dia aunque ya esten deshabilitados o eliminados
-        public List<SistemaTicket> SistemasDelReporte { get; set; } = new List<SistemaTicket>();
+        public List<SistemaTicket> SistemasDelReporte { get; set; } = new();
         public IEnumerable<SistemaTicket> SistemasExternos => SistemasDelReporte.Where(s => !s.Interno);
         public IEnumerable<SistemaTicket> SistemasInternos => SistemasDelReporte.Where(s => s.Interno);
 
-        public IndicadoresTicketsDto IndicadoresDia { get; set; } = new IndicadoresTicketsDto();
-        public IndicadoresTicketsDto IndicadoresSeguimiento { get; set; } = new IndicadoresTicketsDto();
+        public IndicadoresTicketsDto IndicadoresDia { get; set; } = new();
+        public IndicadoresTicketsDto IndicadoresSeguimiento { get; set; } = new();
         public IList<ConcentradoSistemaDto> ConcentradoSistemas { get; set; } = new List<ConcentradoSistemaDto>();
-        public ConcentradoSistemaDto ConcentradoTotal { get; set; } = new ConcentradoSistemaDto();
+        public ConcentradoSistemaDto ConcentradoTotal { get; set; } = new();
 
         [BindProperty(SupportsGet = true)]
         public DateTime? FechaReporte { get; set; }
@@ -66,7 +60,7 @@ namespace SigesTI.Web.Pages.Actividades
         public DateTime? MesElegido { get; set; }
         public IList<Ticket> TicketsDelMes { get; set; } = new List<Ticket>();
 
-        private Dictionary<string, string> _clavesPorNombre = new Dictionary<string, string>();
+        private Dictionary<string, string> _clavesPorNombre = new();
 
         public async Task OnGetAsync()
         {
@@ -135,8 +129,7 @@ namespace SigesTI.Web.Pages.Actividades
                 ));
 
             var sistemasUsados = await query.Select(t => t.Sistema).Distinct().ToListAsync();
-            sistemasUsados.Add(FiltroSistema);
-            SistemasDelReporte = ArmarSistemasDelReporte(sistemasUsados);
+            SistemasDelReporte = ArmarSistemasDelReporte(sistemasUsados.Append(FiltroSistema));
 
             ListaTickets = await FiltrarPorSistema(query)
                 .OrderByDescending(t => t.Estatus == "En curso")
@@ -208,12 +201,7 @@ namespace SigesTI.Web.Pages.Actividades
 
         private IQueryable<Ticket> FiltrarPorSistema(IQueryable<Ticket> query)
         {
-            if (!string.IsNullOrEmpty(FiltroSistema))
-            {
-                return query.Where(t => t.Sistema == FiltroSistema);
-            }
-
-            return query;
+            return string.IsNullOrEmpty(FiltroSistema) ? query : query.Where(t => t.Sistema == FiltroSistema);
         }
 
         // tambien encuentra los tickets por la clave o el nombre del cliente del catalogo
@@ -317,6 +305,11 @@ namespace SigesTI.Web.Pages.Actividades
             };
         }
 
+        private JsonResult Error(string mensaje)
+        {
+            return new JsonResult(new { success = false, message = mensaje });
+        }
+
         public async Task<JsonResult> OnGetContactosPorClienteAsync(int clienteId)
         {
             var contactos = await _context.ContactosCliente
@@ -329,7 +322,7 @@ namespace SigesTI.Web.Pages.Actividades
 
         // el folio son 4 digitos y no se puede repetir
         private static bool FolioValido(string numero) =>
-            System.Text.RegularExpressions.Regex.IsMatch(numero, @"^\d{4}$");
+            Regex.IsMatch(numero, @"^\d{4}$");
 
         private Task<bool> FolioExisteAsync(string numero) =>
             _context.Tickets.AnyAsync(t => t.Activo && t.NumeroTicket == numero);
@@ -386,10 +379,10 @@ namespace SigesTI.Web.Pages.Actividades
             var correo = (Correo ?? "").Trim();
 
             if (clave == "" || nombre == "" || usuario == "" || correo == "")
-                return new JsonResult(new { success = false, message = "Llena todos los campos." });
+                return Error("Llena todos los campos.");
 
             if (await _context.Clientes.AnyAsync(c => c.Activo && c.Clave == clave))
-                return new JsonResult(new { success = false, message = $"Ya existe un cliente con la clave {clave}." });
+                return Error($"Ya existe un cliente con la clave {clave}.");
 
             var cliente = new Cliente { Clave = clave, Nombre = nombre, Activo = true };
             cliente.Contactos.Add(new ContactoCliente { NombreContacto = usuario, Correo = correo, Activo = true });
@@ -407,10 +400,10 @@ namespace SigesTI.Web.Pages.Actividades
             var correo = (Correo ?? "").Trim();
 
             if (usuario == "" || correo == "")
-                return new JsonResult(new { success = false, message = "Llena todos los campos." });
+                return Error("Llena todos los campos.");
 
             if (await _context.ContactosCliente.AnyAsync(c => c.ClienteId == ClienteId && c.Activo && c.NombreContacto == usuario))
-                return new JsonResult(new { success = false, message = $"{usuario} ya está registrado en este cliente." });
+                return Error($"{usuario} ya está registrado en este cliente.");
 
             _context.ContactosCliente.Add(new ContactoCliente { ClienteId = ClienteId, NombreContacto = usuario, Correo = correo, Activo = true });
             await _context.SaveChangesAsync();
@@ -502,11 +495,7 @@ namespace SigesTI.Web.Pages.Actividades
                 {
                     bool seEscala = Escalado == "true" || Escalado == "1";
 
-                    if (FechaEntrada.HasValue)
-                    {
-                        ticket.FechaEntrada = FechaEntrada.Value.Date;
-                    }
-
+                    if (FechaEntrada.HasValue) ticket.FechaEntrada = FechaEntrada.Value.Date;
                     if (!string.IsNullOrEmpty(Hora)) ticket.Hora = Hora;
 
                     ticket.Cliente = Cliente;
@@ -520,14 +509,9 @@ namespace SigesTI.Web.Pages.Actividades
                     ticket.AreaEscalada = seEscala ? AreaEscalada : null;
 
                     // la fecha de solucion solo existe si esta Cerrado
-                    if (Estatus == "Cerrado")
-                    {
-                        ticket.FechaSolucion = FechaSolucion?.Date ?? ticket.FechaSolucion?.Date ?? DateTime.Today;
-                    }
-                    else
-                    {
-                        ticket.FechaSolucion = null;
-                    }
+                    ticket.FechaSolucion = Estatus == "Cerrado"
+                        ? FechaSolucion?.Date ?? ticket.FechaSolucion?.Date ?? DateTime.Today
+                        : null;
 
                     ticket.Descripcion = Descripcion;
                     ticket.Comentarios = Comentarios;

@@ -7,10 +7,8 @@ using SigesTI.Web.Models;
 
 namespace SigesTI.Web.Pages
 {
-    /*
-     * Acciones del menú del usuario en el layout.
-     * No lleva [Modulo]: cualquier usuario con sesión puede cambiar su propia contraseña.
-     */
+    // Acciones del menú del usuario en el layout.
+    // No lleva [Modulo]: cualquier usuario con sesión puede cambiar su propia contraseña.
     public class MiCuentaModel : PageModel
     {
         private readonly ApplicationDbContext _context;
@@ -77,8 +75,7 @@ namespace SigesTI.Web.Pages
                 Correo = usuario.Correo,
                 Modulo = "Cuenta",
                 Accion = "Cambiar contraseña",
-                Descripcion = "Cambió su propia contraseña",
-                FechaHora = DateTime.Now
+                Descripcion = "Cambió su propia contraseña"
             });
 
             await _context.SaveChangesAsync();

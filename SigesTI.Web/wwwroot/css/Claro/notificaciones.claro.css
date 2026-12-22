@@ -7,7 +7,6 @@
    ========================================================================== */
 
 @media screen {
-
     html[data-tema="claro"] .notif-boton {
         color: #0369a1;
         background: rgba(255, 255, 255, 0.93);
@@ -159,5 +158,4 @@
         background: #f5f7fa;
         border: 1px solid #38bdf8;
     }
-
 }

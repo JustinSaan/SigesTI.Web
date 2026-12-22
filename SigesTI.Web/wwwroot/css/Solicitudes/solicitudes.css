@@ -62,13 +62,6 @@
     border: 1px solid rgba(56, 189, 248, 0.35);
 }
 
-    .sol-icono.sol-icono-chico {
-        width: 40px;
-        height: 40px;
-        font-size: 1.1rem;
-        border-radius: 12px;
-    }
-
 .sol-acciones {
     display: flex;
     gap: 10px;
@@ -338,8 +331,7 @@
     }
 
         .sol-chips label::before {
-            content: "\F4FE"; /* bi-plus */
-            font-family: "bootstrap-icons";
+            content: "\F4FE";            font-family: "bootstrap-icons";
             font-size: 0.9rem;
             color: #64748b;
         }
@@ -357,8 +349,7 @@
     }
 
         .sol-chips input:checked + label::before {
-            content: "\F26E"; /* bi-check */
-            color: #38bdf8;
+            content: "\F26E";            color: #38bdf8;
         }
 
     .sol-chips input:disabled + label {
@@ -1105,7 +1096,6 @@
 }
 
 @media (max-width: 767.98px) {
-    /* botones a lo ancho, sin partir el texto */
     .sol-acciones {
         width: 100%;
         gap: 8px;
@@ -1119,7 +1109,6 @@
             white-space: nowrap;
         }
 
-    /* buscador y mostrar en la misma linea */
     .sol-panel-encabezado {
         padding: 14px 16px;
     }
@@ -1148,7 +1137,6 @@
             width: 68px;
         }
 
-    /* tarjetas de dos en dos y mas compactas */
     .sol-indicador {
         gap: 10px;
         padding: 12px;

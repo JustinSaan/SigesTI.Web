@@ -1,9 +1,3 @@
-/* ==========================================================================
-   ENCABEZADO Y PIE DE TODOS LOS REPORTES (IMPRESIÓN / PDF)
-   Área a la izquierda, título debajo y la fecha del reporte en un recuadro a
-   la derecha, con una raya azul oscuro y otra azul claro debajo.
-   ========================================================================== */
-
 .rep-encabezado {
     display: flex;
     justify-content: space-between;
@@ -70,7 +64,6 @@
             font-size: 10.5pt;
         }
 
-/* Pie: solo el nombre del sistema a la izquierda */
 .rep-pie {
     margin-top: 10px;
     padding-top: 6px;
@@ -83,9 +76,3 @@
         color: #94a3b8 !important;
         font-size: 6.5pt;
     }
-
-/* Al descargar el PDF la hoja se captura sin sombra ni esquinas redondeadas */
-.generando-pdf {
-    box-shadow: none !important;
-    border-radius: 0 !important;
-}

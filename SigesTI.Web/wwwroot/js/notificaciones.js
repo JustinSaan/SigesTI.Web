@@ -1,9 +1,6 @@
-/* ==========================================================================
-   NOTIFICACIONES (campana del layout)
-   Los datos salen de Pages/Notificaciones.cshtml.cs.
-   ========================================================================== */
+// campana del layout, los datos salen de Pages/Notificaciones.cshtml.cs
 
-/* Icono de cada tipo de notificación (TiposNotificacion en Models/Notificacion.cs) */
+// icono de cada tipo de notificacion (TiposNotificacion en Models/Notificacion.cs)
 var ICONOS_NOTIFICACION = {
     AutorizacionRequerida: { clase: "autorizacion", icono: "bi-shield-exclamation" },
     AutorizacionAtendida: { clase: "atendida", icono: "bi-shield-check" },
@@ -16,11 +13,7 @@ var ICONOS_NOTIFICACION = {
 
 var solicitudEnVistaPrevia = null;
 
-function tokenNotificaciones() {
-    return $('input[name="__RequestVerificationToken"]').first().val();
-}
-
-/* "hace 5 min", "hace 2 h", "ayer"... */
+// "Hace 5 min", "Hace 2 h", "Ayer"...
 function tiempoTranscurrido(fechaTexto) {
     var minutos = Math.floor((Date.now() - new Date(fechaTexto).getTime()) / 60000);
 
@@ -37,7 +30,7 @@ function tiempoTranscurrido(fechaTexto) {
     return new Date(fechaTexto).toLocaleDateString("es-MX");
 }
 
-/* segundoPlano: la consulta automática no cuenta como actividad (así la sesión puede caducar) */
+// segundoPlano: la consulta automatica no cuenta como actividad, asi la sesion puede caducar
 function cargarNotificaciones(segundoPlano) {
     $.ajax({
         url: "/Notificaciones?handler=Listar",
@@ -76,11 +69,8 @@ function cargarNotificaciones(segundoPlano) {
     });
 }
 
-/*
- * Abre el formato del requerimiento.
- * "Firmar" siempre se ve; se habilita solo si al usuario le toca firmar ya (si no, el title dice por que).
- * "Autorizar" solo lo ve quien autoriza y se habilita cuando ya firmo.
- */
+// "Firmar" siempre se ve pero solo se habilita si al usuario le toca firmar ya (si no, el title dice por que);
+// "Autorizar" solo lo ve quien autoriza y se habilita cuando ya firmo
 function abrirVistaRequerimiento(idSolicitud) {
     $.getJSON("/Notificaciones?handler=Requerimiento", { id: idSolicitud }, function (data) {
         if (!data.success) {
@@ -107,10 +97,8 @@ function abrirVistaRequerimiento(idSolicitud) {
     });
 }
 
-/* --------------------------------------------------------------------------
-   FIRMA: recuadro de 600x240; los pointer events sirven igual para mouse, dedo y lapiz.
-   Se guardan los puntos de cada trazo y el servidor arma con ellos un svg (Models/FirmaSvg.cs)
-   -------------------------------------------------------------------------- */
+// firma: los pointer events sirven igual para mouse, dedo y lapiz.
+// se guardan los puntos de cada trazo y el servidor arma con ellos un svg (Models/FirmaSvg.cs)
 var lienzoFirma, trazoFirma, firmando = false, trazos = [];
 
 function prepararFirma() {
@@ -159,7 +147,7 @@ function limpiarFirma() {
     $("#btnConfirmarFirma").prop("disabled", true);
 }
 
-/* "x,y x,y;x,y x,y": cada ";" separa un trazo (tambien lo usa Solicitudes/PruebaFirmas) */
+// "x,y x,y;x,y x,y": cada ";" separa un trazo
 function textoTrazos() {
     return trazos.map(function (trazo) {
         return trazo.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
@@ -171,14 +159,14 @@ function abrirFirma() {
     bootstrap.Modal.getOrCreateInstance(document.getElementById("modalFirma")).show();
 }
 
-/* el servidor decide qué firma le toca (Autoriza, Responsable del área o Soporte) */
+// el servidor decide que firma le toca (Autoriza, Responsable del area o Soporte)
 function guardarFirma() {
     var $boton = $("#btnConfirmarFirma").prop("disabled", true);
 
     $.ajax({
         type: "POST",
         url: "/Notificaciones?handler=Firmar",
-        headers: { "RequestVerificationToken": tokenNotificaciones() },
+        headers: { "RequestVerificationToken": obtenerToken() },
         data: { id: solicitudEnVistaPrevia, trazos: textoTrazos() }
     })
         .done(function (response) {
@@ -212,7 +200,7 @@ function autorizarRequerimiento() {
             $.ajax({
                 type: "POST",
                 url: "/Notificaciones?handler=Autorizar",
-                headers: { "RequestVerificationToken": tokenNotificaciones() },
+                headers: { "RequestVerificationToken": obtenerToken() },
                 data: { id: solicitudEnVistaPrevia }
             })
                 .done(function (response) {
@@ -228,7 +216,7 @@ function autorizarRequerimiento() {
                         "El requerimiento <b>#" + response.folio + "</b> quedó autorizado. Se notificó al ejecutivo de soporte y al solicitante.",
                         "Requerimiento autorizado"
                     ).then(function () {
-                        // En Consultar se recarga para que la tabla muestre el nuevo estatus
+                        // en Consultar se recarga para que la tabla muestre el nuevo estatus
                         if (window.location.pathname.toLowerCase().startsWith("/solicitudes/consultar")) {
                             window.location.reload();
                         }
@@ -242,7 +230,6 @@ function autorizarRequerimiento() {
 }
 
 $(document).ready(function () {
-
     if (!$("#btnNotificaciones").length) return;
 
     cargarNotificaciones();
@@ -259,7 +246,7 @@ $(document).ready(function () {
             $.ajax({
                 type: "POST",
                 url: "/Notificaciones?handler=Leer",
-                headers: { "RequestVerificationToken": tokenNotificaciones() },
+                headers: { "RequestVerificationToken": obtenerToken() },
                 data: { id: aviso.id }
             }).always(cargarNotificaciones);
         }
@@ -277,7 +264,7 @@ $(document).ready(function () {
         $.ajax({
             type: "POST",
             url: "/Notificaciones?handler=LeerTodas",
-            headers: { "RequestVerificationToken": tokenNotificaciones() }
+            headers: { "RequestVerificationToken": obtenerToken() }
         }).always(cargarNotificaciones);
     });
 

@@ -21,6 +21,8 @@ namespace SigesTI.Web.Pages
             _env = env;
         }
 
+        private const string TipoExcel = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
         // el layout se guarda en App_Data, fuera de wwwroot
         private string RutaLayout => Path.Combine(_env.ContentRootPath, "App_Data", "Layouts", "LayoutCampanaRenovacion.xlsx");
 
@@ -97,6 +99,11 @@ namespace SigesTI.Web.Pages
 
                 EjecutivosSoporte = EjecutivosSoporte.Union(eliminados).ToList();
             }
+        }
+
+        private JsonResult Error(string mensaje)
+        {
+            return new JsonResult(new { exito = false, mensaje });
         }
 
         private async Task<List<string>> ObtenerEjecutivosSoporteAsync()
@@ -195,291 +202,257 @@ namespace SigesTI.Web.Pages
             var colorEncabezado = XLColor.FromHtml("#0C4A6E");
             var colorAcento = XLColor.FromHtml("#38BDF8");
             var colorFilaAlterna = XLColor.FromHtml("#F1F5F9");
-            var colorBorde = XLColor.FromHtml("#94A3B8");
 
-            using (var workbook = new XLWorkbook())
+            using var workbook = new XLWorkbook();
+
+            // hoja 1: campaña
+            var ws1 = workbook.Worksheets.Add("Campaña de Renovación");
+            ws1.ShowGridLines = false;
+            ws1.SetTabColor(colorEncabezado);
+            ws1.Style.Font.FontName = "Calibri";
+
+            var rangoTitulo = ws1.Range(1, 1, 1, 12);
+            rangoTitulo.Merge();
+            rangoTitulo.Value = $"CAMPAÑA DE RENOVACIÓN {nombreMes} {anio}";
+            EstiloEncabezado(rangoTitulo, 15, colorTitulo);
+            ws1.Row(1).Height = 34;
+
+            var rangoEncabezados = ws1.Range(2, 1, 2, Encabezados.Length);
+            for (int i = 0; i < Encabezados.Length; i++)
             {
-                // hoja 1: campaña
-                var ws1 = workbook.Worksheets.Add("Campaña de Renovación");
-                ws1.ShowGridLines = false;
-                ws1.SetTabColor(colorEncabezado);
-                ws1.Style.Font.FontName = "Calibri";
-
-                var rangoTitulo = ws1.Range(1, 1, 1, 12);
-                rangoTitulo.Merge();
-                rangoTitulo.Value = $"CAMPAÑA DE RENOVACIÓN {nombreMes} {anio}";
-                rangoTitulo.Style.Font.Bold = true;
-                rangoTitulo.Style.Font.FontSize = 15;
-                rangoTitulo.Style.Font.SetFontColor(XLColor.White);
-                rangoTitulo.Style.Fill.BackgroundColor = colorTitulo;
-                rangoTitulo.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                rangoTitulo.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
-                ws1.Row(1).Height = 34;
-
-                var rangoEncabezados = ws1.Range(2, 1, 2, Encabezados.Length);
-                for (int i = 0; i < Encabezados.Length; i++)
-                {
-                    ws1.Cell(2, i + 1).Value = Encabezados[i];
-                }
-                rangoEncabezados.Style.Font.Bold = true;
-                rangoEncabezados.Style.Font.FontSize = 10;
-                rangoEncabezados.Style.Font.SetFontColor(XLColor.White);
-                rangoEncabezados.Style.Fill.BackgroundColor = colorEncabezado;
-                rangoEncabezados.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                rangoEncabezados.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
-                rangoEncabezados.Style.Alignment.WrapText = true;
-                rangoEncabezados.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
-                rangoEncabezados.Style.Border.InsideBorderColor = XLColor.FromHtml("#1E5A7E");
-                rangoEncabezados.Style.Border.BottomBorder = XLBorderStyleValues.Medium;
-                rangoEncabezados.Style.Border.BottomBorderColor = colorAcento;
-                ws1.Row(2).Height = 30;
-
-                int filaInicioEmpresa = 3;
-                int numeroCliente = 0;
-
-                // un cliente ocupa una fila por cada serie, lo demas se combina
-                foreach (var item in listaDetalles)
-                {
-                    numeroCliente++;
-
-                    var listaSistemasRaw = (item.Sistemas ?? "").Split(new[] { "\n", "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
-                    var listaSeriesRaw = (item.NoSerie ?? "").Split(new[] { "\n", "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
-
-                    var bloqueSistemas = new List<(string NombreSistema, List<string> Series)>();
-
-                    int maxElementos = Math.Max(listaSistemasRaw.Length, listaSeriesRaw.Length);
-                    for (int idx = 0; idx < maxElementos; idx++)
-                    {
-                        string sysNombre = idx < listaSistemasRaw.Length ? listaSistemasRaw[idx].Trim() : "";
-                        string seriesStr = idx < listaSeriesRaw.Length ? listaSeriesRaw[idx].Trim() : "";
-
-                        var seriesDesglosadas = seriesStr.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
-                                                         .Select(s => s.Trim())
-                                                         .Where(s => !string.IsNullOrEmpty(s))
-                                                         .ToList();
-
-                        if (seriesDesglosadas.Count == 0)
-                        {
-                            seriesDesglosadas.Add("");
-                        }
-
-                        bloqueSistemas.Add((sysNombre, seriesDesglosadas));
-                    }
-
-                    int filasTotalesEmpresa = bloqueSistemas.Sum(b => b.Series.Count);
-                    if (filasTotalesEmpresa == 0) filasTotalesEmpresa = 1;
-
-                    int filaFinEmpresa = filaInicioEmpresa + filasTotalesEmpresa - 1;
-                    var rangoEmpresa = ws1.Range(filaInicioEmpresa, 1, filaFinEmpresa, 12);
-
-                    rangoEmpresa.Style.Font.FontSize = 9;
-                    rangoEmpresa.Style.Font.SetFontColor(XLColor.FromHtml("#1E293B"));
-                    rangoEmpresa.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                    rangoEmpresa.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
-                    rangoEmpresa.Style.Alignment.WrapText = true;
-
-                    // clientes intercalados con fondo gris
-                    if (numeroCliente % 2 == 0)
-                    {
-                        rangoEmpresa.Style.Fill.BackgroundColor = colorFilaAlterna;
-                    }
-
-                    int filaCursor = filaInicioEmpresa;
-                    foreach (var sistemaInfo in bloqueSistemas)
-                    {
-                        int cantSeries = sistemaInfo.Series.Count;
-                        int subFilaFin = filaCursor + cantSeries - 1;
-
-                        for (int sIdx = 0; sIdx < cantSeries; sIdx++)
-                        {
-                            ws1.Cell(filaCursor + sIdx, 8).Value = sistemaInfo.Series[sIdx];
-                        }
-
-                        ws1.Cell(filaCursor, 7).Value = sistemaInfo.NombreSistema;
-
-                        var rangoSys = ws1.Range(filaCursor, 7, subFilaFin, 7);
-                        if (cantSeries > 1)
-                        {
-                            rangoSys.Merge();
-                        }
-
-                        if (!string.IsNullOrWhiteSpace(sistemaInfo.NombreSistema))
-                        {
-                            var sistema = SistemasCampana.Buscar(sistemaInfo.NombreSistema);
-                            string colorFondo = sistema != null ? sistema.ColorExcel : "#64748B";
-                            string colorTexto = sistema != null ? sistema.ColorTexto : "#FFFFFF";
-
-                            rangoSys.Style.Fill.BackgroundColor = XLColor.FromHtml(colorFondo);
-                            rangoSys.Style.Font.SetFontColor(XLColor.FromHtml(colorTexto));
-                            rangoSys.Style.Font.Bold = true;
-                        }
-
-                        filaCursor += cantSeries;
-                    }
-
-                    ws1.Range(filaInicioEmpresa, 8, filaFinEmpresa, 8).Style.Font.FontName = "Consolas";
-
-                    ws1.Cell(filaInicioEmpresa, 1).Value = item.TipoCliente;
-                    ws1.Cell(filaInicioEmpresa, 2).Value = item.NoCliente;
-                    ws1.Cell(filaInicioEmpresa, 3).Value = item.Empresa;
-                    ws1.Cell(filaInicioEmpresa, 4).Value = item.NombreCliente;
-                    ws1.Cell(filaInicioEmpresa, 5).Value = item.CorreoElectronico;
-                    ws1.Cell(filaInicioEmpresa, 6).Value = item.Telefono;
-                    ws1.Cell(filaInicioEmpresa, 9).Value = item.EjecutivoAsignado;
-                    ws1.Cell(filaInicioEmpresa, 10).Value = item.ComentariosAdicionales;
-                    ws1.Cell(filaInicioEmpresa, 11).Value = item.Ticket;
-                    ws1.Cell(filaInicioEmpresa, 12).Value = item.Estatus;
-
-                    if (filasTotalesEmpresa > 1)
-                    {
-                        foreach (int col in new[] { 1, 2, 3, 4, 5, 6, 9, 10, 11, 12 })
-                        {
-                            ws1.Range(filaInicioEmpresa, col, filaFinEmpresa, col).Merge();
-                        }
-                    }
-
-                    ws1.Cell(filaInicioEmpresa, 2).Style.Font.Bold = true;
-                    ws1.Cell(filaInicioEmpresa, 3).Style.Font.Bold = true;
-                    ws1.Cell(filaInicioEmpresa, 11).Style.Font.Bold = true;
-
-                    ws1.Cell(filaInicioEmpresa, 10).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
-
-                    if (item.TipoCliente?.ToUpper() == "VIP")
-                    {
-                        var rangoVip = ws1.Range(filaInicioEmpresa, 1, filaFinEmpresa, 1);
-                        rangoVip.Style.Fill.BackgroundColor = XLColor.FromHtml("#FACC15");
-                        rangoVip.Style.Font.SetFontColor(XLColor.FromHtml("#422006"));
-                        rangoVip.Style.Font.Bold = true;
-                    }
-
-                    var (fondoEstatus, textoEstatus) = ObtenerColoresEstatus(item.Estatus);
-                    var rangoEstatus = ws1.Range(filaInicioEmpresa, 12, filaFinEmpresa, 12);
-                    rangoEstatus.Style.Fill.BackgroundColor = XLColor.FromHtml(fondoEstatus);
-                    rangoEstatus.Style.Font.SetFontColor(XLColor.FromHtml(textoEstatus));
-                    rangoEstatus.Style.Font.Bold = true;
-
-                    rangoEmpresa.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
-                    rangoEmpresa.Style.Border.InsideBorderColor = colorBorde;
-                    rangoEmpresa.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                    rangoEmpresa.Style.Border.OutsideBorderColor = XLColor.FromHtml("#475569");
-
-                    filaInicioEmpresa = filaFinEmpresa + 1;
-                }
-
-                ws1.Column(1).Width = 12;
-                ws1.Column(2).Width = 12;
-                ws1.Column(3).Width = 32;
-                ws1.Column(4).Width = 28;
-                ws1.Column(5).Width = 30;
-                ws1.Column(6).Width = 20;
-                ws1.Column(7).Width = 18;
-                ws1.Column(8).Width = 18;
-                ws1.Column(9).Width = 22;
-                ws1.Column(10).Width = 60;
-                ws1.Column(11).Width = 10;
-                ws1.Column(12).Width = 12;
-
-                ws1.SheetView.FreezeRows(2);
-
-                // al imprimir: horizontal, a lo ancho de una hoja y repitiendo encabezados
-                ws1.PageSetup.PageOrientation = XLPageOrientation.Landscape;
-                ws1.PageSetup.PaperSize = XLPaperSize.LegalPaper;
-                ws1.PageSetup.FitToPages(1, 0);
-                ws1.PageSetup.SetRowsToRepeatAtTop(1, 2);
-                ws1.PageSetup.CenterHorizontally = true;
-                ws1.PageSetup.Margins.Left = 0.3;
-                ws1.PageSetup.Margins.Right = 0.3;
-                ws1.PageSetup.Margins.Top = 0.4;
-                ws1.PageSetup.Margins.Bottom = 0.5;
-                ws1.PageSetup.Footer.Center.AddText("Página &P de &N");
-
-                // hoja 2: avances
-                var ws2 = workbook.Worksheets.Add("Avances");
-                ws2.ShowGridLines = false;
-                ws2.SetTabColor(XLColor.FromHtml("#15803D"));
-                ws2.Style.Font.FontName = "Calibri";
-
-                var rangoTituloAvance = ws2.Range(1, 1, 1, 5);
-                rangoTituloAvance.Merge();
-                rangoTituloAvance.Value = $"AVANCE DE LA CAMPAÑA {nombreMes} {anio}";
-                rangoTituloAvance.Style.Font.Bold = true;
-                rangoTituloAvance.Style.Font.FontSize = 14;
-                rangoTituloAvance.Style.Font.SetFontColor(XLColor.White);
-                rangoTituloAvance.Style.Fill.BackgroundColor = colorTitulo;
-                rangoTituloAvance.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                rangoTituloAvance.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
-                ws2.Row(1).Height = 30;
-
-                string[] encabezadosMetricas = new[] {
-                    "Total de clientes", "Encuestas finalizadas", "Seguimiento pendiente",
-                    "Encuestas en Curso", "Porcentaje"
-                };
-
-                var rangoEncabezadosAvance = ws2.Range(2, 1, 2, 5);
-                for (int i = 0; i < encabezadosMetricas.Length; i++)
-                {
-                    ws2.Cell(2, i + 1).Value = encabezadosMetricas[i];
-                }
-                rangoEncabezadosAvance.Style.Font.Bold = true;
-                rangoEncabezadosAvance.Style.Font.FontSize = 10;
-                rangoEncabezadosAvance.Style.Font.SetFontColor(XLColor.White);
-                rangoEncabezadosAvance.Style.Fill.BackgroundColor = colorEncabezado;
-                rangoEncabezadosAvance.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                rangoEncabezadosAvance.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
-                rangoEncabezadosAvance.Style.Border.BottomBorder = XLBorderStyleValues.Medium;
-                rangoEncabezadosAvance.Style.Border.BottomBorderColor = colorAcento;
-                ws2.Row(2).Height = 24;
-
-                // el porcentaje va como numero para poder usarlo en formulas
-                ws2.Cell(3, 1).Value = Metricas.TotalClientes;
-                ws2.Cell(3, 2).Value = Metricas.Finalizadas;
-                ws2.Cell(3, 3).Value = Metricas.Pendientes;
-                ws2.Cell(3, 4).Value = Metricas.EnCurso;
-                ws2.Cell(3, 5).Value = Metricas.PorcentajeAvance / 100.0;
-                ws2.Cell(3, 5).Style.NumberFormat.Format = "0%";
-
-                var rangoValores = ws2.Range(3, 1, 3, 5);
-                rangoValores.Style.Font.Bold = true;
-                rangoValores.Style.Font.FontSize = 16;
-                rangoValores.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                rangoValores.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
-                ws2.Row(3).Height = 34;
-
-                ws2.Cell(3, 1).Style.Font.SetFontColor(XLColor.FromHtml("#1E293B"));
-                ws2.Cell(3, 2).Style.Font.SetFontColor(XLColor.FromHtml("#166534"));
-                ws2.Cell(3, 2).Style.Fill.BackgroundColor = XLColor.FromHtml("#DCFCE7");
-                ws2.Cell(3, 3).Style.Font.SetFontColor(XLColor.FromHtml("#991B1B"));
-                ws2.Cell(3, 3).Style.Fill.BackgroundColor = XLColor.FromHtml("#FEE2E2");
-                ws2.Cell(3, 4).Style.Font.SetFontColor(XLColor.FromHtml("#854D0E"));
-                ws2.Cell(3, 4).Style.Fill.BackgroundColor = XLColor.FromHtml("#FEF9C3");
-                ws2.Cell(3, 5).Style.Font.SetFontColor(XLColor.FromHtml("#0C4A6E"));
-                ws2.Cell(3, 5).Style.Fill.BackgroundColor = XLColor.FromHtml("#E0F2FE");
-
-                var tablaAvance = ws2.Range(2, 1, 3, 5);
-                tablaAvance.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
-                tablaAvance.Style.Border.OutsideBorderColor = XLColor.FromHtml("#475569");
-                tablaAvance.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
-                tablaAvance.Style.Border.InsideBorderColor = colorBorde;
-
-                ws2.Columns(1, 5).Width = 24;
-
-                using (var stream = new MemoryStream())
-                {
-                    workbook.SaveAs(stream);
-                    var content = stream.ToArray();
-                    return File(content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", nombreArchivo);
-                }
+                ws1.Cell(2, i + 1).Value = Encabezados[i];
             }
+            EstiloEncabezado(rangoEncabezados, 10, colorEncabezado);
+            rangoEncabezados.Style.Alignment.WrapText = true;
+            rangoEncabezados.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            rangoEncabezados.Style.Border.InsideBorderColor = XLColor.FromHtml("#1E5A7E");
+            rangoEncabezados.Style.Border.BottomBorder = XLBorderStyleValues.Medium;
+            rangoEncabezados.Style.Border.BottomBorderColor = colorAcento;
+            ws1.Row(2).Height = 30;
+
+            int filaInicioEmpresa = 3;
+            int numeroCliente = 0;
+
+            // un cliente ocupa una fila por cada serie, lo demas se combina
+            foreach (var item in listaDetalles)
+            {
+                numeroCliente++;
+
+                var listaSistemasRaw = (item.Sistemas ?? "").Split(new[] { "\n", "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
+                var listaSeriesRaw = (item.NoSerie ?? "").Split(new[] { "\n", "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
+
+                var bloqueSistemas = new List<(string NombreSistema, List<string> Series)>();
+
+                int maxElementos = Math.Max(listaSistemasRaw.Length, listaSeriesRaw.Length);
+                for (int idx = 0; idx < maxElementos; idx++)
+                {
+                    string sysNombre = idx < listaSistemasRaw.Length ? listaSistemasRaw[idx].Trim() : "";
+                    string seriesStr = idx < listaSeriesRaw.Length ? listaSeriesRaw[idx].Trim() : "";
+
+                    var seriesDesglosadas = seriesStr
+                        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                        .ToList();
+
+                    if (seriesDesglosadas.Count == 0) seriesDesglosadas.Add("");
+
+                    bloqueSistemas.Add((sysNombre, seriesDesglosadas));
+                }
+
+                int filasTotalesEmpresa = Math.Max(1, bloqueSistemas.Sum(b => b.Series.Count));
+
+                int filaFinEmpresa = filaInicioEmpresa + filasTotalesEmpresa - 1;
+                var rangoEmpresa = ws1.Range(filaInicioEmpresa, 1, filaFinEmpresa, 12);
+
+                rangoEmpresa.Style.Font.FontSize = 9;
+                rangoEmpresa.Style.Font.SetFontColor(XLColor.FromHtml("#1E293B"));
+                rangoEmpresa.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                rangoEmpresa.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                rangoEmpresa.Style.Alignment.WrapText = true;
+
+                // clientes intercalados con fondo gris
+                if (numeroCliente % 2 == 0)
+                {
+                    rangoEmpresa.Style.Fill.BackgroundColor = colorFilaAlterna;
+                }
+
+                int filaCursor = filaInicioEmpresa;
+                foreach (var sistemaInfo in bloqueSistemas)
+                {
+                    int cantSeries = sistemaInfo.Series.Count;
+                    int subFilaFin = filaCursor + cantSeries - 1;
+
+                    for (int sIdx = 0; sIdx < cantSeries; sIdx++)
+                    {
+                        ws1.Cell(filaCursor + sIdx, 8).Value = sistemaInfo.Series[sIdx];
+                    }
+
+                    ws1.Cell(filaCursor, 7).Value = sistemaInfo.NombreSistema;
+
+                    var rangoSys = ws1.Range(filaCursor, 7, subFilaFin, 7);
+                    if (cantSeries > 1)
+                    {
+                        rangoSys.Merge();
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(sistemaInfo.NombreSistema))
+                    {
+                        var sistema = SistemasCampana.Buscar(sistemaInfo.NombreSistema);
+                        Colorear(rangoSys, sistema?.ColorExcel ?? "#64748B", sistema?.ColorTexto ?? "#FFFFFF");
+                    }
+
+                    filaCursor += cantSeries;
+                }
+
+                ws1.Range(filaInicioEmpresa, 8, filaFinEmpresa, 8).Style.Font.FontName = "Consolas";
+
+                ws1.Cell(filaInicioEmpresa, 1).Value = item.TipoCliente;
+                ws1.Cell(filaInicioEmpresa, 2).Value = item.NoCliente;
+                ws1.Cell(filaInicioEmpresa, 3).Value = item.Empresa;
+                ws1.Cell(filaInicioEmpresa, 4).Value = item.NombreCliente;
+                ws1.Cell(filaInicioEmpresa, 5).Value = item.CorreoElectronico;
+                ws1.Cell(filaInicioEmpresa, 6).Value = item.Telefono;
+                ws1.Cell(filaInicioEmpresa, 9).Value = item.EjecutivoAsignado;
+                ws1.Cell(filaInicioEmpresa, 10).Value = item.ComentariosAdicionales;
+                ws1.Cell(filaInicioEmpresa, 11).Value = item.Ticket;
+                ws1.Cell(filaInicioEmpresa, 12).Value = item.Estatus;
+
+                if (filasTotalesEmpresa > 1)
+                {
+                    foreach (int col in new[] { 1, 2, 3, 4, 5, 6, 9, 10, 11, 12 })
+                    {
+                        ws1.Range(filaInicioEmpresa, col, filaFinEmpresa, col).Merge();
+                    }
+                }
+
+                ws1.Cell(filaInicioEmpresa, 2).Style.Font.Bold = true;
+                ws1.Cell(filaInicioEmpresa, 3).Style.Font.Bold = true;
+                ws1.Cell(filaInicioEmpresa, 11).Style.Font.Bold = true;
+
+                ws1.Cell(filaInicioEmpresa, 10).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+
+                if (item.TipoCliente?.ToUpper() == "VIP")
+                {
+                    Colorear(ws1.Range(filaInicioEmpresa, 1, filaFinEmpresa, 1), "#FACC15", "#422006");
+                }
+
+                var (fondoEstatus, textoEstatus) = ObtenerColoresEstatus(item.Estatus);
+                Colorear(ws1.Range(filaInicioEmpresa, 12, filaFinEmpresa, 12), fondoEstatus, textoEstatus);
+
+                PonerBordes(rangoEmpresa);
+
+                filaInicioEmpresa = filaFinEmpresa + 1;
+            }
+
+            double[] anchos = { 12, 12, 32, 28, 30, 20, 18, 18, 22, 60, 10, 12 };
+            for (int i = 0; i < anchos.Length; i++)
+            {
+                ws1.Column(i + 1).Width = anchos[i];
+            }
+
+            ws1.SheetView.FreezeRows(2);
+
+            // al imprimir: horizontal, a lo ancho de una hoja y repitiendo encabezados
+            ws1.PageSetup.PageOrientation = XLPageOrientation.Landscape;
+            ws1.PageSetup.PaperSize = XLPaperSize.LegalPaper;
+            ws1.PageSetup.FitToPages(1, 0);
+            ws1.PageSetup.SetRowsToRepeatAtTop(1, 2);
+            ws1.PageSetup.CenterHorizontally = true;
+            ws1.PageSetup.Margins.Left = 0.3;
+            ws1.PageSetup.Margins.Right = 0.3;
+            ws1.PageSetup.Margins.Top = 0.4;
+            ws1.PageSetup.Margins.Bottom = 0.5;
+            ws1.PageSetup.Footer.Center.AddText("Página &P de &N");
+
+            // hoja 2: avances
+            var ws2 = workbook.Worksheets.Add("Avances");
+            ws2.ShowGridLines = false;
+            ws2.SetTabColor(XLColor.FromHtml("#15803D"));
+            ws2.Style.Font.FontName = "Calibri";
+
+            var rangoTituloAvance = ws2.Range(1, 1, 1, 5);
+            rangoTituloAvance.Merge();
+            rangoTituloAvance.Value = $"AVANCE DE LA CAMPAÑA {nombreMes} {anio}";
+            EstiloEncabezado(rangoTituloAvance, 14, colorTitulo);
+            ws2.Row(1).Height = 30;
+
+            string[] encabezadosMetricas = new[] {
+                "Total de clientes", "Encuestas finalizadas", "Seguimiento pendiente",
+                "Encuestas en Curso", "Porcentaje"
+            };
+
+            var rangoEncabezadosAvance = ws2.Range(2, 1, 2, 5);
+            for (int i = 0; i < encabezadosMetricas.Length; i++)
+            {
+                ws2.Cell(2, i + 1).Value = encabezadosMetricas[i];
+            }
+            EstiloEncabezado(rangoEncabezadosAvance, 10, colorEncabezado);
+            rangoEncabezadosAvance.Style.Border.BottomBorder = XLBorderStyleValues.Medium;
+            rangoEncabezadosAvance.Style.Border.BottomBorderColor = colorAcento;
+            ws2.Row(2).Height = 24;
+
+            // el porcentaje va como numero para poder usarlo en formulas
+            ws2.Cell(3, 1).Value = Metricas.TotalClientes;
+            ws2.Cell(3, 2).Value = Metricas.Finalizadas;
+            ws2.Cell(3, 3).Value = Metricas.Pendientes;
+            ws2.Cell(3, 4).Value = Metricas.EnCurso;
+            ws2.Cell(3, 5).Value = Metricas.PorcentajeAvance / 100.0;
+            ws2.Cell(3, 5).Style.NumberFormat.Format = "0%";
+
+            var rangoValores = ws2.Range(3, 1, 3, 5);
+            rangoValores.Style.Font.Bold = true;
+            rangoValores.Style.Font.FontSize = 16;
+            rangoValores.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            rangoValores.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            ws2.Row(3).Height = 34;
+
+            ws2.Cell(3, 1).Style.Font.SetFontColor(XLColor.FromHtml("#1E293B"));
+            Colorear(ws2.Range(3, 2, 3, 2), "#DCFCE7", "#166534");
+            Colorear(ws2.Range(3, 3, 3, 3), "#FEE2E2", "#991B1B");
+            Colorear(ws2.Range(3, 4, 3, 4), "#FEF9C3", "#854D0E");
+            Colorear(ws2.Range(3, 5, 3, 5), "#E0F2FE", "#0C4A6E");
+
+            PonerBordes(ws2.Range(2, 1, 3, 5));
+
+            ws2.Columns(1, 5).Width = 24;
+
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+            return File(stream.ToArray(), TipoExcel, nombreArchivo);
+        }
+
+        private static void EstiloEncabezado(IXLRange rango, int tamano, XLColor fondo)
+        {
+            rango.Style.Font.Bold = true;
+            rango.Style.Font.FontSize = tamano;
+            rango.Style.Font.SetFontColor(XLColor.White);
+            rango.Style.Fill.BackgroundColor = fondo;
+            rango.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            rango.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+        }
+
+        private static void Colorear(IXLRange rango, string fondo, string texto)
+        {
+            rango.Style.Fill.BackgroundColor = XLColor.FromHtml(fondo);
+            rango.Style.Font.SetFontColor(XLColor.FromHtml(texto));
+            rango.Style.Font.Bold = true;
+        }
+
+        private static void PonerBordes(IXLRange rango)
+        {
+            rango.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+            rango.Style.Border.InsideBorderColor = XLColor.FromHtml("#94A3B8");
+            rango.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            rango.Style.Border.OutsideBorderColor = XLColor.FromHtml("#475569");
         }
 
         private (string Fondo, string Texto) ObtenerColoresEstatus(string? estatus)
         {
-            switch (NormalizarEstatus(estatus))
+            return NormalizarEstatus(estatus) switch
             {
-                case "Cerrado": return ("#DCFCE7", "#166534");
-                case "En curso": return ("#FEF9C3", "#854D0E");
-                default: return ("#FEE2E2", "#991B1B");
-            }
+                "Cerrado" => ("#DCFCE7", "#166534"),
+                "En curso" => ("#FEF9C3", "#854D0E"),
+                _ => ("#FEE2E2", "#991B1B")
+            };
         }
 
         private string ObtenerTextoCelda(IXLCell celda)
@@ -516,17 +489,17 @@ namespace SigesTI.Web.Pages
                 return NotFound("Aún no se ha cargado un layout.");
 
             var contenido = System.IO.File.ReadAllBytes(RutaLayout);
-            return File(contenido, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "LAYOUT CAMPAÑA DE RENOVACIÓN.xlsx");
+            return File(contenido, TipoExcel, "LAYOUT CAMPAÑA DE RENOVACIÓN.xlsx");
         }
 
         [Permiso(Accion.Crear)]
         public async Task<IActionResult> OnPostCargarLayoutAsync(IFormFile? archivo)
         {
             if (archivo == null || archivo.Length == 0)
-                return new JsonResult(new { exito = false, mensaje = "Por favor selecciona un archivo." });
+                return Error("Por favor selecciona un archivo.");
 
             if (Path.GetExtension(archivo.FileName).ToLower() != ".xlsx")
-                return new JsonResult(new { exito = false, mensaje = "El layout debe tener formato .xlsx." });
+                return Error("El layout debe tener formato .xlsx.");
 
             try
             {
@@ -539,11 +512,11 @@ namespace SigesTI.Web.Pages
                     {
                         var worksheet = workbook.Worksheets.FirstOrDefault();
                         if (worksheet == null)
-                            return new JsonResult(new { exito = false, mensaje = "El archivo Excel está vacío." });
+                            return Error("El archivo Excel está vacío.");
 
                         string? errorEncabezados = ValidarEncabezados(worksheet);
                         if (errorEncabezados != null)
-                            return new JsonResult(new { exito = false, mensaje = errorEncabezados });
+                            return Error(errorEncabezados);
                     }
 
                     Directory.CreateDirectory(Path.GetDirectoryName(RutaLayout)!);
@@ -554,7 +527,7 @@ namespace SigesTI.Web.Pages
             }
             catch (Exception ex)
             {
-                return new JsonResult(new { exito = false, mensaje = "Error al guardar el layout: " + ex.Message });
+                return Error("Error al guardar el layout: " + ex.Message);
             }
         }
 
@@ -589,18 +562,18 @@ namespace SigesTI.Web.Pages
         public async Task<IActionResult> OnPostCargarExcelAsync([FromForm] CargaCampanaInput input)
         {
             if (input.Archivo == null || input.Archivo.Length == 0)
-                return new JsonResult(new { exito = false, mensaje = "Por favor selecciona un archivo." });
+                return Error("Por favor selecciona un archivo.");
 
             // ClosedXML solo lee .xlsx
             var extension = Path.GetExtension(input.Archivo.FileName).ToLower();
             if (extension != ".xlsx")
-                return new JsonResult(new { exito = false, mensaje = "El archivo debe tener formato .xlsx. Si es .xls, ábrelo en Excel y guárdalo como .xlsx." });
+                return Error("El archivo debe tener formato .xlsx. Si es .xls, ábrelo en Excel y guárdalo como .xlsx.");
 
             if (input.Mes < 1 || input.Mes > 12)
-                return new JsonResult(new { exito = false, mensaje = "Selecciona un mes válido." });
+                return Error("Selecciona un mes válido.");
 
             if (input.Anio < 2020 || input.Anio > 2100)
-                return new JsonResult(new { exito = false, mensaje = "Ingresa un año válido (2020 - 2100)." });
+                return Error("Ingresa un año válido (2020 - 2100).");
 
             var personalSoporte = await ObtenerEjecutivosSoporteAsync();
 
@@ -629,11 +602,11 @@ namespace SigesTI.Web.Pages
                     {
                         var worksheet = workbook.Worksheets.FirstOrDefault();
                         if (worksheet == null || worksheet.LastRowUsed() == null)
-                            return new JsonResult(new { exito = false, mensaje = "El archivo Excel está vacío." });
+                            return Error("El archivo Excel está vacío.");
 
                         string? errorEncabezados = ValidarEncabezados(worksheet);
                         if (errorEncabezados != null)
-                            return new JsonResult(new { exito = false, mensaje = errorEncabezados });
+                            return Error(errorEncabezados);
 
                         var ultimaFila = worksheet.LastRowUsed()!.RowNumber();
                         int r = 3;
@@ -763,7 +736,7 @@ namespace SigesTI.Web.Pages
             }
             catch (Exception ex)
             {
-                return new JsonResult(new { exito = false, mensaje = "Error al procesar el archivo: " + ex.Message });
+                return Error("Error al procesar el archivo: " + ex.Message);
             }
         }
 
@@ -771,13 +744,13 @@ namespace SigesTI.Web.Pages
         public async Task<IActionResult> OnPostEditarRegistroAsync([FromForm] CampanaRenovacionDetalle model)
         {
             var registro = await _context.CampanaRenovacionDetalle.FindAsync(model.Id);
-            if (registro == null) return new JsonResult(new { exito = false, mensaje = "Registro no encontrado." });
+            if (registro == null) return Error("Registro no encontrado.");
 
             if (string.IsNullOrWhiteSpace(model.NoCliente))
-                return new JsonResult(new { exito = false, mensaje = "El No. Cliente es obligatorio." });
+                return Error("El No. Cliente es obligatorio.");
 
             if (string.IsNullOrWhiteSpace(model.Empresa))
-                return new JsonResult(new { exito = false, mensaje = "La Empresa es obligatoria." });
+                return Error("La Empresa es obligatoria.");
 
             registro.TipoCliente = model.TipoCliente ?? "Normal";
             registro.NoCliente = FormatearNoCliente(model.NoCliente);
@@ -800,7 +773,7 @@ namespace SigesTI.Web.Pages
         public async Task<IActionResult> OnPostGuardarComentarioAsync(int id, string? nuevoSeguimiento, string? nuevoEstatus, string? nuevoTicket)
         {
             var detalle = await _context.CampanaRenovacionDetalle.FindAsync(id);
-            if (detalle == null) return new JsonResult(new { exito = false, mensaje = "Registro no encontrado." });
+            if (detalle == null) return Error("Registro no encontrado.");
 
             string fechaHoy = DateTime.Now.ToString("dd/MM/yyyy");
             string texto = (nuevoSeguimiento ?? "").Trim();

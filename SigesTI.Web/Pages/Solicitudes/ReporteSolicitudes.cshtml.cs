@@ -58,8 +58,6 @@ namespace SigesTI.Web.Pages.Solicitudes
             CargarRegistros();
         }
 
-        // el PDF se arma en ReporteSolicitudesPdf.cs
-
         [Permiso(Accion.Exportar)]
         public IActionResult OnGetPdf(bool ver = false)
         {
@@ -129,13 +127,6 @@ namespace SigesTI.Web.Pages.Solicitudes
                 EstatusSolicitud.Resuelto => "resuelto",
                 _ => "pendiente"
             };
-        }
-
-        // "Lunes, 26 de octubre de 2026"
-        public static string TituloDia(DateTime fecha)
-        {
-            string texto = fecha.ToString("dddd, d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-MX"));
-            return char.ToUpper(texto[0]) + texto[1..];
         }
     }
 }

@@ -217,15 +217,9 @@ namespace SigesTI.Web.Pages
                     descripcion += $" Ya se realizaron {realizados} de {deHoy.Count}.";
                 }
 
-                ListaActividades.Add(new ActividadRecienteItem
-                {
-                    Tipo = "RESPALDO",
-                    BadgeClass = pendientes.Count > 0 ? "card-respaldo" : "card-resuelto",
-                    Icono = pendientes.Count > 0 ? "bi-hdd-network-fill" : "bi-check-circle-fill",
-                    Titulo = "Respaldos de Hoy",
-                    Descripcion = descripcion,
-                    UrlDetalle = "/Actividades/PlanRespaldos"
-                });
+                Agregar("RESPALDO", pendientes.Count > 0 ? "card-respaldo" : "card-resuelto", pendientes.Count > 0 ? "bi-hdd-network-fill" : "bi-check-circle-fill", "Respaldos de Hoy",
+                    descripcion,
+                    "/Actividades/PlanRespaldos");
             }
             else
             {
@@ -250,15 +244,9 @@ namespace SigesTI.Web.Pages
                     descripcion = $"Hoy no hay respaldos programados. El próximo es el {fechaProxima.Value.ToString("dddd dd 'de' MMMM", CulturaMx)} para {UnirAreas(areas)}.";
                 }
 
-                ListaActividades.Add(new ActividadRecienteItem
-                {
-                    Tipo = "RESPALDO",
-                    BadgeClass = "card-respaldo",
-                    Icono = "bi-hdd-network-fill",
-                    Titulo = "Plan de Respaldos",
-                    Descripcion = descripcion,
-                    UrlDetalle = "/Actividades/PlanRespaldos"
-                });
+                Agregar("RESPALDO", "card-respaldo", "bi-hdd-network-fill", "Plan de Respaldos",
+                    descripcion,
+                    "/Actividades/PlanRespaldos");
             }
 
             if (!EsAdmin)
@@ -271,16 +259,23 @@ namespace SigesTI.Web.Pages
 
             if (atrasados > 0)
             {
-                ListaActividades.Add(new ActividadRecienteItem
-                {
-                    Tipo = "RESPALDO ATRASADO",
-                    BadgeClass = "card-pendiente",
-                    Icono = "bi-exclamation-triangle-fill",
-                    Titulo = "Respaldos Atrasados",
-                    Descripcion = $"Hay {atrasados} respaldo(s) de días anteriores que no se han marcado como realizados.",
-                    UrlDetalle = "/Actividades/PlanRespaldos"
-                });
+                Agregar("RESPALDO ATRASADO", "card-pendiente", "bi-exclamation-triangle-fill", "Respaldos Atrasados",
+                    $"Hay {atrasados} respaldo(s) de días anteriores que no se han marcado como realizados.",
+                    "/Actividades/PlanRespaldos");
             }
+        }
+
+        private void Agregar(string tipo, string badge, string icono, string titulo, string descripcion, string url)
+        {
+            ListaActividades.Add(new ActividadRecienteItem
+            {
+                Tipo = tipo,
+                BadgeClass = badge,
+                Icono = icono,
+                Titulo = titulo,
+                Descripcion = descripcion,
+                UrlDetalle = url
+            });
         }
 
         private async Task CargarTicketsAsync()
@@ -301,15 +296,9 @@ namespace SigesTI.Web.Pages
                 string usuarioEjecuto = ResponsableTicket(ticket.Ejecutivo, ticket.Reporto);
                 string numTicket = !string.IsNullOrEmpty(ticket.NumeroTicket) ? ticket.NumeroTicket : ticket.Id.ToString();
 
-                ListaActividades.Add(new ActividadRecienteItem
-                {
-                    Tipo = "RESUELTO",
-                    BadgeClass = "card-resuelto",
-                    Icono = "bi-check-circle-fill",
-                    Titulo = $"Ticket #{numTicket} Resuelto",
-                    Descripcion = $"{usuarioEjecuto} ha cerrado o resuelto el Ticket #{numTicket} el día de hoy.",
-                    UrlDetalle = "/Actividades/ReporteTickets"
-                });
+                Agregar("RESUELTO", "card-resuelto", "bi-check-circle-fill", $"Ticket #{numTicket} Resuelto",
+                    $"{usuarioEjecuto} ha cerrado o resuelto el Ticket #{numTicket} el día de hoy.",
+                    "/Actividades/ReporteTickets");
             }
 
             // Tickets creados hoy que siguen abiertos
@@ -324,15 +313,9 @@ namespace SigesTI.Web.Pages
                 string usuarioEjecuto = ResponsableTicket(ticket.Ejecutivo, ticket.Reporto);
                 string numTicket = !string.IsNullOrEmpty(ticket.NumeroTicket) ? ticket.NumeroTicket : ticket.Id.ToString();
 
-                ListaActividades.Add(new ActividadRecienteItem
-                {
-                    Tipo = "TICKET",
-                    BadgeClass = "card-ticket",
-                    Icono = "bi-ticket-perforated-fill",
-                    Titulo = $"Nuevo Ticket #{numTicket}",
-                    Descripcion = $"{usuarioEjecuto} ha generado el Ticket #{numTicket} y se encuentra en estado '{ticket.Estatus}'.",
-                    UrlDetalle = "/Actividades/ReporteTickets"
-                });
+                Agregar("TICKET", "card-ticket", "bi-ticket-perforated-fill", $"Nuevo Ticket #{numTicket}",
+                    $"{usuarioEjecuto} ha generado el Ticket #{numTicket} y se encuentra en estado '{ticket.Estatus}'.",
+                    "/Actividades/ReporteTickets");
             }
 
             // Tickets pendientes de días anteriores (solo se traen los responsables)
@@ -351,15 +334,9 @@ namespace SigesTI.Web.Pages
 
                 string usuarioTexto = ejecutivos.Count == 1 ? ejecutivos[0] : "El equipo de Soporte";
 
-                ListaActividades.Add(new ActividadRecienteItem
-                {
-                    Tipo = "TICKET PENDIENTE",
-                    BadgeClass = "card-pendiente",
-                    Icono = "bi-clock-history",
-                    Titulo = "Tickets Pendientes",
-                    Descripcion = $"{usuarioTexto} tiene {responsablesPendientes.Count} ticket(s) en curso pendientes de días anteriores.",
-                    UrlDetalle = "/Actividades/ReporteTickets"
-                });
+                Agregar("TICKET PENDIENTE", "card-pendiente", "bi-clock-history", "Tickets Pendientes",
+                    $"{usuarioTexto} tiene {responsablesPendientes.Count} ticket(s) en curso pendientes de días anteriores.",
+                    "/Actividades/ReporteTickets");
             }
         }
 
@@ -380,15 +357,9 @@ namespace SigesTI.Web.Pages
                     ? sol.EjecutivoAsignado
                     : (!string.IsNullOrEmpty(sol.AutorizaAdmin) ? sol.AutorizaAdmin : NombreUsuarioActual);
 
-                ListaActividades.Add(new ActividadRecienteItem
-                {
-                    Tipo = "SOLICITUD",
-                    BadgeClass = sol.Estatus == "Resuelto" ? "card-resuelto" : "card-ticket",
-                    Icono = sol.Estatus == "Resuelto" ? "bi-check-circle-fill" : "bi-file-earmark-text-fill",
-                    Titulo = $"Solicitud #{sol.IdSolicitud}",
-                    Descripcion = $"{usuarioEjecuto} gestionó la Solicitud #{sol.IdSolicitud} (Estatus: {sol.Estatus}).",
-                    UrlDetalle = "/Solicitudes/Consultar"
-                });
+                Agregar("SOLICITUD", sol.Estatus == "Resuelto" ? "card-resuelto" : "card-ticket", sol.Estatus == "Resuelto" ? "bi-check-circle-fill" : "bi-file-earmark-text-fill", $"Solicitud #{sol.IdSolicitud}",
+                    $"{usuarioEjecuto} gestionó la Solicitud #{sol.IdSolicitud} (Estatus: {sol.Estatus}).",
+                    "/Solicitudes/Consultar");
             }
 
             int solicitudesAnterioresPendientes = await _context.Solicitudes
@@ -396,15 +367,9 @@ namespace SigesTI.Web.Pages
 
             if (solicitudesAnterioresPendientes > 0)
             {
-                ListaActividades.Add(new ActividadRecienteItem
-                {
-                    Tipo = "SOLICITUD PENDIENTE",
-                    BadgeClass = "card-pendiente",
-                    Icono = "bi-exclamation-triangle-fill",
-                    Titulo = "Requerimientos Pendientes",
-                    Descripcion = $"Hay {solicitudesAnterioresPendientes} solicitud(es) de requerimientos pendiente(s) por resolver.",
-                    UrlDetalle = "/Solicitudes/Consultar"
-                });
+                Agregar("SOLICITUD PENDIENTE", "card-pendiente", "bi-exclamation-triangle-fill", "Requerimientos Pendientes",
+                    $"Hay {solicitudesAnterioresPendientes} solicitud(es) de requerimientos pendiente(s) por resolver.",
+                    "/Solicitudes/Consultar");
             }
         }
 
@@ -415,15 +380,9 @@ namespace SigesTI.Web.Pages
 
             if (usuariosCambioPassword > 0)
             {
-                ListaActividades.Add(new ActividadRecienteItem
-                {
-                    Tipo = "SEGURIDAD",
-                    BadgeClass = "card-seguridad",
-                    Icono = "bi-shield-lock-fill",
-                    Titulo = "Seguridad del Sistema",
-                    Descripcion = $"Hay {usuariosCambioPassword} usuario(s) pendiente(s) por cambiar su contraseña en el sistema.",
-                    UrlDetalle = "/Cuenta/ControlAcceso"
-                });
+                Agregar("SEGURIDAD", "card-seguridad", "bi-shield-lock-fill", "Seguridad del Sistema",
+                    $"Hay {usuariosCambioPassword} usuario(s) pendiente(s) por cambiar su contraseña en el sistema.",
+                    "/Cuenta/ControlAcceso");
             }
         }
 

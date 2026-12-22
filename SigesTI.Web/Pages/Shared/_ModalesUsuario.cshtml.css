@@ -1,7 +1,3 @@
-/* ==========================================================================
-   MODAL CAMBIAR CONTRASEÑA
-   El diseño del modal viene de .modal-notificacion (notificaciones.css)
-   ========================================================================== */
 .mi-cuenta-form {
     display: flex;
     flex-direction: column;
@@ -43,7 +39,6 @@
     border-top: 1px solid rgba(56, 189, 248, 0.2);
 }
 
-/* Botón Guardar: azul, igual que los demás botones de guardar */
 .mi-cuenta-guardar {
     display: inline-flex;
     align-items: center;

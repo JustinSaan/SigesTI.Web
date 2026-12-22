@@ -57,7 +57,7 @@ namespace SigesTI.Web.Pages.Solicitudes
 
                         // control y asignacion, el estatus va con su punto de color
                         var control = new List<(string, string)> { ("Fecha de ingreso", sol.FechaIngreso.ToString("dd/MM/yyyy")), ("Estatus", "") };
-                        if (modelo.TieneEntrega) control.Add(("Fecha de realización", sol.FechaEntrega!.Value.ToString("dd/MM/yyyy")));
+                        if (sol.TieneEntrega) control.Add(("Fecha de realización", sol.FechaEntrega!.Value.ToString("dd/MM/yyyy")));
                         if (!string.IsNullOrEmpty(sol.EjecutivoAsignado)) control.Add(("Persona asignada", sol.EjecutivoAsignado));
                         if (!string.IsNullOrEmpty(sol.AutorizaAdmin)) control.Add(("Autoriza", sol.AutorizaAdmin));
                         if (sol.FechaAutorizacion.HasValue) control.Add(("Autorizado", sol.FechaAutorizacion.Value.ToString("dd/MM/yyyy hh:mm tt", cultura)));
@@ -210,9 +210,11 @@ namespace SigesTI.Web.Pages.Solicitudes
             contenedor.Column(firma =>
             {
                 var espacio = firma.Item().Height(40).AlignCenter().AlignBottom();
-                if (string.IsNullOrEmpty(imagen)) { /* sin firma: queda el espacio en blanco */ }
-                else if (FirmaSvg.EsSvg(imagen)) espacio.Svg(imagen).FitArea();
-                else espacio.Image(Convert.FromBase64String(imagen)).FitArea(); // firmas guardadas antes como png
+                if (!string.IsNullOrEmpty(imagen))
+                {
+                    if (FirmaSvg.EsSvg(imagen)) espacio.Svg(imagen).FitArea();
+                    else espacio.Image(Convert.FromBase64String(imagen)).FitArea(); // firmas guardadas antes como png
+                }
 
                 firma.Item().BorderTop(0.75f).BorderColor(TextoSuave).PaddingTop(6).Column(texto =>
                 {

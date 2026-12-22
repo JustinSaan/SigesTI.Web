@@ -92,7 +92,6 @@ function confirmarEliminarUsuario(boton) {
         titulo: "¿Eliminar usuario?",
         mensaje: "Se eliminará la cuenta <b>" + escaparHtml(fila.usuario) + "</b>.<br><br>La información histórica de la bitácora se conservará.",
         textoConfirmar: "Sí, eliminar",
-        textoCancelar: "Cancelar",
         alConfirmar: function () {
             document.getElementById("eliminarIdUsuario").value = fila.id;
             document.getElementById("formEliminarUsuario").submit();
@@ -108,7 +107,6 @@ function confirmarRestablecerPassword(boton) {
         titulo: "¿Restablecer contraseña?",
         mensaje: "Se generará una nueva contraseña temporal para <b>" + escaparHtml(fila.usuario) + "</b> y se cerrará su sesión.",
         textoConfirmar: "Sí, restablecer",
-        textoCancelar: "Cancelar",
         alConfirmar: function () {
             document.getElementById("passwordIdUsuario").value = fila.id;
             document.getElementById("formRestablecerPassword").submit();
@@ -296,15 +294,6 @@ function abrirVistaPreviaReporte() {
     mostrarModal("modalVistaPreviaReporte");
 }
 
-function nombreArchivoReporte() {
-    const ahora = new Date();
-    const dos = valor => String(valor).padStart(2, "0");
-
-    return "ReporteBitacora_" +
-        dos(ahora.getDate()) + dos(ahora.getMonth() + 1) + ahora.getFullYear() +
-        dos(ahora.getHours()) + dos(ahora.getMinutes()) + dos(ahora.getSeconds());
-}
-
 function imprimirReporteBitacora() {
     // en celular el navegador imprime la pagina y no el iframe, asi que se abre el pdf para imprimirlo desde ahi
     if (window.innerWidth < 992) {
@@ -319,7 +308,7 @@ function imprimirReporteBitacora() {
     const iframe = document.getElementById("iframeReporteBitacora");
 
     // el titulo es el nombre del archivo si eligen Guardar como PDF
-    iframe.contentDocument.title = nombreArchivoReporte();
+    iframe.contentDocument.title = nombreConFechaHora("ReporteBitacora");
 
     iframe.contentWindow.focus();
     iframe.contentWindow.print();
@@ -396,7 +385,6 @@ function confirmarDepuracion() {
         titulo: "¿Eliminar registros?",
         mensaje: cantidad + " de la bitácora, " + rango + ".<br><br>Esta acción no se puede deshacer.",
         textoConfirmar: "Sí, eliminar",
-        textoCancelar: "Cancelar",
         alConfirmar: function () {
             document.getElementById("formDepurarBitacora").submit();
         }

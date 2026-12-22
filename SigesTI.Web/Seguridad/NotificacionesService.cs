@@ -4,13 +4,11 @@ using SigesTI.Web.Models;
 
 namespace SigesTI.Web.Seguridad
 {
-    /*
-     * Notificaciones de las solicitudes de requerimiento.
-     * Los métodos solo agregan o cambian registros; quien los llama hace SaveChanges.
-     *
-     * En las solicitudes el ejecutivo y el administrador se guardan con el nombre de Personal;
-     * se avisa al usuario del sistema ligado a esa persona en Administración de Personal.
-     */
+    // Notificaciones de las solicitudes de requerimiento.
+    // Los métodos solo agregan o cambian registros; quien los llama hace SaveChanges.
+    //
+    // En las solicitudes el ejecutivo y el administrador se guardan con el nombre de Personal;
+    // se avisa al usuario del sistema ligado a esa persona en Administración de Personal.
     public class NotificacionesService
     {
         private readonly ApplicationDbContext _context;
@@ -76,10 +74,8 @@ namespace SigesTI.Web.Seguridad
                 .FirstOrDefaultAsync() ?? "Sin jefe asignado";
         }
 
-        /*
-         * Firma que le falta poner al usuario: "Autoriza", "Responsable", "Soporte" o null si no le toca ninguna.
-         * Quien autoriza solo firma mientras está "Por autorizar". Necesita sol.Personal cargado.
-         */
+        // Firma que le falta poner al usuario: "Autoriza", "Responsable", "Soporte" o null si no le toca ninguna.
+        // Quien autoriza solo firma mientras está "Por autorizar". Necesita sol.Personal cargado.
         public string? FirmaPendiente(Solicitud sol, int? idUsuario)
         {
             if (idUsuario == null) return null;
@@ -185,11 +181,9 @@ namespace SigesTI.Web.Seguridad
             }
         }
 
-        /*
-         * Aviso único del ejecutivo de soporte con cuántos requerimientos tiene sin resolver.
-         * Llamarlo después de guardar la solicitud para que el conteo ya incluya el cambio.
-         * avisar = true lo marca como no leído (cuando le llega un requerimiento nuevo).
-         */
+        // Aviso único del ejecutivo de soporte con cuántos requerimientos tiene sin resolver.
+        // Llamarlo después de guardar la solicitud para que el conteo ya incluya el cambio.
+        // avisar = true lo marca como no leído (cuando le llega un requerimiento nuevo).
         public void ActualizarPendientesSoporte(string? nombreEjecutivo, bool avisar)
         {
             var usuario = UsuarioPorNombre(nombreEjecutivo);

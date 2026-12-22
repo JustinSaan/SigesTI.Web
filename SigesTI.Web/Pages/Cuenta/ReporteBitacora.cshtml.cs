@@ -12,14 +12,12 @@ namespace SigesTI.Web.Pages.Cuenta
     {
         private readonly ApplicationDbContext _context;
 
-        public ReporteBitacoraModel(
-            ApplicationDbContext context)
+        public ReporteBitacoraModel(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        public IList<BitacoraUsuario> Registros { get; set; }
-            = new List<BitacoraUsuario>();
+        public IList<BitacoraUsuario> Registros { get; set; } = new List<BitacoraUsuario>();
 
         [BindProperty(SupportsGet = true)]
         public string? FiltroNombre { get; set; }
@@ -108,29 +106,10 @@ namespace SigesTI.Web.Pages.Cuenta
         {
             string texto = accion.ToLower();
 
-            if (texto.Contains("cre"))
-            {
-                return "creacion";
-            }
-
-            if (texto.Contains("edit") || texto.Contains("edic") || texto.Contains("contraseña"))
-            {
-                return "edicion";
-            }
-
-            if (texto.Contains("elimin") || texto.Contains("depur"))
-            {
-                return "eliminacion";
-            }
-
+            if (texto.Contains("cre")) return "creacion";
+            if (texto.Contains("edit") || texto.Contains("edic") || texto.Contains("contraseña")) return "edicion";
+            if (texto.Contains("elimin") || texto.Contains("depur")) return "eliminacion";
             return "acceso";
-        }
-
-        // "Lunes, 26 de octubre de 2026"
-        public static string TituloDia(DateTime fecha)
-        {
-            string texto = fecha.ToString("dddd, d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-MX"));
-            return char.ToUpper(texto[0]) + texto[1..];
         }
     }
 }

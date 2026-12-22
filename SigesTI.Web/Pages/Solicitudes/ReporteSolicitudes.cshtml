@@ -83,17 +83,13 @@
                     <tbody class="dia">
                         <tr class="dia-titulo">
                             <td colspan="6">
-                                <span class="dia-fecha">@ReporteSolicitudesModel.TituloDia(dia.Key)</span>
+                                <span class="dia-fecha">@SigesTI.Web.Pages.Shared.EncabezadoPdf.TituloDia(dia.Key)</span>
                                 <span class="dia-cantidad">@dia.Count() @(dia.Count() == 1 ? "solicitud" : "solicitudes")</span>
                             </td>
                         </tr>
 
                         @foreach (var item in dia)
                         {
-                            bool tieneEntrega = item.Estatus == EstatusSolicitud.Resuelto
-                                                && item.FechaEntrega.HasValue
-                                                && item.FechaEntrega.Value.Year > 1901;
-
                             <tr>
                                 <td class="col-folio">@item.IdSolicitud.ToString("D4")</td>
                                 <td>
@@ -113,7 +109,7 @@
                                 </td>
                                 <td class="col-fecha">
                                     <span class="fecha-renglon"><span class="fecha-etiqueta">Ingreso</span>@item.FechaIngreso.ToString("dd/MM/yyyy")</span>
-                                    <span class="fecha-renglon"><span class="fecha-etiqueta">Realización</span>@(tieneEntrega ? item.FechaEntrega!.Value.ToString("dd/MM/yyyy") : "En proceso")</span>
+                                    <span class="fecha-renglon"><span class="fecha-etiqueta">Realización</span>@(item.TieneEntrega ? item.FechaEntrega!.Value.ToString("dd/MM/yyyy") : "En proceso")</span>
                                 </td>
                                 <td class="col-estatus">
                                     <span class="estatus @ReporteSolicitudesModel.ClaseEstatus(item.Estatus)">@EstatusSolicitud.Texto(item.Estatus)</span>

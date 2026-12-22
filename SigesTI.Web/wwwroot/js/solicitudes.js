@@ -1,9 +1,4 @@
 ﻿
-// token antifalsificacion para los POST
-function tokenSolicitudes() {
-    return $('input:hidden[name="__RequestVerificationToken"]').val();
-}
-
 // un sistema que ya se quito del catalogo solo se muestra en las solicitudes que lo tienen
 function mostrarSistemasGuardados(sistemas) {
     $(".sistema-guardado").remove();
@@ -63,36 +58,11 @@ function renderizarHistorial(contenedor, texto) {
     var bloques = limpio.split(/(?=(?:Agregado|Entrado) el: )/).map(b => b.trim()).filter(b => b !== '');
 
     bloques.forEach(bloque => {
-        var item = document.createElement('div');
-        item.className = 'comentario-item';
-
-        var cuerpo = bloque;
         var partes = bloque.match(/^(?:Agregado|Entrado) el: (.+?) Por: (.*)\n?([\s\S]*)$/);
 
-        if (partes) {
-            var cabecera = document.createElement('div');
-            cabecera.className = 'comentario-cabecera';
-
-            var autor = document.createElement('span');
-            autor.className = 'comentario-autor';
-            autor.innerHTML = '<i class="bi bi-person-circle me-1"></i>';
-            autor.append(partes[2].trim() || 'Sin usuario');
-
-            var fecha = document.createElement('span');
-            fecha.className = 'comentario-fecha';
-            fecha.textContent = partes[1];
-
-            cabecera.append(autor, fecha);
-            item.appendChild(cabecera);
-            cuerpo = partes[3].replace(/^\s+|\s+$/g, '').replace(/\n[ \t]+/g, '\n');
-        }
-
-        var textoComentario = document.createElement('div');
-        textoComentario.className = 'comentario-texto';
-        textoComentario.textContent = cuerpo;
-        item.appendChild(textoComentario);
-
-        contenedor.appendChild(item);
+        contenedor.appendChild(partes
+            ? crearTarjetaComentario(partes[3].trim().replace(/\n[ \t]+/g, '\n'), partes[2], partes[1])
+            : crearTarjetaComentario(bloque));
     });
 }
 
@@ -231,12 +201,7 @@ $(document).ready(function () {
         }
 
         var iframe = document.getElementById("iframeReporteSolicitudes");
-        var ahora = new Date();
-        var dos = valor => String(valor).padStart(2, "0");
-
-        iframe.contentDocument.title = "ReporteSolicitudes_" +
-            dos(ahora.getDate()) + dos(ahora.getMonth() + 1) + ahora.getFullYear() +
-            dos(ahora.getHours()) + dos(ahora.getMinutes()) + dos(ahora.getSeconds());
+        iframe.contentDocument.title = nombreConFechaHora("ReporteSolicitudes");
 
         iframe.contentWindow.focus();
         iframe.contentWindow.print();
@@ -459,7 +424,7 @@ $(document).ready(function () {
             type: "POST",
             url: "/Solicitudes/Consultar?handler=EditarSolicitud",
             contentType: "application/json; charset=utf-8",
-            headers: { "RequestVerificationToken": tokenSolicitudes() },
+            headers: { "RequestVerificationToken": obtenerToken() },
             data: JSON.stringify(dto)
         })
             .done(function (response) {
@@ -491,7 +456,7 @@ $(document).ready(function () {
                 $.ajax({
                     type: "POST",
                     url: "/Solicitudes/Consultar?handler=EliminarSolicitud",
-                    headers: { "RequestVerificationToken": tokenSolicitudes() },
+                    headers: { "RequestVerificationToken": obtenerToken() },
                     data: { id: idEliminar }
                 })
                     .done(function (response) {

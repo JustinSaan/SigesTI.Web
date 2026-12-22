@@ -147,10 +147,9 @@ function confirmarEliminar(g) {
 // json va en el cuerpo (guardar); lo demas como formulario. Al terminar se recarga para ver las graficas
 async function enviar(handler, datos, json = false) {
     try {
-        const token = document.querySelector('#modalGraficas input[name="__RequestVerificationToken"]').value;
         const respuesta = await fetch("?handler=" + handler, {
             method: "POST",
-            headers: { "Content-Type": json ? "application/json" : "application/x-www-form-urlencoded", "RequestVerificationToken": token },
+            headers: { "Content-Type": json ? "application/json" : "application/x-www-form-urlencoded", "RequestVerificationToken": obtenerToken() },
             body: json ? JSON.stringify(datos) : new URLSearchParams(datos)
         });
 

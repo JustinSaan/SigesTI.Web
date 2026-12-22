@@ -7,7 +7,6 @@
    ========================================================================== */
 
 @media screen {
-
     html[data-tema="claro"] .dashboard-header-card {
         background: rgba(255, 255, 255, 0.96);
         border: 1px solid #d2dae4;
@@ -282,5 +281,4 @@
         border: 1px solid #d2dae4;
         box-shadow: 0 25px 50px rgba(15, 23, 41, 0.18);
     }
-
 }

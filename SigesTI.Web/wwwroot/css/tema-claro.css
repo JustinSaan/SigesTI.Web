@@ -1,26 +1,20 @@
-/* ==========================================================================
-   TEMA CLARO - AJUSTES GENERALES
-   Las hojas de css/Claro repiten cada módulo con sus colores en versión clara.
+/* Las hojas de css/Claro repiten cada módulo con sus colores en versión clara.
    Aquí van los detalles que no salen de esa conversión: fondo, barra superior,
    alertas y clases de Bootstrap escritas en las páginas.
    Los ajustes de un solo módulo van al final de su hoja de css/Claro,
    en la sección AJUSTES A MANO.
-   Solo aplica con <html data-tema="claro"> y en pantalla.
-   ========================================================================== */
+   Solo aplica con <html data-tema="claro"> y en pantalla. */
 
 @media screen {
-
     html[data-tema="claro"] {
         color-scheme: light;
     }
 
-    /* Fondo de la página */
     html[data-tema="claro"] .layout-body,
     html[data-tema="claro"] .layout-header {
         background: #eef3f9;
     }
 
-    /* Barra superior: cristal azul claro */
     html[data-tema="claro"] .layout-navbar {
         background: linear-gradient(135deg, #ffffff, #dbeafe);
         border-color: #bfd3ee;
@@ -81,7 +75,6 @@
         border-top-color: #d5e1f0;
     }
 
-    /* Fondo del modal abierto */
     html[data-tema="claro"] .modal-backdrop {
         background-color: rgba(15, 23, 42, 0.35);
     }
@@ -141,7 +134,6 @@
         filter: none;
     }
 
-    /* Los íconos de los botones toman el color del texto del botón */
     html[data-tema="claro"] .btn .text-white {
         color: inherit !important;
     }
@@ -160,12 +152,10 @@
         box-shadow: none !important;
     }
 
-    /* Tareas Generales: la flecha del estatus es blanca; sobre el fondo pastel va oscura */
     html[data-tema="claro"] .form-select.ddl-estatus-tabla {
         background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23334155' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
     }
 
-    /* Control de acceso, modal Sistemas: Externo / Interno elegido */
     html[data-tema="claro"] .modal-cuenta .sis-tipo button.activo {
         color: #ffffff;
         background: #0284c7;
@@ -176,13 +166,11 @@
         background: #fcd34d;
     }
 
-    /* Campaña de Renovación: botones de Excel en verde */
     html[data-tema="claro"] .btn.btn-cargar-excel,
     html[data-tema="claro"] .btn.btn-exportar-excel {
         color: #15803d !important;
     }
 
-    /* Botón Limpiar filtros (Solicitudes y Tareas) */
     html[data-tema="claro"] .btn-limpiar-filtros {
         color: #1e3a8a !important;
         background: #ffffff !important;
@@ -200,7 +188,6 @@
             border-color: #0284c7 !important;
         }
 
-    /* Solicitudes: número de cada sección sobre el acento (que en claro es azul fuerte) */
     html[data-tema="claro"] .sol-tarjeta-titulo .sol-paso {
         color: #ffffff;
     }

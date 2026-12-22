@@ -10,17 +10,15 @@ namespace SigesTI.Web.Pages.Shared
     // Una serie de las gráficas de columnas y de barras apiladas: un valor por cada categoría
     public record SerieGrafica(string Nombre, string Color, string ColorTexto, IList<int> Valores);
 
-    /*
-     * Gráficas dibujadas en SVG para la pantalla y los reportes.
-     * Al ser vectoriales se ven nítidas con cualquier zoom: en pantalla, al imprimir
-     * o guardar en PDF desde el navegador y en los PDF de QuestPDF.
-     *
-     * Los textos y líneas que van sobre el fondo de la página llevan una clase
-     * (g-texto, g-suave, g-linea, g-separador). Sus colores escritos aquí son los
-     * de la hoja blanca (impresión y PDF); en pantalla la hoja de estilos de cada
-     * página los cambia según el aspecto oscuro o claro (ver indicadores.css).
-     * Al pasar el mouse cada parte muestra su detalle (etiqueta <title>).
-     */
+    // Gráficas dibujadas en SVG para la pantalla y los reportes.
+    // Al ser vectoriales se ven nítidas con cualquier zoom: en pantalla, al imprimir
+    // o guardar en PDF desde el navegador y en los PDF de QuestPDF.
+    //
+    // Los textos y líneas que van sobre el fondo de la página llevan una clase
+    // (g-texto, g-suave, g-linea, g-separador). Sus colores escritos aquí son los
+    // de la hoja blanca (impresión y PDF); en pantalla la hoja de estilos de cada
+    // página los cambia según el aspecto oscuro o claro (ver indicadores.css).
+    // Al pasar el mouse cada parte muestra su detalle (etiqueta <title>).
     public static class GraficasSvg
     {
         private const string Fuente = "Segoe UI";
@@ -30,13 +28,10 @@ namespace SigesTI.Web.Pages.Shared
 
         private static readonly CultureInfo Invariante = CultureInfo.InvariantCulture;
 
-        /* ------------------------------------------------------------------
-           DONA
-           Dona con el porcentaje en cada parte y la leyenda a la derecha.
-           Normalmente las dos juntas quedan centradas en el espacio; con
-           donaAlCentro la dona queda justo en medio, bajo el título
-           (como en pantalla en Reporte de Tickets), y la leyenda a su lado.
-           ------------------------------------------------------------------ */
+        // dona: dona con el porcentaje en cada parte y la leyenda a la derecha.
+        // Normalmente las dos juntas quedan centradas en el espacio; con
+        // donaAlCentro la dona queda justo en medio, bajo el título
+        // (como en pantalla en Reporte de Tickets), y la leyenda a su lado.
         public static string Dona(float ancho, float alto, IList<ParteGrafica> partes, bool totalAlCentro = false, bool conCantidad = false, bool donaAlCentro = false)
         {
             int total = partes.Sum(p => p.Valor);
@@ -153,10 +148,7 @@ namespace SigesTI.Web.Pages.Shared
                    $"fill=\"{color}\" stroke=\"#FFFFFF\" stroke-width=\"1.5\" stroke-linejoin=\"round\">{Detalle(detalle)}</path>";
         }
 
-        /* ------------------------------------------------------------------
-           BARRAS HORIZONTALES
-           Nombre a la izquierda, barra y al final "cantidad · porcentaje".
-           ------------------------------------------------------------------ */
+        // barras horizontales: nombre a la izquierda, barra y al final "cantidad · porcentaje".
         // detallePartes agrega un renglón al texto del mouse de las partes que lo traigan
         public static string Barras(float ancho, float alto, IList<ParteGrafica> partes, IDictionary<string, string>? detallePartes = null)
         {
@@ -193,14 +185,11 @@ namespace SigesTI.Web.Pages.Shared
             return svg.Append("</svg>").ToString();
         }
 
-        /* ------------------------------------------------------------------
-           PALETAS (lollipop)
-           Para un ranking: nombre a la izquierda, una línea delgada y un
-           círculo al final con la cantidad adentro; a un lado el porcentaje.
-           El porcentaje es sobre "total" (por ejemplo, todos los tickets aunque
-           solo se muestren los primeros); sin él, sobre la suma de las partes.
-           Los nombres largos se recortan con "…" (el completo sale al pasar el mouse).
-           ------------------------------------------------------------------ */
+        // paletas (lollipop): para un ranking: nombre a la izquierda, una línea delgada y un
+        // círculo al final con la cantidad adentro; a un lado el porcentaje.
+        // El porcentaje es sobre "total" (por ejemplo, todos los tickets aunque
+        // solo se muestren los primeros); sin él, sobre la suma de las partes.
+        // Los nombres largos se recortan con "…" (el completo sale al pasar el mouse).
         public static string Paletas(float ancho, float alto, IList<ParteGrafica> partes, int? total = null, int largoMaximoNombre = 24)
         {
             var svg = Inicio(ancho, alto);
@@ -237,14 +226,11 @@ namespace SigesTI.Web.Pages.Shared
             return svg.Append("</svg>").ToString();
         }
 
-        /* ------------------------------------------------------------------
-           COLUMNAS DOBLES
-           Por cada periodo (eje de abajo) una columna de cada serie, lado a
-           lado, con su cantidad encima. Leyenda centrada arriba con el total
-           de cada serie y el título del eje debajo de los periodos.
-           Un periodo puede llevar dos renglones separados por \n
-           ("Semana 1\n01 al 07 oct"): el primero en negritas.
-           ------------------------------------------------------------------ */
+        // columnas dobles: por cada periodo (eje de abajo) una columna de cada serie, lado a
+        // lado, con su cantidad encima. Leyenda centrada arriba con el total
+        // de cada serie y el título del eje debajo de los periodos.
+        // Un periodo puede llevar dos renglones separados por \n
+        // ("Semana 1\n01 al 07 oct"): el primero en negritas.
         public static string Columnas(float ancho, float alto, IList<string> categorias, IList<SerieGrafica> series, string tituloEje)
         {
             var svg = Inicio(ancho, alto);
@@ -329,11 +315,8 @@ namespace SigesTI.Web.Pages.Shared
             return svg.Append("</svg>").ToString();
         }
 
-        /* ------------------------------------------------------------------
-           RADAR (araña)
-           Un eje por parte saliendo del centro; la figura de color une las
-           cantidades de cada eje. Necesita al menos 3 partes.
-           ------------------------------------------------------------------ */
+        // radar (araña): un eje por parte saliendo del centro; la figura de color une las
+        // cantidades de cada eje. Necesita al menos 3 partes.
         public static string Radar(float ancho, float alto, IList<ParteGrafica> partes, string color)
         {
             var svg = Inicio(ancho, alto);
@@ -401,11 +384,8 @@ namespace SigesTI.Web.Pages.Shared
             return svg.Append("</svg>").ToString();
         }
 
-        /* ------------------------------------------------------------------
-           COMPARATIVO
-           Dos cifras grandes lado a lado, una franja con la proporción de
-           cada una y debajo de cada cifra unas líneas de detalle.
-           ------------------------------------------------------------------ */
+        // comparativo: dos cifras grandes lado a lado, una franja con la proporción de
+        // cada una y debajo de cada cifra unas líneas de detalle.
         public static string Comparativo(float ancho, float alto, ParteGrafica izquierda, IList<string> detalleIzquierda, ParteGrafica derecha, IList<string> detalleDerecha)
         {
             var svg = Inicio(ancho, alto);
@@ -465,11 +445,8 @@ namespace SigesTI.Web.Pages.Shared
             return svg.Append("</svg>").ToString();
         }
 
-        /* ------------------------------------------------------------------
-           PROMEDIO CON DESGLOSE
-           A la izquierda una cifra grande con su unidad y unas líneas de
-           detalle; a la derecha una barra por parte con "cantidad · porcentaje".
-           ------------------------------------------------------------------ */
+        // promedio con desglose: a la izquierda una cifra grande con su unidad y unas líneas de
+        // detalle; a la derecha una barra por parte con "cantidad · porcentaje".
         // detallePartes agrega un renglón al texto del mouse de las partes que lo traigan
         public static string Promedio(float ancho, float alto, string valor, string unidad, IList<string> detalle, IList<ParteGrafica> partes, string color,
             IDictionary<string, string>? detallePartes = null)
@@ -534,10 +511,7 @@ namespace SigesTI.Web.Pages.Shared
                    $"<rect x=\"{F(x)}\" y=\"{F(y)}\" width=\"{F(ancho)}\" height=\"{F(alto)}\" rx=\"{F(radio)}\" fill=\"{color}\"/>{recto}</g>";
         }
 
-        /* ------------------------------------------------------------------
-           BARRAS HORIZONTALES APILADAS
-           Una barra por categoría partida en series; leyenda centrada arriba.
-           ------------------------------------------------------------------ */
+        // barras horizontales apiladas: una barra por categoría partida en series; leyenda centrada arriba.
         public static string BarrasApiladas(float ancho, float alto, IList<string> categorias, IList<SerieGrafica> series, string tituloEje)
         {
             var svg = Inicio(ancho, alto);
@@ -613,9 +587,7 @@ namespace SigesTI.Web.Pages.Shared
             return topes.FirstOrDefault(t => t >= valor, (int)Math.Ceiling(valor / 400.0) * 400);
         }
 
-        /* ------------------------------------------------------------------
-           AYUDAS
-           ------------------------------------------------------------------ */
+        // ayudas
         private static StringBuilder Inicio(float ancho, float alto)
         {
             return new StringBuilder(

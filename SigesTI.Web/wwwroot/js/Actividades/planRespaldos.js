@@ -1,9 +1,4 @@
-﻿"use strict";
-
-function getAntiForgeryToken() {
-    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
-    return tokenInput ? tokenInput.value : '';
-}
+"use strict";
 
 document.addEventListener('DOMContentLoaded', function () {
     inicializarDragAndDrop();
@@ -12,32 +7,49 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('selectEstadoEquipoNuevo')?.addEventListener('change', alternarFechasNuevo);
     document.getElementById('selectEstadoEquipoEditar')?.addEventListener('change', alternarFechasEditar);
 
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    tooltipTriggerList.map(function (tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl);
-    });
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
 });
+
+function mostrarAviso(icono, titulo, texto, opciones) {
+    return Swal.fire({ icon: icono, title: titulo, text: texto, background: '#0b132b', color: '#fff', ...opciones });
+}
+
+function enviarJson(handler, datos) {
+    return fetch(`?handler=${handler}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': obtenerToken() },
+        body: JSON.stringify(datos)
+    });
+}
+
+// guarda, avisa y recarga la pagina; si el servidor lo rechaza solo avisa cuando hay mensajeError
+async function guardarYRecargar(handler, datos, titulo, texto, mensajeError) {
+    try {
+        const response = await enviarJson(handler, datos);
+
+        if (response.ok) {
+            mostrarAviso('success', titulo, texto, { confirmButtonColor: '#0284c7' }).then(() => location.reload());
+        } else if (mensajeError) {
+            mostrarAviso('error', 'Error', mensajeError);
+        }
+    } catch (error) {
+        console.error(error);
+    }
+}
 
 // ejecutivos por area, con la opcion "Otro (escribir nombre)" para quien no esta en Personal
 async function cargarEjecutivos(tipo, personalIdSeleccionado = null, ejecutivoManual = '') {
-    const areaSelect = document.getElementById(`selectArea${tipo}`);
+    const area = document.getElementById(`selectArea${tipo}`).value;
     const selectEjecutivo = document.getElementById(`selectEjecutivo${tipo}`);
-    const txtManual = document.getElementById(`txtEjecutivoManual${tipo}`);
-
-    if (!areaSelect || !selectEjecutivo) return;
-
-    const area = areaSelect.value;
-    selectEjecutivo.innerHTML = '<option value="">Sin Ejecutivo Asignado</option>';
 
     // "Otro" siempre esta aunque no haya area
-    const opcionManual = document.createElement('option');
-    opcionManual.value = 'manual';
-    opcionManual.textContent = 'Otro (escribir nombre)...';
-    selectEjecutivo.appendChild(opcionManual);
+    selectEjecutivo.innerHTML = `
+        <option value="">Sin Ejecutivo Asignado</option>
+        <option value="manual">Otro (escribir nombre)...</option>`;
     selectEjecutivo.disabled = false;
 
     // si el equipo tenia un nombre a mano queda seleccionado "Otro" con ese nombre
-    if (txtManual) txtManual.value = ejecutivoManual || '';
+    document.getElementById(`txtEjecutivoManual${tipo}`).value = ejecutivoManual || '';
     if (!personalIdSeleccionado && ejecutivoManual) selectEjecutivo.value = 'manual';
     alternarEjecutivoManual(tipo);
 
@@ -48,15 +60,12 @@ async function cargarEjecutivos(tipo, personalIdSeleccionado = null, ejecutivoMa
         if (!response.ok) throw new Error('Error al consultar ejecutivos');
 
         const ejecutivos = await response.json();
+        const opcionManual = selectEjecutivo.querySelector('option[value="manual"]');
 
         ejecutivos.forEach(e => {
-            const option = document.createElement('option');
-            option.value = e.id;
-            option.textContent = e.nombre;
-            if (personalIdSeleccionado && e.id == personalIdSeleccionado) {
-                option.selected = true;
-            }
+            const option = new Option(e.nombre, e.id);
             selectEjecutivo.insertBefore(option, opcionManual);
+            if (personalIdSeleccionado && e.id == personalIdSeleccionado) option.selected = true;
         });
     } catch (error) {
         console.error('Error al cargar ejecutivos:', error);
@@ -65,16 +74,11 @@ async function cargarEjecutivos(tipo, personalIdSeleccionado = null, ejecutivoMa
 
 // la caja del nombre solo se ve con "Otro"
 function alternarEjecutivoManual(tipo) {
-    const selectEjecutivo = document.getElementById(`selectEjecutivo${tipo}`);
     const txtManual = document.getElementById(`txtEjecutivoManual${tipo}`);
-    if (!selectEjecutivo || !txtManual) return;
+    const esManual = document.getElementById(`selectEjecutivo${tipo}`).value === 'manual';
 
-    if (selectEjecutivo.value === 'manual') {
-        txtManual.classList.remove('d-none');
-        txtManual.focus();
-    } else {
-        txtManual.classList.add('d-none');
-    }
+    txtManual.classList.toggle('d-none', !esManual);
+    if (esManual) txtManual.focus();
 }
 
 // ejecutivo con el que se abrio el modal, para saber si se cambio
@@ -82,13 +86,8 @@ let ejecutivoOriginalEditar = '';
 
 function alternarAsignadoDesde() {
     const cambio = document.getElementById('selectEjecutivoEditar').value !== ejecutivoOriginalEditar
-        || (ejecutivoOriginalEditar === 'manual');
+        || ejecutivoOriginalEditar === 'manual';
     document.getElementById('divAsignadoDesde').classList.toggle('d-none', !cambio);
-}
-
-function fechaHoyIso() {
-    const hoy = new Date();
-    return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
 }
 
 // se manda el id de Personal o el nombre a mano, nunca los dos
@@ -102,55 +101,44 @@ function obtenerEjecutivoSeleccionado(tipo) {
     return { personalId: valor ? parseInt(valor) : null, ejecutivoManual: null };
 }
 
+// datos del equipo que comparten el modal Nuevo y el de Editar
+function leerDatosEquipo(tipo) {
+    return {
+        area: document.getElementById(`selectArea${tipo}`).value || null,
+        ...obtenerEjecutivoSeleccionado(tipo),
+        hostname: document.getElementById(`txtHostname${tipo}`).value.trim(),
+        direccionIP: document.getElementById(`txtIp${tipo}`).value.trim(),
+        activo: document.getElementById(`selectEstadoEquipo${tipo}`).value === 'true'
+    };
+}
+
+// solo los equipos activos llevan fechas
 function alternarFechasNuevo() {
-    const estadoSelect = document.getElementById('selectEstadoEquipoNuevo');
-    const contFechas = document.getElementById('contenedorSeccionFechasNuevo');
-    if (!estadoSelect || !contFechas) return;
+    const activo = document.getElementById('selectEstadoEquipoNuevo').value === 'true';
 
-    const esActivo = estadoSelect.value === 'true';
-    const inputsFechas = document.querySelectorAll('.fecha-input-nuevo');
-
-    if (esActivo) {
-        contFechas.classList.remove('d-none');
-        inputsFechas.forEach(inp => inp.required = true);
-    } else {
-        contFechas.classList.add('d-none');
-        inputsFechas.forEach(inp => inp.required = false);
-    }
+    document.getElementById('contenedorSeccionFechasNuevo').classList.toggle('d-none', !activo);
+    document.querySelectorAll('.fecha-input-nuevo').forEach(input => input.required = activo);
 }
 
 function alternarFechasEditar() {
-    const estadoSelect = document.getElementById('selectEstadoEquipoEditar');
-    const panelFechas = document.getElementById('panelGestionFechasEditar');
-    if (!estadoSelect || !panelFechas) return;
-
-    const esActivo = estadoSelect.value === 'true';
-    if (esActivo) {
-        panelFechas.classList.remove('d-none');
-    } else {
-        panelFechas.classList.add('d-none');
-    }
+    const activo = document.getElementById('selectEstadoEquipoEditar').value === 'true';
+    document.getElementById('panelGestionFechasEditar').classList.toggle('d-none', !activo);
 }
 
 function abrirModalEditarDesdeFila(elemento) {
     const tr = elemento.closest('tr');
     if (!tr || !tr.dataset.id) return;
 
-    const id = tr.dataset.id;
-    const area = tr.dataset.area;
+    const { id, area, hostname, ip, activo } = tr.dataset;
     const personalId = tr.dataset.personalid;
     const ejecutivoManual = tr.dataset.ejecutivomanual || '';
-    const hostname = tr.dataset.hostname;
-    const ip = tr.dataset.ip;
-    const activo = tr.dataset.activo === 'true';
     const programaciones = JSON.parse(tr.dataset.programaciones || '[]');
 
     document.getElementById('txtEquipoIdEditar').value = id;
     document.getElementById('selectAreaEditar').value = (area === 'Sin Área / General' || area === 'N/A') ? '' : area;
     document.getElementById('txtHostnameEditar').value = hostname;
     document.getElementById('txtIpEditar').value = ip;
-    document.getElementById('selectEstadoEquipoEditar').value = activo ? 'true' : 'false';
-
+    document.getElementById('selectEstadoEquipoEditar').value = activo === 'true' ? 'true' : 'false';
     document.getElementById('lblEquipoEditar').textContent = `${hostname} · ${ip}`;
 
     document.getElementById('txtAsignadoDesde').value = fechaHoyIso();
@@ -161,14 +149,9 @@ function abrirModalEditarDesdeFila(elemento) {
     selectFechas.innerHTML = '<option value="">Seleccione una fecha...</option>';
 
     programaciones.forEach(p => {
-        const option = document.createElement('option');
-        option.value = p.Id;
-        const rawDate = p.FechaProgramada.split('T')[0];
-        const fechaFormateada = new Date(p.FechaProgramada).toLocaleDateString('es-MX', { timeZone: 'UTC' });
-        option.textContent = `${fechaFormateada} - [${p.Estado}]`;
-        option.dataset.estado = p.Estado;
-        option.dataset.rawdate = rawDate;
-        option.dataset.obs = p.Observaciones || '';
+        const fecha = new Date(p.FechaProgramada).toLocaleDateString('es-MX', { timeZone: 'UTC' });
+        const option = new Option(`${fecha} - [${p.Estado}]`, p.Id);
+        option.dataset.rawdate = p.FechaProgramada.split('T')[0];
         selectFechas.appendChild(option);
     });
 
@@ -178,24 +161,16 @@ function abrirModalEditarDesdeFila(elemento) {
     document.getElementById('divEditarFechaDirecta').classList.add('d-none');
 
     alternarFechasEditar();
-
-    const modal = new bootstrap.Modal(document.getElementById('modalEditarRespaldo'));
-    modal.show();
+    new bootstrap.Modal(document.getElementById('modalEditarRespaldo')).show();
 }
 
 // fechas y estatus de cada respaldo
 function cargarFechaSeleccionadaParaEditar() {
-    const select = document.getElementById('selectFechaProgramacion');
-    const divFecha = document.getElementById('divEditarFechaDirecta');
-    const inputFecha = document.getElementById('txtModificarFechaInput');
+    const opcion = document.getElementById('selectFechaProgramacion').selectedOptions[0];
+    const hayFecha = !!opcion?.value;
 
-    const selectedOption = select.options[select.selectedIndex];
-    if (selectedOption && selectedOption.value) {
-        divFecha.classList.remove('d-none');
-        inputFecha.value = selectedOption.dataset.rawdate || '';
-    } else {
-        divFecha.classList.add('d-none');
-    }
+    document.getElementById('divEditarFechaDirecta').classList.toggle('d-none', !hayFecha);
+    if (hayFecha) document.getElementById('txtModificarFechaInput').value = opcion.dataset.rawdate || '';
 
     evaluarEstadoProgramacion();
 }
@@ -205,111 +180,49 @@ async function guardarCambioFechaIndividual() {
     const nuevaFecha = document.getElementById('txtModificarFechaInput').value;
 
     if (!programacionId || !nuevaFecha) {
-        Swal.fire({ icon: 'warning', title: 'Atención', text: 'Seleccione una fecha válida.', background: '#0b132b', color: '#fff' });
+        mostrarAviso('warning', 'Atención', 'Seleccione una fecha válida.');
         return;
     }
 
-    const payload = { programacionId: parseInt(programacionId), nuevaFecha: nuevaFecha };
-
-    try {
-        const response = await fetch('?handler=EditarFechaProgramada', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getAntiForgeryToken() },
-            body: JSON.stringify(payload)
-        });
-
-        if (response.ok) {
-            Swal.fire({
-                icon: 'success',
-                title: '¡Fecha Actualizada!',
-                text: 'La fecha programada se ha actualizado correctamente.',
-                background: '#0b132b',
-                color: '#fff',
-                confirmButtonColor: '#0284c7'
-            }).then(() => location.reload());
-        } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo actualizar la fecha.', background: '#0b132b', color: '#fff' });
-        }
-    } catch (e) {
-        console.error(e);
-    }
+    await guardarYRecargar('EditarFechaProgramada',
+        { programacionId: parseInt(programacionId), nuevaFecha },
+        '¡Fecha Actualizada!', 'La fecha programada se ha actualizado correctamente.',
+        'No se pudo actualizar la fecha.');
 }
 
 function agregarCampoFechaNuevo() {
-    const contenedor = document.getElementById('contenedorFechasNuevo');
-    if (!contenedor) return;
-
     const div = document.createElement('div');
     div.className = 'input-group mb-2';
     div.innerHTML = `
         <input type="date" class="form-control fecha-input-nuevo" required />
         <button type="button" class="btn mer-btn-quitar-fecha" title="Quitar fecha" onclick="this.parentElement.remove()"><i class="bi bi-trash3"></i></button>
     `;
-    contenedor.appendChild(div);
+    document.getElementById('contenedorFechasNuevo').appendChild(div);
 }
 
 async function guardarNuevoEquipo() {
-    const area = document.getElementById('selectAreaNuevo').value;
-    const ejecutivo = obtenerEjecutivoSeleccionado('Nuevo');
-    const hostname = document.getElementById('txtHostnameNuevo').value.trim();
-    const ip = document.getElementById('txtIpNuevo').value.trim();
-    const activo = document.getElementById('selectEstadoEquipoNuevo').value === 'true';
+    const equipo = leerDatosEquipo('Nuevo');
+    const fechas = Array.from(document.querySelectorAll('.fecha-input-nuevo')).map(input => input.value).filter(Boolean);
 
-    const fechaElements = document.querySelectorAll('.fecha-input-nuevo');
-    const fechas = Array.from(fechaElements).map(input => input.value).filter(val => val !== '');
-
-    if (!hostname || !ip) {
-        Swal.fire({ icon: 'warning', title: 'Campos requeridos', text: 'Por favor ingrese Hostname e IP.', background: '#0b132b', color: '#fff' });
+    if (!equipo.hostname || !equipo.direccionIP) {
+        mostrarAviso('warning', 'Campos requeridos', 'Por favor ingrese Hostname e IP.');
         return;
     }
 
-    if (activo && fechas.length === 0) {
-        Swal.fire({ icon: 'warning', title: 'Fechas requeridas', text: 'Debe agregar al menos una fecha programada para equipos activos.', background: '#0b132b', color: '#fff' });
+    if (equipo.activo && fechas.length === 0) {
+        mostrarAviso('warning', 'Fechas requeridas', 'Debe agregar al menos una fecha programada para equipos activos.');
         return;
     }
 
-    const payload = {
-        area: area || null,
-        personalId: ejecutivo.personalId,
-        ejecutivoManual: ejecutivo.ejecutivoManual,
-        hostname: hostname,
-        direccionIP: ip,
-        activo: activo,
-        fechas: activo ? fechas : []
-    };
-
-    try {
-        const response = await fetch('?handler=GuardarEquipo', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getAntiForgeryToken() },
-            body: JSON.stringify(payload)
-        });
-
-        if (response.ok) {
-            Swal.fire({
-                icon: 'success',
-                title: '¡Equipo Agregado!',
-                text: 'El equipo y sus fechas de respaldo se han registrado correctamente.',
-                background: '#0b132b',
-                color: '#fff',
-                confirmButtonColor: '#0284c7'
-            }).then(() => location.reload());
-        }
-    } catch (error) {
-        console.error(error);
-    }
+    await guardarYRecargar('GuardarEquipo',
+        { ...equipo, fechas: equipo.activo ? fechas : [] },
+        '¡Equipo Agregado!', 'El equipo y sus fechas de respaldo se han registrado correctamente.');
 }
 
+// las observaciones solo se piden con "En Curso"
 function evaluarEstadoProgramacion() {
-    const estatus = document.getElementById('selectNuevoEstatus').value;
-    const divObs = document.getElementById('divObservaciones');
-    if (!divObs) return;
-
-    if (estatus === 'En Curso') {
-        divObs.classList.remove('d-none');
-    } else {
-        divObs.classList.add('d-none');
-    }
+    const enCurso = document.getElementById('selectNuevoEstatus').value === 'En Curso';
+    document.getElementById('divObservaciones').classList.toggle('d-none', !enCurso);
 }
 
 async function guardarEstatusRespaldo() {
@@ -318,130 +231,47 @@ async function guardarEstatusRespaldo() {
     const observaciones = document.getElementById('txtObservaciones').value.trim();
 
     if (!programacionId) {
-        Swal.fire({ icon: 'warning', title: 'Atención', text: 'Seleccione una fecha de respaldo.', background: '#0b132b', color: '#fff' });
+        mostrarAviso('warning', 'Atención', 'Seleccione una fecha de respaldo.');
         return;
     }
 
     if (estado === 'En Curso' && !observaciones) {
-        Swal.fire({ icon: 'warning', title: 'Observación requerida', text: 'Ingrese las observaciones si el respaldo está "En Curso".', background: '#0b132b', color: '#fff' });
+        mostrarAviso('warning', 'Observación requerida', 'Ingrese las observaciones si el respaldo está "En Curso".');
         return;
     }
 
-    const payload = { programacionId: parseInt(programacionId), estado: estado, observaciones: observaciones };
+    const realizado = estado === 'Realizado';
+    await guardarYRecargar('CambiarEstadoRespaldo',
+        { programacionId: parseInt(programacionId), estado, observaciones },
+        realizado ? '¡Respaldo Completado!' : '¡Estatus Actualizado!',
+        realizado ? 'El respaldo se ha marcado como completado correctamente.' : 'El estatus del respaldo se actualizó con éxito.');
+}
 
-    try {
-        const response = await fetch('?handler=CambiarEstadoRespaldo', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getAntiForgeryToken() },
-            body: JSON.stringify(payload)
-        });
-
-        if (response.ok) {
-            const tituloSwal = estado === 'Realizado' ? '¡Respaldo Completado!' : '¡Estatus Actualizado!';
-            const textoSwal = estado === 'Realizado' ? 'El respaldo se ha marcado como completado correctamente.' : 'El estatus del respaldo se actualizó con éxito.';
-
-            Swal.fire({
-                icon: 'success',
-                title: tituloSwal,
-                text: textoSwal,
-                background: '#0b132b',
-                color: '#fff',
-                confirmButtonColor: '#0284c7'
-            }).then(() => location.reload());
-        }
-    } catch (e) {
-        console.error(e);
-    }
+function leerEquipoEditado() {
+    return {
+        id: parseInt(document.getElementById('txtEquipoIdEditar').value),
+        ...leerDatosEquipo('Editar'),
+        asignadoDesde: document.getElementById('txtAsignadoDesde').value || null
+    };
 }
 
 async function guardarEdicionEquipo() {
-    const equipoId = document.getElementById('txtEquipoIdEditar').value;
-    const area = document.getElementById('selectAreaEditar').value;
-    const ejecutivo = obtenerEjecutivoSeleccionado('Editar');
-    const hostname = document.getElementById('txtHostnameEditar').value.trim();
-    const ip = document.getElementById('txtIpEditar').value.trim();
-    const activo = document.getElementById('selectEstadoEquipoEditar').value === 'true';
-
-    const payload = {
-        id: parseInt(equipoId),
-        area: area || null,
-        personalId: ejecutivo.personalId,
-        ejecutivoManual: ejecutivo.ejecutivoManual,
-        hostname: hostname,
-        direccionIP: ip,
-        activo: activo,
-        asignadoDesde: document.getElementById('txtAsignadoDesde').value || null
-    };
-
-    try {
-        const response = await fetch('?handler=ActualizarEquipo', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getAntiForgeryToken() },
-            body: JSON.stringify(payload)
-        });
-
-        if (response.ok) {
-            Swal.fire({
-                icon: 'success',
-                title: '¡Datos Actualizados!',
-                text: 'La información y/o estado del equipo se ha actualizado correctamente.',
-                background: '#0b132b',
-                color: '#fff',
-                confirmButtonColor: '#0284c7'
-            }).then(() => location.reload());
-        }
-    } catch (e) {
-        console.error(e);
-    }
+    await guardarYRecargar('ActualizarEquipo', leerEquipoEditado(),
+        '¡Datos Actualizados!', 'La información y/o estado del equipo se ha actualizado correctamente.');
 }
 
 async function agregarFechaAEquipoExistente() {
-    const equipoId = document.getElementById('txtEquipoIdEditar').value;
-    const area = document.getElementById('selectAreaEditar').value;
-    const ejecutivo = obtenerEjecutivoSeleccionado('Editar');
-    const hostname = document.getElementById('txtHostnameEditar').value.trim();
-    const ip = document.getElementById('txtIpEditar').value.trim();
-    const activo = document.getElementById('selectEstadoEquipoEditar').value === 'true';
     const nuevaFecha = document.getElementById('txtNuevaFechaEditar').value;
 
     if (!nuevaFecha) {
-        Swal.fire({ icon: 'warning', title: 'Atención', text: 'Seleccione una fecha.', background: '#0b132b', color: '#fff' });
+        mostrarAviso('warning', 'Atención', 'Seleccione una fecha.');
         return;
     }
 
-    const payload = {
-        id: parseInt(equipoId),
-        area: area || null,
-        personalId: ejecutivo.personalId,
-        ejecutivoManual: ejecutivo.ejecutivoManual,
-        hostname: hostname,
-        direccionIP: ip,
-        activo: activo,
-        nuevasFechas: [nuevaFecha],
-        asignadoDesde: document.getElementById('txtAsignadoDesde').value || null
-    };
-
-    try {
-        const response = await fetch('?handler=ActualizarEquipo', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getAntiForgeryToken() },
-            body: JSON.stringify(payload)
-        });
-
-        if (response.ok) {
-            Swal.fire({
-                icon: 'success',
-                title: '¡Fecha Agregada!',
-                text: 'Se ha añadido la nueva fecha al plan correctamente.',
-                background: '#0b132b',
-                color: '#fff',
-                confirmButtonColor: '#0284c7'
-            }).then(() => location.reload());
-        }
-    } catch (e) {
-        console.error(e);
-    }
+    await guardarYRecargar('ActualizarEquipo', { ...leerEquipoEditado(), nuevasFechas: [nuevaFecha] },
+        '¡Fecha Agregada!', 'Se ha añadido la nueva fecha al plan correctamente.');
 }
+
 async function eliminarEquipo() {
     const equipoId = document.getElementById('txtEquipoIdEditar').value;
     const hostname = document.getElementById('txtHostnameEditar').value.trim();
@@ -461,28 +291,9 @@ async function eliminarEquipo() {
 
     if (!confirmacion.isConfirmed) return;
 
-    try {
-        const response = await fetch('?handler=EliminarEquipo', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getAntiForgeryToken() },
-            body: JSON.stringify({ id: parseInt(equipoId) })
-        });
-
-        if (response.ok) {
-            Swal.fire({
-                icon: 'success',
-                title: '¡Equipo Eliminado!',
-                text: 'El equipo se eliminó del plan de respaldos.',
-                background: '#0b132b',
-                color: '#fff',
-                confirmButtonColor: '#0284c7'
-            }).then(() => location.reload());
-        } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo eliminar el equipo.', background: '#0b132b', color: '#fff' });
-        }
-    } catch (e) {
-        console.error(e);
-    }
+    await guardarYRecargar('EliminarEquipo', { id: parseInt(equipoId) },
+        '¡Equipo Eliminado!', 'El equipo se eliminó del plan de respaldos.',
+        'No se pudo eliminar el equipo.');
 }
 
 // consulta de respaldos: calendario que se filtra solo al cambiar algo
@@ -500,15 +311,6 @@ const ESTATUS_CALENDARIO = {
 const MAX_CHIPS_POR_DIA = 3;
 
 let consultaRespaldosActual = 0;
-
-function escaparHtml(texto) {
-    return String(texto ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
 
 // ejecutivos de la tabla principal y los que tuvieron un equipo antes, solo los del area elegida si hay una
 function cargarEjecutivosFiltroConsulta() {
@@ -735,11 +537,7 @@ function inicializarDragAndDrop() {
             const ordenIds = Array.from(filas).map(tr => parseInt(tr.dataset.id));
 
             try {
-                await fetch('?handler=GuardarOrden', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': getAntiForgeryToken() },
-                    body: JSON.stringify(ordenIds)
-                });
+                await enviarJson('GuardarOrden', ordenIds);
             } catch (err) {
                 console.error('Error al guardar el nuevo orden:', err);
             }

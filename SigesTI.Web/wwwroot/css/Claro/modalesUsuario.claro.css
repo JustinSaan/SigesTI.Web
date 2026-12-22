@@ -7,7 +7,6 @@
    ========================================================================== */
 
 @media screen {
-
     html[data-tema="claro"] .mi-cuenta-form label {
         color: #435a74;
     }
@@ -38,5 +37,4 @@
         box-shadow: 0 6px 20px rgba(16, 117, 160, 0.452);
         color: #363636 !important;
     }
-
 }

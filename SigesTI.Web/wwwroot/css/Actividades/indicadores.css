@@ -10,7 +10,6 @@
     --ind-violeta: #a78bfa;
     --ind-ambar: #fbbf24;
     --ind-cian: #22d3ee;
-    /* colores de las graficas svg, el tema claro y la impresion los cambian */
     --graf-texto: #e2e8f0;
     --graf-texto-suave: #94a3b8;
     --graf-linea: rgba(148, 163, 184, 0.16);
@@ -56,7 +55,6 @@
     border-radius: 14px;
 }
 
-/* boton de graficas personalizadas, mismo estilo que el icono del titulo */
 .ind-btn-config {
     display: grid;
     place-items: center;
@@ -608,7 +606,6 @@
         font-size: 0.85rem;
     }
 
-/* ---------- graficas personalizadas (ventana del catalogo) ---------- */
 /* usa las variables de .indicadores, asi el tema claro se aplica solo */
 
 .ind-modal .modal-content {

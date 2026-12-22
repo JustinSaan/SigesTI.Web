@@ -7,12 +7,10 @@ QuestPDF.Settings.License = LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Conexión con SQL Server
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Permisos por rol
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<PermisosService>();
@@ -21,19 +19,16 @@ builder.Services.AddSingleton<SesionesActivas>();
 builder.Services.AddScoped<NotificacionesService>();
 builder.Services.AddHostedService<RecordatoriosAutorizacion>();
 
-// Razor Pages (cada handler pasa por el filtro de permisos)
+// cada handler pasa por el filtro de permisos
 builder.Services.AddRazorPages()
     .AddMvcOptions(options => options.Filters.Add<PermisosFilter>());
 
-// Sesiones del sistema
 builder.Services.AddDistributedMemoryCache();
 
 builder.Services.AddSession(options =>
 {
-    /*
-     * El cierre por inactividad lo decide SesionService.CaducoPorInactividad (Sesion:MinutosInactividad).
-     * Aquí se deja un tiempo mayor para que la sesión siga existiendo y se pueda avisar que caducó.
-     */
+    // la inactividad la revisa SesionService (Sesion:MinutosInactividad); aqui se deja mas tiempo
+    // para que la sesion siga existiendo y se pueda avisar que caduco
     options.IdleTimeout = TimeSpan.FromDays(1);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
@@ -41,7 +36,6 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
-// Configuración para producción
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
@@ -54,72 +48,48 @@ app.UseRouting();
 
 app.UseSession();
 
-/*
- * Protege todos los módulos.
- * Sin una sesión activa, el usuario regresa al Login.
- */
+// sin una sesion activa solo se puede ver el Login
 app.Use(async (context, next) =>
 {
     var ruta = context.Request.Path;
+    bool esPublico = ruta.StartsWithSegments("/InicioSesion") || Path.HasExtension(ruta.Value);
 
-    bool esInicioSesion =
-        ruta.StartsWithSegments("/InicioSesion");
-
-    bool esArchivoEstatico =
-        Path.HasExtension(ruta.Value);
-
-    bool tieneSesion =
-        context.Session.GetInt32("IdUsuario") != null;
-
-    // Peticiones hechas con JavaScript (fetch o jQuery); a estas se responde 401 en lugar de redirigir
-    bool esAjax =
-        context.Request.Headers.XRequestedWith == "XMLHttpRequest";
-
-    // Consultas automáticas (campana de notificaciones) que no cuentan como actividad del usuario
-    bool esSegundoPlano =
-        context.Request.Headers.ContainsKey("X-Segundo-Plano");
-
-    if (!tieneSesion && !esInicioSesion && !esArchivoEstatico)
+    if (esPublico)
     {
-        if (esAjax)
-        {
-            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            return;
-        }
-
-        context.Response.Redirect("/InicioSesion/Login");
+        await next();
         return;
     }
 
-    if (tieneSesion && !esInicioSesion && !esArchivoEstatico)
+    // a las peticiones de javascript se les responde 401 en lugar de redirigir
+    void MandarAlLogin(string url)
     {
-        var sesion = context.RequestServices.GetRequiredService<SesionService>();
+        if (context.Request.Headers.XRequestedWith == "XMLHttpRequest")
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            context.Response.Redirect(url);
+    }
 
-        // Sin actividad durante el tiempo configurado: se cierra y el Login avisa que caducó
-        if (sesion.CaducoPorInactividad(context, esSegundoPlano))
-        {
-            if (esAjax)
-            {
-                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                return;
-            }
+    if (context.Session.GetInt32("IdUsuario") == null)
+    {
+        MandarAlLogin("/InicioSesion/Login");
+        return;
+    }
 
-            context.Response.Redirect("/InicioSesion/Login?caducada=true");
-            return;
-        }
+    // las consultas automaticas (campana de notificaciones) no cuentan como actividad
+    bool esSegundoPlano = context.Request.Headers.ContainsKey("X-Segundo-Plano");
+    var sesion = context.RequestServices.GetRequiredService<SesionService>();
 
-        // Con sesión abierta se revisa que el usuario siga activo y con el mismo rol
-        if (!await sesion.ValidarSesionAsync(context, esSegundoPlano))
-        {
-            if (esAjax)
-            {
-                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                return;
-            }
+    if (sesion.CaducoPorInactividad(context, esSegundoPlano))
+    {
+        MandarAlLogin("/InicioSesion/Login?caducada=true");
+        return;
+    }
 
-            context.Response.Redirect("/InicioSesion/Login");
-            return;
-        }
+    // que el usuario siga activo y con el mismo rol
+    if (!await sesion.ValidarSesionAsync(context, esSegundoPlano))
+    {
+        MandarAlLogin("/InicioSesion/Login");
+        return;
     }
 
     await next();

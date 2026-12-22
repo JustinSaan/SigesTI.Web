@@ -1,8 +1,5 @@
-/* ==========================================================================
-   REPORTE DE BITÁCORA DE ACTIVIDADES
-   En pantalla se ve como una hoja carta sobre fondo gris; al imprimir
-   ocupa la hoja completa y el encabezado de la tabla se repite en cada página.
-   ========================================================================== */
+/* En pantalla se ve como una hoja carta sobre fondo gris; al imprimir
+   ocupa la hoja completa y el encabezado de la tabla se repite en cada página. */
 
 :root {
     --azul-oscuro: #0f2a52;
@@ -39,9 +36,6 @@ body {
     padding: 24px;
 }
 
-/* --------------------------------------------------------------------------
-   1. HOJA
-   -------------------------------------------------------------------------- */
 .hoja {
     max-width: 216mm;
     min-height: 279mm;
@@ -52,10 +46,6 @@ body {
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
 }
 
-/* --------------------------------------------------------------------------
-   2. RESUMEN
-   -------------------------------------------------------------------------- */
-/* Los recuadros se reparten el ancho por igual */
 .resumen {
     display: flex;
     gap: 10px;
@@ -93,9 +83,6 @@ body {
     letter-spacing: 0.6px;
 }
 
-/* --------------------------------------------------------------------------
-   3. TABLA
-   -------------------------------------------------------------------------- */
 .tabla {
     width: 100%;
     border-collapse: collapse;
@@ -130,7 +117,6 @@ body {
         background: var(--fondo-suave);
     }
 
-/* Separador de cada día */
 .dia-titulo td {
     padding: 14px 10px 6px;
     background: #ffffff !important;
@@ -183,7 +169,6 @@ body {
     font-size: 10px;
 }
 
-/* Acción: texto de color con un punto a la izquierda */
 .accion {
     --color: var(--celeste);
     display: inline-flex;
@@ -223,9 +208,6 @@ body {
         font-size: 14px;
     }
 
-/* --------------------------------------------------------------------------
-   4. IMPRESIÓN
-   -------------------------------------------------------------------------- */
 @page {
     size: letter;
     margin: 12mm 12mm 16mm;

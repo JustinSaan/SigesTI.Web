@@ -157,7 +157,7 @@ namespace SigesTI.Web.Pages.Solicitudes
                 .PaddingBottom(4.5f).PaddingHorizontal(7.5f)
                 .Text(texto =>
                 {
-                    texto.Span(ReporteSolicitudesModel.TituloDia(fecha)).ExtraBold().FontColor(AzulOscuro);
+                    texto.Span(EncabezadoPdf.TituloDia(fecha)).ExtraBold().FontColor(AzulOscuro);
                     texto.Span($"   {cantidad} {(cantidad == 1 ? "solicitud" : "solicitudes")}")
                         .FontSize(7.5f).SemiBold().FontColor(TextoTenue);
                 });
@@ -165,10 +165,6 @@ namespace SigesTI.Web.Pages.Solicitudes
 
         private static void FilaSolicitud(TableDescriptor tabla, Solicitud item, string fondo)
         {
-            bool tieneEntrega = item.Estatus == EstatusSolicitud.Resuelto
-                                && item.FechaEntrega.HasValue
-                                && item.FechaEntrega.Value.Year > 1901;
-
             Celda(tabla.Cell(), fondo).AlignCenter()
                 .Text(item.IdSolicitud.ToString("D4")).Bold().FontColor(Azul);
 
@@ -189,8 +185,8 @@ namespace SigesTI.Web.Pages.Solicitudes
             {
                 FechaConEtiqueta(fechas, "INGRESO", item.FechaIngreso.ToString("dd/MM/yyyy"), TextoSuave);
                 FechaConEtiqueta(fechas, "REALIZACIÓN",
-                    tieneEntrega ? item.FechaEntrega!.Value.ToString("dd/MM/yyyy") : "En proceso",
-                    tieneEntrega ? TextoSuave : TextoTenue);
+                    item.TieneEntrega ? item.FechaEntrega!.Value.ToString("dd/MM/yyyy") : "En proceso",
+                    item.TieneEntrega ? TextoSuave : TextoTenue);
             });
 
             Celda(tabla.Cell(), fondo).AlignCenter()

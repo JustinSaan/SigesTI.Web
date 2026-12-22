@@ -1,10 +1,4 @@
-﻿/* ==========================================================================
-   LOGIN - TEMA CLARO
-   Mismas clases que login.css, con los colores en su versión clara.
-   Solo aplica con <html data-tema="claro">.
-   ========================================================================== */
-
-html[data-tema="claro"] {
+﻿html[data-tema="claro"] {
     --login-fondo: #eef3f9;
     --login-texto: #0f172a;
     --login-texto-suave: #64748b;
@@ -196,7 +190,6 @@ html[data-tema="claro"] {
         color: #334155 !important;
     }
 
-    /* Botones Iniciar sesión y Cambiar contraseña */
     html[data-tema="claro"] .btn-iniciar{
         color: #ffffff !important;
         background:  rgba(80, 126, 255, 0.986) !important;
@@ -217,9 +210,8 @@ html[data-tema="claro"] {
             box-shadow: 0 4px 14px rgba(35, 178, 250, 0.24);
         }
 
-        
         html[data-tema="claro"] .btn-cambiar-password:hover {
             background: rgba(189, 229, 247, 0.986) !important;
             box-shadow: 0 6px 20px rgba(16, 117, 160, 0.452);
-            color: #363636 !important; 
+            color: #363636 !important;
         }

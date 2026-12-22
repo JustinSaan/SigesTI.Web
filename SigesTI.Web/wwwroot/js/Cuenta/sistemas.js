@@ -139,7 +139,6 @@ function confirmarEliminarSistema(fila) {
         titulo: "¿Eliminar sistema?",
         mensaje: "Se eliminará <b>" + escaparHtml(nombre) + "</b>.<br><br>Sus tickets conservan el nombre, pero se verán en gris.",
         textoConfirmar: "Sí, eliminar",
-        textoCancelar: "Cancelar",
         alConfirmar: async function () {
             // una fila nueva todavia no esta en la base
             if (id > 0) {
@@ -191,10 +190,9 @@ async function guardarSistemas() {
 
 async function enviarSistemas(handler, cuerpo, tipoContenido) {
     try {
-        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || "";
         const respuesta = await fetch("?handler=" + handler, {
             method: "POST",
-            headers: { "Content-Type": tipoContenido, "RequestVerificationToken": token },
+            headers: { "Content-Type": tipoContenido, "RequestVerificationToken": obtenerToken() },
             body: cuerpo
         });
 

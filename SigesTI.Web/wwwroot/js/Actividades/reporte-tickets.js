@@ -1,67 +1,26 @@
 ﻿// impresion y excel
 
 function abrirVistaPreviaImpresion() {
-    const chkActividades = document.getElementById("chkActividades")?.checked;
-    const txtActividades = document.getElementById("txtSoportesInternos")?.value;
+    puntosRelevantes.pintarEn(document.getElementById("printPuntosRelevantes"));
 
-    const printPuntos = document.getElementById("printPuntosRelevantes");
-    if (printPuntos) {
-        puntosRelevantes.pintarEn(printPuntos);
-    }
+    const tabla = document.getElementById("tablaIndicadores").cloneNode(true);
+    tabla.className = "tabla-print-indicadores";
+    tabla.removeAttribute("id");
+    document.getElementById("contenedorIndicadoresPrint").replaceChildren(tabla);
 
-    const tablaInd = document.getElementById("tablaIndicadores");
-    const printInd = document.getElementById("contenedorIndicadoresPrint");
-    if (tablaInd && printInd) {
-        const clonTabla = tablaInd.cloneNode(true);
-        clonTabla.className = "tabla-print-indicadores";
-        clonTabla.removeAttribute("id");
-        printInd.innerHTML = clonTabla.outerHTML;
-    }
-
-    const printAct = document.getElementById("contenedorActividadesPrint");
-    const printSoportes = document.getElementById("printSoportesInternos");
-
-    if (printAct && printSoportes) {
-        if (chkActividades && txtActividades && txtActividades.trim() !== "") {
-            printSoportes.innerText = txtActividades;
-            printAct.classList.remove("d-none");
-        } else {
-            printAct.classList.add("d-none");
-        }
-    }
-
-    const modalElem = document.getElementById("modalVistaPreviaReporte");
-    if (modalElem) {
-        const modal = new bootstrap.Modal(modalElem);
-        modal.show();
-    }
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("modalVistaPreviaReporte")).show();
 }
 
 function imprimirContenidoLimpio() {
-    const seccion = document.getElementById("seccionImpresion");
-    if (!seccion) {
-        window.print();
-        return;
-    }
-
-    const padreOriginal = seccion.parentNode;
-    document.body.appendChild(seccion);
-
-    imprimirConNombre("ReporteDiarioDeTickets");
-
-    setTimeout(function () {
-        padreOriginal.appendChild(seccion);
-    }, 500);
+    imprimirSeccion("ReporteDiarioDeTickets");
 }
 
 // el PDF lo arma el servidor con los filtros actuales y los puntos relevantes
 function descargarPdfTickets() {
     const form = document.getElementById("formPdfTickets");
-    if (!form) return;
-
-    form.elements["FechaReporte"].value = document.getElementById("fechaReporteConsulta")?.value || "";
-    form.elements["FiltroSistema"].value = document.getElementById("FiltroSistema")?.value || "";
-    form.elements["Busqueda"].value = document.getElementById("txtBusqueda")?.value || "";
+    form.elements["FechaReporte"].value = document.getElementById("fechaReporteConsulta").value;
+    form.elements["FiltroSistema"].value = document.getElementById("FiltroSistema").value;
+    form.elements["Busqueda"].value = document.getElementById("txtBusqueda").value;
     form.elements["PuntosRelevantes"].value = puntosRelevantes.json();
     form.submit();
 }
@@ -98,21 +57,12 @@ function descargarExcel(datos, nombre) {
 }
 
 function exportarExcelLocal() {
-    if (typeof XLSX === "undefined") {
-        console.error("La librería XLSX (xlsx-js-style) no está cargada.");
-        return;
-    }
-
     try {
-        const fecha = typeof fechaReporteActual !== 'undefined' ? fechaReporteActual : "Reporte";
+        const fecha = fechaReporteActual;
         const wb = XLSX.utils.book_new();
 
-        const borderNegro = {
-            top: { style: 'thin', color: { rgb: '000000' } },
-            bottom: { style: 'thin', color: { rgb: '000000' } },
-            left: { style: 'thin', color: { rgb: '000000' } },
-            right: { style: 'thin', color: { rgb: '000000' } }
-        };
+        const linea = { style: 'thin', color: { rgb: '000000' } };
+        const borderNegro = { top: linea, bottom: linea, left: linea, right: linea };
 
         const fontGeneral = { name: 'Segoe UI', sz: 9 };
         const fontHeader = { name: 'Segoe UI', sz: 9, bold: true, color: { rgb: 'FFFFFF' } };
@@ -121,15 +71,16 @@ function exportarExcelLocal() {
         const alignLeft = { vertical: 'top', horizontal: 'left', wrapText: true };
 
         const colorHeaderExcel = '2563eb';
+        const estiloTitulo = { font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: '0F172A' } } };
 
-        let rows = [];
+        const rows = [];
 
         rows.push([{ v: 'REPORTE DIARIO DE TICKETS - ' + fecha, s: { font: { name: 'Segoe UI', sz: 14, bold: true, color: { rgb: '0F172A' } } } }]);
         rows.push([{ v: 'Área de Soporte Técnico', s: { font: { name: 'Segoe UI', sz: 10, italic: true, color: { rgb: '475569' } } } }]);
         rows.push([]);
 
         // 1. indicadores
-        rows.push([{ v: '1. RESUMEN DE INDICADORES', s: { font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: '0F172A' } } } }]);
+        rows.push([{ v: '1. RESUMEN DE INDICADORES', s: estiloTitulo }]);
 
         // encabezados copiados de la tabla de la pagina, el color depende del grupo
         const coloresGrupo = {
@@ -158,28 +109,21 @@ function exportarExcelLocal() {
         filasEncabezado[1].querySelectorAll('th').forEach(th => headerInd2.push(encabezado(th.textContent.replace(/\s+/g, " ").trim(), colorDeEncabezado(th))));
         rows.push(headerInd2);
 
-        const tablaIndHTML = document.getElementById('tablaIndicadores');
-        if (tablaIndHTML) {
-            const bodyRows = tablaIndHTML.querySelectorAll('tbody tr');
-            bodyRows.forEach(tr => {
-                let rowData = [];
-                tr.querySelectorAll('td').forEach((td, idx) => {
-                    const textVal = td.innerText.trim();
-                    const numVal = !isNaN(textVal) && textVal !== '' ? Number(textVal) : textVal;
-                    const isLabelCol = idx < 2;
-                    rowData.push({
-                        v: numVal,
-                        s: {
-                            fill: { fgColor: { rgb: isLabelCol ? 'D9E1F2' : 'FFFFFF' } },
-                            font: isLabelCol ? fontBlackBold : fontGeneral,
-                            alignment: alignCenter,
-                            border: borderNegro
-                        }
-                    });
-                });
-                rows.push(rowData);
-            });
-        }
+        document.querySelectorAll('#tablaIndicadores tbody tr').forEach(tr => {
+            rows.push([...tr.querySelectorAll('td')].map((td, idx) => {
+                const texto = td.innerText.trim();
+                const esEtiqueta = idx < 2;
+                return {
+                    v: texto !== '' && !isNaN(texto) ? Number(texto) : texto,
+                    s: {
+                        fill: { fgColor: { rgb: esEtiqueta ? 'D9E1F2' : 'FFFFFF' } },
+                        font: esEtiqueta ? fontBlackBold : fontGeneral,
+                        alignment: alignCenter,
+                        border: borderNegro
+                    }
+                };
+            }));
+        });
 
         rows.push([]);
 
@@ -187,22 +131,13 @@ function exportarExcelLocal() {
         const tramosPuntos = puntosRelevantes.tramos();
         if (!tramosPuntos.length) tramosPuntos.push({ texto: 'Sin observaciones registradas.' });
         const txtPuntos = tramosPuntos.map(t => t.texto).join('');
-        rows.push([{ v: '2. PUNTOS RELEVANTES DEL DÍA', s: { font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: '0F172A' } } } }]);
+        rows.push([{ v: '2. PUNTOS RELEVANTES DEL DÍA', s: estiloTitulo }]);
         rows.push([{ v: txtPuntos, s: { font: fontGeneral, alignment: { wrapText: true, vertical: 'top' }, fill: { fgColor: { rgb: 'F1F5F9' } }, border: borderNegro } }]);
         const filaPuntos = rows.length;
         rows.push([]);
 
-        // 3. actividades adicionales
-        const chkActividades = document.getElementById("chkActividades")?.checked;
-        const txtActividades = document.getElementById("txtSoportesInternos")?.value;
-        if (chkActividades && txtActividades) {
-            rows.push([{ v: '3. SOPORTES INTERNOS / ACTIVIDADES ADICIONALES', s: { font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: '0F172A' } } } }]);
-            rows.push([{ v: txtActividades, s: { font: fontGeneral, alignment: { wrapText: true, vertical: 'top' }, fill: { fgColor: { rgb: 'F1F5F9' } }, border: borderNegro } }]);
-            rows.push([]);
-        }
-
-        // 4. detalle completo
-        rows.push([{ v: 'DETALLE COMPLETO DE TICKETS', s: { font: { name: 'Segoe UI', sz: 10, bold: true, color: { rgb: '0F172A' } } } }]);
+        // 3. detalle completo
+        rows.push([{ v: 'DETALLE COMPLETO DE TICKETS', s: estiloTitulo }]);
 
         // mismo orden de columnas que el reporte que se hacia a mano en excel
         const headersDetalle = [
@@ -218,46 +153,42 @@ function exportarExcelLocal() {
         // yyyy-MM-dd -> dd/MM/yyyy
         const fechaCorta = (valor) => valor ? valor.split('-').reverse().join('/') : '';
 
-        const tablaDetalleHTML = document.getElementById('tablaDetalleTickets');
-        if (tablaDetalleHTML) {
-            const trs = tablaDetalleHTML.querySelectorAll('tbody tr[data-id]');
-            trs.forEach((tr, rowIdx) => {
-                const bgRow = rowIdx % 2 === 0 ? 'FFFFFF' : 'F8FAFC';
-                const d = tr.dataset;
-                const estatus = d.estatus || '';
+        document.querySelectorAll('#tablaDetalleTickets tbody tr[data-id]').forEach((tr, rowIdx) => {
+            const bgRow = rowIdx % 2 === 0 ? 'FFFFFF' : 'F8FAFC';
+            const d = tr.dataset;
+            const estatus = d.estatus || '';
 
-                const celda = (valor, font = fontGeneral, alineacion = alignCenter) =>
-                    ({ v: valor || '', s: { fill: { fgColor: { rgb: bgRow } }, font: font, alignment: alineacion, border: borderNegro } });
+            const celda = (valor, font = fontGeneral, alineacion = alignCenter) =>
+                ({ v: valor || '', s: { fill: { fgColor: { rgb: bgRow } }, font: font, alignment: alineacion, border: borderNegro } });
 
-                rows.push([
-                    celda(fechaCorta(d.fechaentrada)),
-                    celda(fechaCorta(d.fechasolucion)),
-                    celda(d.hora),
-                    celda(d.clavecliente),
-                    celda(d.cliente, fontBlackBold),
-                    celda(d.ejecutivo),
-                    celda(d.numticket, fontBlackBold),
-                    {
-                        v: estatus,
-                        s: {
-                            fill: { fgColor: { rgb: estatus === 'Cerrado' ? 'DCFCE7' : 'FEF9C3' } },
-                            font: { name: 'Segoe UI', sz: 8.5, bold: true, color: { rgb: estatus === 'Cerrado' ? '166534' : '854D0E' } },
-                            alignment: alignCenter,
-                            border: borderNegro
-                        }
-                    },
-                    celda(d.reporto),
-                    celda(normalizarSistema(d.sistema), fontBlackBold),
-                    celda(d.origen),
-                    celda(d.tipo),
-                    celda(d.descripcion, fontGeneral, alignLeft),
-                    celda(d.comentarios, fontGeneral, alignLeft),
-                    celda(d.solucion, fontGeneral, alignLeft),
-                    celda(d.escalado === 'true' ? 'Sí' : 'No'),
-                    celda(d.areaescalada || 'Ninguna')
-                ]);
-            });
-        }
+            rows.push([
+                celda(fechaCorta(d.fechaentrada)),
+                celda(fechaCorta(d.fechasolucion)),
+                celda(d.hora),
+                celda(d.clavecliente),
+                celda(d.cliente, fontBlackBold),
+                celda(d.ejecutivo),
+                celda(d.numticket, fontBlackBold),
+                {
+                    v: estatus,
+                    s: {
+                        fill: { fgColor: { rgb: estatus === 'Cerrado' ? 'DCFCE7' : 'FEF9C3' } },
+                        font: { name: 'Segoe UI', sz: 8.5, bold: true, color: { rgb: estatus === 'Cerrado' ? '166534' : '854D0E' } },
+                        alignment: alignCenter,
+                        border: borderNegro
+                    }
+                },
+                celda(d.reporto),
+                celda(normalizarSistema(d.sistema), fontBlackBold),
+                celda(d.origen),
+                celda(d.tipo),
+                celda(d.descripcion, fontGeneral, alignLeft),
+                celda(d.comentarios, fontGeneral, alignLeft),
+                celda(d.solucion, fontGeneral, alignLeft),
+                celda(d.escalado === 'true' ? 'Sí' : 'No'),
+                celda(d.areaescalada || 'Ninguna')
+            ]);
+        });
 
         const ws = XLSX.utils.aoa_to_sheet(rows);
 
@@ -268,25 +199,7 @@ function exportarExcelLocal() {
             { s: { r: 10, c: 0 }, e: { r: 10, c: 16 } }
         ];
 
-        ws['!cols'] = [
-            { wch: 12 },
-            { wch: 12 },
-            { wch: 11 },
-            { wch: 10 },
-            { wch: 26 },
-            { wch: 18 },
-            { wch: 8 },
-            { wch: 10 },
-            { wch: 18 },
-            { wch: 14 },
-            { wch: 9 },
-            { wch: 10 },
-            { wch: 45 },
-            { wch: 45 },
-            { wch: 45 },
-            { wch: 9 },
-            { wch: 13 }
-        ];
+        ws['!cols'] = [12, 12, 11, 10, 26, 18, 8, 10, 18, 14, 9, 10, 45, 45, 45, 9, 13].map(wch => ({ wch }));
 
         // Excel no ajusta solo el alto de las celdas combinadas; a lo ancho caben unos 280 caracteres (409 es el alto maximo)
         const renglonesPuntos = txtPuntos.split('\n').reduce((total, r) => total + Math.max(1, Math.ceil(r.length / 280)), 0);
@@ -353,13 +266,7 @@ function exportarExcelLocal() {
         });
 
         const wsConcentrado = XLSX.utils.aoa_to_sheet(ws2_rows);
-        wsConcentrado['!cols'] = [
-            { wch: 24 }, { wch: 8 },
-            { wch: 12 }, { wch: 11 }, { wch: 14 },
-            { wch: 11 }, { wch: 9 }, { wch: 9 },
-            { wch: 15 }, { wch: 11 }, { wch: 10 },
-            { wch: 12 }
-        ];
+        wsConcentrado['!cols'] = [24, 8, 12, 11, 14, 11, 9, 9, 15, 11, 10, 12].map(wch => ({ wch }));
 
         XLSX.utils.book_append_sheet(wb, wsConcentrado, 'Concentrado por Sistema');
 
@@ -520,60 +427,44 @@ function cambiarEscalado(elem) {
     if (!escala) area.tomselect.clear(true);
 }
 
-// hoy en yyyy-MM-dd con la hora local, no UTC
-function fechaLocalHoy() {
-    const hoy = new Date();
-    const mes = String(hoy.getMonth() + 1).padStart(2, "0");
-    const dia = String(hoy.getDate()).padStart(2, "0");
-    return `${hoy.getFullYear()}-${mes}-${dia}`;
-}
-
 function normalizarSistema(sistema) {
     return (sistema || "").trim();
 }
 
-function evaluarFechaSolucionNuevo(estatus) {
-    const inputFecha = document.getElementById("regFechaSolucion");
-    if (!inputFecha) return;
+// la fecha de solucion solo se captura si esta Cerrado
+function ajustarFechaSolucion(idInput, estatus) {
+    const input = document.getElementById(idInput);
+    const cerrado = estatus === "Cerrado";
 
-    if (estatus === "Cerrado") {
-        inputFecha.removeAttribute("disabled");
-        if (!inputFecha.value) {
-            inputFecha.value = fechaLocalHoy();
-        }
-    } else {
-        inputFecha.setAttribute("disabled", "true");
-        inputFecha.value = "";
-    }
+    input.disabled = !cerrado;
+    input.value = cerrado ? (input.value || fechaHoyIso()) : "";
+}
+
+function evaluarFechaSolucionNuevo(estatus) {
+    ajustarFechaSolucion("regFechaSolucion", estatus);
 }
 
 function evaluarFechaSolucion(estatus) {
-    const inputFecha = document.getElementById("editFechaSolucion");
-    if (!inputFecha) return;
-
-    if (estatus === "Cerrado") {
-        inputFecha.removeAttribute("disabled");
-        if (!inputFecha.value) {
-            inputFecha.value = fechaLocalHoy();
-        }
-    } else {
-        inputFecha.setAttribute("disabled", "true");
-        inputFecha.value = "";
-    }
+    ajustarFechaSolucion("editFechaSolucion", estatus);
 }
 
 function evaluarAreaEscaladaEdit(valorEscalado) {
-    const boxArea = document.getElementById("boxEditAreaEscalada");
-    const selectArea = document.getElementById("editAreaEscalada");
+    const escalado = valorEscalado === "true";
+    document.getElementById("boxEditAreaEscalada").classList.toggle("d-none", !escalado);
+    if (!escalado) document.getElementById("editAreaEscalada").tomselect.clear(true);
+}
 
-    if (!boxArea) return;
+// la hora viene como "03:20 p. m." y el campo la necesita como "15:20"
+function convertir12a24(hora) {
+    const partes = (hora || "").match(/(\d{1,2}):(\d{2})\s*([ap])?/i);
+    if (!partes) return "";
 
-    if (valorEscalado === "true" || valorEscalado === true) {
-        boxArea.classList.remove("d-none");
-    } else {
-        boxArea.classList.add("d-none");
-        selectArea.tomselect.clear(true);
-    }
+    let horas = Number(partes[1]);
+    const meridiano = (partes[3] || "").toLowerCase();
+    if (meridiano === "p" && horas < 12) horas += 12;
+    if (meridiano === "a" && horas === 12) horas = 0;
+
+    return `${dosDigitos(horas)}:${partes[2]}`;
 }
 
 // pone el valor en un combo sin disparar su onchange
@@ -585,31 +476,14 @@ function ponerValor(idSelect, valor) {
 let sistemaAgregado = null;
 
 function abrirModalDetalleDesdeFila(filaElem) {
-    const id = filaElem.dataset.id;
-    const fechaEntrada = filaElem.dataset.fechaentrada;
-    const hora = filaElem.dataset.hora;
-    const numTicket = filaElem.dataset.numticket;
-    const cliente = filaElem.dataset.cliente;
-    const reporto = filaElem.dataset.reporto;
-    const ejecutivo = filaElem.dataset.ejecutivo;
-    const sistema = filaElem.dataset.sistema;
-    const tipo = filaElem.dataset.tipo;
-    const estatus = filaElem.dataset.estatus;
-    const escalado = filaElem.dataset.escalado;
-    const areaEscalada = filaElem.dataset.areaescalada;
-    const fechaSolucion = filaElem.dataset.fechasolucion;
-    const descripcion = filaElem.dataset.descripcion;
-    const comentarios = filaElem.dataset.comentarios;
-    const solucion = filaElem.dataset.solucion;
+    const { cliente, reporto, ejecutivo, sistema, tipo, estatus } = filaElem.dataset;
+    const categoria = filaElem.dataset.categoria || "";
+    const subcategoria = filaElem.dataset.subcategoria || "";
 
-    document.getElementById("editTicketId").value = id;
-    document.getElementById("lblNumTicket").textContent = "#" + numTicket;
-    document.getElementById("editFechaEntrada").value = fechaEntrada || "";
-
-    const inputHora = document.getElementById("editHora");
-    if (inputHora) {
-        inputHora.value = convertir12a24(hora);
-    }
+    document.getElementById("editTicketId").value = filaElem.dataset.id;
+    document.getElementById("lblNumTicket").textContent = "#" + filaElem.dataset.numticket;
+    document.getElementById("editFechaEntrada").value = filaElem.dataset.fechaentrada || "";
+    document.getElementById("editHora").value = convertir12a24(filaElem.dataset.hora);
 
     seleccionarClienteDetalle(cliente, reporto);
     ponerValor("editEjecutivo", ejecutivo || "");
@@ -626,37 +500,35 @@ function abrirModalDetalleDesdeFila(filaElem) {
     ponerValor("editTipo", tipo || "Servicio");
     ponerValor("editEstatus", estatus || "En curso");
 
-    const categoria = filaElem.dataset.categoria || "";
     cargarCategorias(comboEditCategoria, valorSistema);
     // si ya tenia categoria no se puede quedar sin ella al cambiar de sistema
     document.getElementById("editCategoria").required = !!categoria;
     if (categoria) comboEditCategoria.addOption({ value: categoria, text: categoria });
     ponerValor("editCategoria", categoria);
 
-    const subcategoria = filaElem.dataset.subcategoria || "";
     cargarSubcategorias(comboEditCategoria);
     document.getElementById("editSubcategoria").required = !!subcategoria;
     if (subcategoria) comboEditSubcategoria.addOption({ value: subcategoria, text: subcategoria });
     ponerValor("editSubcategoria", subcategoria);
 
-    const esEscalado = (escalado === "true");
-    ponerValor("editEscalado", esEscalado ? "true" : "false");
-    ponerValor("editAreaEscalada", areaEscalada || "");
-    evaluarAreaEscaladaEdit(esEscalado);
+    const escalado = filaElem.dataset.escalado === "true" ? "true" : "false";
+    ponerValor("editEscalado", escalado);
+    ponerValor("editAreaEscalada", filaElem.dataset.areaescalada || "");
+    evaluarAreaEscaladaEdit(escalado);
 
     const inputFecha = document.getElementById("editFechaSolucion");
-    if (inputFecha) inputFecha.value = fechaSolucion || "";
+    inputFecha.value = filaElem.dataset.fechasolucion || "";
     evaluarFechaSolucion(estatus);
 
-    document.getElementById("txtDetalleDescripcion").value = descripcion || "";
-    document.getElementById("txtDetalleComentarios").value = comentarios || "";
-    document.getElementById("txtDetalleSolucion").value = solucion || "";
+    document.getElementById("txtDetalleDescripcion").value = filaElem.dataset.descripcion || "";
+    document.getElementById("txtDetalleComentarios").value = filaElem.dataset.comentarios || "";
+    document.getElementById("txtDetalleSolucion").value = filaElem.dataset.solucion || "";
 
-    const esAdmin = (typeof rolUsuario !== 'undefined' && rolUsuario === "Admin");
-    const ejecutivoMinus = (ejecutivo || "").toLowerCase();
-    const esMio = (typeof usuarioSesion !== 'undefined' && ejecutivoMinus === usuarioSesion.toLowerCase())
-        || (typeof nombreSesion !== 'undefined' && nombreSesion !== "" && ejecutivoMinus === nombreSesion.toLowerCase());
-    const estaAbierto = (estatus !== "Cerrado");
+    // sin permiso Editar solo se consulta; el Admin edita todo y los demas solo sus tickets abiertos
+    const nombreEjecutivo = (ejecutivo || "").toLowerCase();
+    const esMio = nombreEjecutivo === usuarioSesion.toLowerCase()
+        || (nombreSesion !== "" && nombreEjecutivo === nombreSesion.toLowerCase());
+    const editable = permisoEditarTickets && (rolUsuario === "Admin" || (estatus !== "Cerrado" && esMio));
 
     const campos = [
         "editFechaEntrada", "editHora", "editCliente", "editReporto", "editEjecutivo", "editSistema",
@@ -664,43 +536,21 @@ function abrirModalDetalleDesdeFila(filaElem) {
         "txtDetalleDescripcion", "txtDetalleComentarios", "txtDetalleSolucion"
     ];
 
-    const btnGuardar = document.getElementById("btnGuardarCambios");
-
-    // sin permiso Editar solo se consulta; el Admin edita todo y los demas solo sus tickets abiertos
-    const editable = permisoEditarTickets && (esAdmin || (estaAbierto && esMio));
-
-    if (editable) {
-        campos.forEach(idCampo => {
-            const el = document.getElementById(idCampo);
-            if (el) {
-                el.removeAttribute("readonly");
-                el.removeAttribute("disabled");
-            }
-        });
-        if (btnGuardar) btnGuardar.classList.remove("d-none");
-    } else {
-        campos.forEach(idCampo => {
-            const el = document.getElementById(idCampo);
-            if (el) {
-                if (el.tagName === "SELECT") el.setAttribute("disabled", "true");
-                else el.setAttribute("readonly", "true");
-            }
-        });
-        if (inputFecha) inputFecha.setAttribute("disabled", "true");
-        if (btnGuardar) btnGuardar.classList.add("d-none");
-    }
-
-    // los combos se bloquean junto con los demas campos
+    // los select no tienen solo lectura, por eso se deshabilitan
     campos.forEach(idCampo => {
-        const combo = document.getElementById(idCampo).tomselect;
+        const campo = document.getElementById(idCampo);
+        if (campo.tagName === "SELECT") campo.disabled = !editable;
+        else campo.readOnly = !editable;
+
+        const combo = campo.tomselect;
         if (combo) editable ? combo.enable() : combo.disable();
     });
     if (!categoria) comboEditSubcategoria.disable();
 
-    const modalElem = document.getElementById("modalDetalleTicket");
-    if (modalElem) {
-        bootstrap.Modal.getOrCreateInstance(modalElem).show();
-    }
+    if (!editable) inputFecha.disabled = true;
+    document.getElementById("btnGuardarCambios").classList.toggle("d-none", !editable);
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("modalDetalleTicket")).show();
 }
 
 let comboNuevoCliente = null;
@@ -713,8 +563,6 @@ let comboEditSubcategoria = null;
 
 // convierte un <select> en combo donde se puede escribir para buscar
 function crearComboBuscable(select, opciones) {
-    if (!select || typeof TomSelect === 'undefined') return null;
-
     return new TomSelect(select, Object.assign({
         maxOptions: null,
         allowEmptyOption: false,
@@ -732,8 +580,7 @@ function inicializarCombosCliente() {
         placeholder: 'Escribe para buscar el cliente...'
     });
 
-    const selectEditCliente = document.getElementById('editCliente');
-    comboEditCliente = crearComboBuscable(selectEditCliente, {
+    comboEditCliente = crearComboBuscable(document.getElementById('editCliente'), {
         placeholder: 'Escribe para buscar el cliente...'
     });
 
@@ -749,9 +596,7 @@ function inicializarCombosCliente() {
     });
 
     // al cambiar de empresa se quita la persona y se cargan los contactos de la nueva
-    if (comboEditCliente) {
-        comboEditCliente.on('change', (valor) => cargarContactosDetalle(idClienteDetalle(valor), ''));
-    }
+    comboEditCliente.on('change', (valor) => cargarContactosDetalle(idClienteDetalle(valor), ''));
 
     // categoria y subcategoria: se elige una que ya existe o se escribe una nueva.
     // si lo escrito ya existe con otras mayusculas o espacios, se avisa y se elige la existente
@@ -860,8 +705,6 @@ function idClienteDetalle(nombreCliente) {
 }
 
 async function cargarContactosDetalle(clienteId, reportoActual) {
-    if (!comboEditReporto) return;
-
     comboEditReporto.clear(true);
     comboEditReporto.clearOptions();
 
@@ -883,12 +726,6 @@ async function cargarContactosDetalle(clienteId, reportoActual) {
 
 // pone cliente y persona sin que se borre la persona al cambiar el cliente
 function seleccionarClienteDetalle(cliente, reporto) {
-    if (!comboEditCliente) {
-        document.getElementById('editCliente').value = cliente || '';
-        document.getElementById('editReporto').value = reporto || '';
-        return;
-    }
-
     if (cliente && !comboEditCliente.options[cliente]) {
         comboEditCliente.addOption({ value: cliente, text: cliente });
     }
@@ -918,7 +755,6 @@ function colorTextoSistema(sistema) {
 
 // con combo el color va en su contenedor, que es lo que se ve
 function aplicarColorSelectSistema(selectElement) {
-    if (!selectElement) return;
     const destino = selectElement.tomselect ? selectElement.tomselect.wrapper : selectElement;
 
     [...destino.classList]
@@ -934,58 +770,35 @@ window.chartEstatusInstance = null;
 document.addEventListener('DOMContentLoaded', function () {
     // los filtros se mandan solos al cambiar
     const formFiltros = document.getElementById('formFiltros');
-    if (formFiltros) {
-        const inputsFiltro = formFiltros.querySelectorAll('select, input[type="date"]');
-        inputsFiltro.forEach(input => {
-            input.addEventListener('change', () => {
-                formFiltros.submit();
-            });
-        });
-
-        inicializarBuscador(formFiltros);
-    }
+    formFiltros.querySelectorAll('select, input[type="date"]').forEach(input => {
+        input.addEventListener('change', () => formFiltros.submit());
+    });
+    inicializarBuscador(formFiltros);
 
     document.getElementById('chkVerMes')?.addEventListener('change', cargarTicketsDelMes);
     document.getElementById('mesTickets')?.addEventListener('change', cargarTicketsDelMes);
     document.getElementById('txtClienteMes')?.addEventListener('input', filtrarMesPorCliente);
 
-    const regSys = document.getElementById('regSistema');
-    const editSys = document.getElementById('editSistema');
-    if (regSys) aplicarColorSelectSistema(regSys);
-    if (editSys) aplicarColorSelectSistema(editSys);
+    aplicarColorSelectSistema(document.getElementById('regSistema'));
+    aplicarColorSelectSistema(document.getElementById('editSistema'));
 
     inicializarCombosCliente();
     inicializarNumeroTicket();
     inicializarSubmodales();
 
     // los puntos relevantes se guardan en el navegador por fecha consultada
-    const inputFecha = document.getElementById("fechaReporteConsulta");
-    if (inputFecha) puntosRelevantes.iniciar(`sigesti_puntos_${inputFecha.value}`);
+    puntosRelevantes.iniciar(`sigesti_puntos_${document.getElementById("fechaReporteConsulta").value}`);
 
-    const btnGenerar = document.getElementById("btnGenerarReporte");
-    if (btnGenerar) btnGenerar.addEventListener("click", abrirVistaPreviaImpresion);
-
-    const btnExcel = document.getElementById("btnExportarExcel");
-    if (btnExcel) btnExcel.addEventListener("click", exportarExcelLocal);
+    document.getElementById("btnGenerarReporte")?.addEventListener("click", abrirVistaPreviaImpresion);
+    document.getElementById("btnExportarExcel")?.addEventListener("click", exportarExcelLocal);
 
     // hora actual por defecto en el ticket nuevo
-    const modalNuevoElem = document.getElementById("modalNuevoTicket");
-    if (modalNuevoElem) {
-        modalNuevoElem.addEventListener("show.bs.modal", function () {
-            const regHoraInput = document.getElementById("regHora");
-            if (regHoraInput && !regHoraInput.value) {
-                const ahora = new Date();
-                const hh = String(ahora.getHours()).padStart(2, "0");
-                const mm = String(ahora.getMinutes()).padStart(2, "0");
-                regHoraInput.value = `${hh}:${mm}`;
-            }
-        });
-    }
+    document.getElementById("modalNuevoTicket").addEventListener("show.bs.modal", () => {
+        const ahora = new Date();
+        document.getElementById("regHora").value ||= `${dosDigitos(ahora.getHours())}:${dosDigitos(ahora.getMinutes())}`;
+    });
 
-    if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
-        Chart.register(ChartDataLabels);
-    }
-
+    Chart.register(ChartDataLabels);
     inicializarGraficasConcentrado();
     inicializarFiltroPorSistema();
 });
@@ -1182,7 +995,7 @@ function crearGraficaEstatus(canvas) {
 }
 
 function inicializarGraficasConcentrado() {
-    if (typeof Chart === 'undefined' || typeof labelsSistemas === 'undefined' || labelsSistemas.length === 0) return;
+    if (labelsSistemas.length === 0) return;
 
     const canvasSistemas = document.getElementById('chartSistemas');
     if (canvasSistemas) window.chartSistemasInstance = crearGraficaSistemas(canvasSistemas);
@@ -1201,20 +1014,17 @@ document.addEventListener('temaCambiado', () => {
 window.sistemaFiltrado = '';
 
 function claveFiltroSistema(sistema) {
-    return normalizarSistema(sistema).trim().toUpperCase() || 'SIN SISTEMA';
+    return normalizarSistema(sistema).toUpperCase() || 'SIN SISTEMA';
 }
 
 // filtra el detalle por sistema, un segundo clic quita el filtro
 function filtrarDetallePorSistema(sistema) {
-    const tabla = document.getElementById('tablaDetalleTickets');
-    if (!tabla) return;
-
     const clave = sistema ? claveFiltroSistema(sistema) : '';
     window.sistemaFiltrado = (clave === window.sistemaFiltrado) ? '' : clave;
     const filtro = window.sistemaFiltrado;
 
     let visibles = 0;
-    tabla.querySelectorAll('tbody tr[data-id]').forEach(fila => {
+    document.querySelectorAll('#tablaDetalleTickets tbody tr[data-id]').forEach(fila => {
         const coincide = !filtro || claveFiltroSistema(fila.dataset.sistema) === filtro;
         fila.classList.toggle('d-none', !coincide);
         if (coincide) visibles++;
@@ -1225,13 +1035,10 @@ function filtrarDetallePorSistema(sistema) {
     });
 
     const chip = document.getElementById('chipFiltroSistema');
-    if (chip) {
-        chip.textContent = filtro ? `Sistema: ${filtro}  ✕` : '';
-        chip.classList.toggle('d-none', !filtro);
-    }
+    chip.textContent = filtro ? `Sistema: ${filtro}  ✕` : '';
+    chip.classList.toggle('d-none', !filtro);
 
-    const lblRegistros = document.getElementById('lblRegistrosDetalle');
-    if (lblRegistros) lblRegistros.textContent = `Registros: ${visibles}`;
+    document.getElementById('lblRegistrosDetalle').textContent = `Registros: ${visibles}`;
 }
 
 function inicializarFiltroPorSistema() {
@@ -1243,8 +1050,7 @@ function inicializarFiltroPorSistema() {
 }
 
 function activarChipFiltroSistema() {
-    const chip = document.getElementById('chipFiltroSistema');
-    if (chip) chip.addEventListener('click', () => filtrarDetallePorSistema(window.sistemaFiltrado));
+    document.getElementById('chipFiltroSistema').addEventListener('click', () => filtrarDetallePorSistema(window.sistemaFiltrado));
 }
 
 let temporizadorBusqueda = null;
@@ -1254,10 +1060,9 @@ let peticionBusqueda = null;
 function inicializarBuscador(formFiltros) {
     const txtBusqueda = document.getElementById('txtBusqueda');
     const btnLimpiar = document.getElementById('btnLimpiarBusqueda');
-    if (!txtBusqueda) return;
 
     txtBusqueda.addEventListener('input', () => {
-        btnLimpiar?.classList.toggle('d-none', txtBusqueda.value === '');
+        btnLimpiar.classList.toggle('d-none', txtBusqueda.value === '');
         clearTimeout(temporizadorBusqueda);
         temporizadorBusqueda = setTimeout(() => buscarTickets(formFiltros), 400);
     });
@@ -1270,7 +1075,7 @@ function inicializarBuscador(formFiltros) {
         }
     });
 
-    btnLimpiar?.addEventListener('click', () => {
+    btnLimpiar.addEventListener('click', () => {
         txtBusqueda.value = '';
         btnLimpiar.classList.add('d-none');
         buscarTickets(formFiltros);
@@ -1287,8 +1092,8 @@ async function buscarTickets(formFiltros) {
 
     const cargando = document.getElementById('buscadorCargando');
     const btnLimpiar = document.getElementById('btnLimpiarBusqueda');
-    cargando?.classList.remove('d-none');
-    btnLimpiar?.classList.add('d-none');
+    cargando.classList.remove('d-none');
+    btnLimpiar.classList.add('d-none');
 
     try {
         const respuesta = await fetch(`?${parametros}`, { signal: peticionBusqueda.signal });
@@ -1310,9 +1115,8 @@ async function buscarTickets(formFiltros) {
     } catch (error) {
         if (error.name !== 'AbortError') console.error('Error al buscar tickets:', error);
     } finally {
-        cargando?.classList.add('d-none');
-        const txtBusqueda = document.getElementById('txtBusqueda');
-        btnLimpiar?.classList.toggle('d-none', !txtBusqueda || txtBusqueda.value === '');
+        cargando.classList.add('d-none');
+        btnLimpiar.classList.toggle('d-none', document.getElementById('txtBusqueda').value === '');
     }
 }
 

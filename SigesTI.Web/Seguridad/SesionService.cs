@@ -4,11 +4,9 @@ using SigesTI.Web.Data;
 
 namespace SigesTI.Web.Seguridad
 {
-    /*
-     * Mantiene la sesión al día con la base de datos.
-     * El rol y el estado se guardan en la sesión al iniciar, pero un Admin
-     * puede cambiarlos después; aquí se revisan en cada petición.
-     */
+    // Mantiene la sesión al día con la base de datos.
+    // El rol y el estado se guardan en la sesión al iniciar, pero un Admin
+    // puede cambiarlos después; aquí se revisan en cada petición.
     public class SesionService
     {
         private readonly ApplicationDbContext _context;
@@ -31,10 +29,8 @@ namespace SigesTI.Web.Seguridad
 
         private static string ClaveCache(int idUsuario) => $"SesionUsuario_{idUsuario}";
 
-        /*
-         * true si el usuario pasó más del tiempo permitido sin usar el sistema; en ese caso se cierra su sesión.
-         * Las peticiones automáticas (la campana de notificaciones) no cuentan como actividad.
-         */
+        // true si el usuario pasó más del tiempo permitido sin usar el sistema; en ese caso se cierra su sesión.
+        // Las peticiones automáticas (la campana de notificaciones) no cuentan como actividad.
         public bool CaducoPorInactividad(HttpContext httpContext, bool esSegundoPlano)
         {
             int? idUsuario = httpContext.Session.GetInt32("IdUsuario");

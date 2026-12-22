@@ -1,12 +1,6 @@
-/* ==========================================================================
-   NOTIFICACIONES (campana del layout y vista previa de un requerimiento)
-   Todo empieza con "notif-" o con .modal-notificacion porque se carga en
-   todas las páginas.
-   ========================================================================== */
+/* Todo empieza con "notif-" o con .modal-notificacion porque se carga en
+   todas las páginas. */
 
-/* --------------------------------------------------------------------------
-   1. CAMPANA
-   -------------------------------------------------------------------------- */
 .notif-boton {
     position: relative;
     display: inline-flex;
@@ -30,7 +24,6 @@
         box-shadow: 0 0 22px rgba(56, 189, 248, 0.18);
     }
 
-    /* La campana se mueve cuando hay notificaciones sin leer */
     .notif-boton.con-avisos i {
         animation: notif-campana 2.4s ease-in-out infinite;
     }
@@ -62,9 +55,6 @@
     90% { transform: rotate(-4deg); }
 }
 
-/* --------------------------------------------------------------------------
-   2. LISTA DESPLEGABLE
-   -------------------------------------------------------------------------- */
 .notif-menu {
     width: 380px;
     max-width: calc(100vw - 24px);
@@ -134,7 +124,6 @@
         margin-top: 4px;
     }
 
-    /* Sin leer: fondo un poco más claro y punto celeste */
     .notif-item.no-leida {
         color: #ffffff;
         background: rgba(56, 189, 248, 0.06);
@@ -204,9 +193,6 @@
         font-size: 1.8rem;
     }
 
-/* --------------------------------------------------------------------------
-   3. MODAL DE VISTA PREVIA (mismo diseño que la vista previa de Bitácora)
-   -------------------------------------------------------------------------- */
 .modal-notificacion .modal-content {
     color: #e2e8f0;
     background: linear-gradient(160deg, #0f1d3a, #0b132b) !important;
@@ -268,7 +254,6 @@
     transition: all 0.2s ease-in-out;
 }
 
-/* Imprimir: verde azulado, igual que en Control de acceso */
 .notif-btn-imprimir {
     background: linear-gradient(135deg, rgba(20, 184, 166, 0.16), rgba(15, 23, 42, 0.8));
     border: 1px solid rgba(45, 212, 191, 0.55);
@@ -290,7 +275,6 @@
             color: #ffffff;
         }
 
-/* Autorizar: verde */
 .notif-btn-autorizar {
     background: linear-gradient(135deg, #16a34a, #15803d);
     border: 1px solid #4ade80;
@@ -328,7 +312,6 @@
     z-index: 1056;
 }
 
-/* Firma: hoja blanca en los dos temas; touch-action evita que la pagina se mueva al firmar en el celular */
 .firma-lienzo {
     display: block;
     width: 100%;
@@ -351,7 +334,6 @@
         margin: 0;
     }
 
-/* inhabilitados: se atenuan y el title dice por que */
 .notif-modal-acciones button:disabled,
 .notif-btn-autorizar:disabled {
     opacity: 0.5;
@@ -359,9 +341,6 @@
     transform: none;
 }
 
-/* --------------------------------------------------------------------------
-   4. SCROLLBAR (mismo estilo que Control de acceso y Tareas)
-   -------------------------------------------------------------------------- */
 .notif-lista::-webkit-scrollbar {
     width: 8px;
 }
@@ -383,7 +362,6 @@
 }
 
 @media (max-width: 991.98px) {
-    /* el cuadro de notificaciones queda debajo de la barra, del mismo ancho que ella */
     .layout-navbar {
         position: relative;
     }
@@ -417,13 +395,11 @@
 }
 
 @media (max-width: 991.98px) {
-
     .notif-vista-previa {
         height: auto;
         padding: 8px !important;
     }
 
-    /* la x queda arriba a la derecha y los botones abajo a lo ancho */
     .modal-notificacion .modal-header {
         position: relative;
         padding: 14px 16px;

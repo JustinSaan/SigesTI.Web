@@ -1,10 +1,9 @@
 "use strict";
 
 async function enviarPost(url, datos) {
-    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
     const response = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+        headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': obtenerToken() },
         body: datos === undefined ? null : JSON.stringify(datos)
     });
 
@@ -14,9 +13,7 @@ async function enviarPost(url, datos) {
     return await response.json();
 }
 
-document.addEventListener('DOMContentLoaded', function () {
-    inicializarDragAndDrop();
-});
+document.addEventListener('DOMContentLoaded', inicializarDragAndDrop);
 
 function abrirModalNuevoPersonal() {
     llenarModalPersonal({ id: 0, nombre: '', area: '', puesto: '', correo: '', activo: 'true', responsable: 'false', usuario: '', autoriza: 'false' });

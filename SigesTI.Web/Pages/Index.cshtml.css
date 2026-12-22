@@ -1,5 +1,4 @@
-﻿/* Encabezado Principal */
-.dashboard-header-card {
+﻿.dashboard-header-card {
     background: rgba(30, 41, 59, 0.75);
     backdrop-filter: blur(14px);
     border: 1px solid #334155;
@@ -13,7 +12,6 @@
     border: 1px solid rgba(56, 189, 248, 0.3);
 }
 
-/* Base de Tarjetas de Actividades Grid */
 .activity-card {
     border-radius: 18px;
     backdrop-filter: blur(12px);
@@ -26,11 +24,6 @@
         box-shadow: 0 14px 28px rgba(0, 0, 0, 0.5);
     }
 
-/* ==========================================
-   ESTILOS DIVERSIFICADOS Y DEGRADADOS POR MÓDULO
-   ========================================== */
-
-/* 1. Ticket Activo (Azul brillante) */
 .card-ticket {
     background: linear-gradient(135deg, rgba(30, 58, 138, 0.65), rgba(15, 23, 42, 0.85));
     border: 1px solid rgba(59, 130, 246, 0.4);
@@ -53,7 +46,6 @@
             color: #ffffff;
         }
 
-/* 2. Pendiente Acumulado (Naranja / Ámbar) */
 .card-pendiente {
     background: linear-gradient(135deg, rgba(120, 53, 15, 0.65), rgba(15, 23, 42, 0.85));
     border: 1px solid rgba(245, 158, 11, 0.4);
@@ -76,7 +68,6 @@
             color: #ffffff;
         }
 
-/* 3. Ticket / Solicitud Resuelta (Verde Esmeralda) */
 .card-resuelto {
     background: linear-gradient(135deg, rgba(6, 78, 59, 0.65), rgba(15, 23, 42, 0.85));
     border: 1px solid rgba(16, 185, 129, 0.4);
@@ -99,7 +90,6 @@
             color: #ffffff;
         }
 
-/* 4. Seguridad & Cuentas (Rojo Alerta) */
 .card-seguridad {
     background: linear-gradient(135deg, rgba(127, 29, 29, 0.65), rgba(15, 23, 42, 0.85));
     border: 1px solid rgba(239, 68, 68, 0.4);
@@ -122,7 +112,6 @@
             color: #ffffff;
         }
 
-/* 5. Plan de Respaldos (Cian / Púrpura) */
 .card-respaldo {
     background: linear-gradient(135deg, rgba(88, 28, 135, 0.65), rgba(15, 23, 42, 0.85));
     border: 1px solid rgba(168, 85, 247, 0.4);
@@ -145,7 +134,6 @@
             color: #ffffff;
         }
 
-/* Sin actividad para mostrar */
 .dashboard-vacio {
     display: flex;
     flex-direction: column;
@@ -164,7 +152,6 @@
         font-size: 2rem;
     }
 
-/* Detalles Generales de Tarjetas */
 .activity-type-badge {
     font-size: 0.75rem;
     font-weight: 800;
@@ -178,9 +165,6 @@
     transition: all 0.2s ease;
 }
 
-/* ==========================================
-   AVISOS DEL ÁREA Y MIS REQUERIMIENTOS
-   ========================================== */
 .panel-inicio {
     padding: 18px 20px;
     background: rgba(30, 41, 59, 0.75);
@@ -214,7 +198,6 @@
     text-align: center;
 }
 
-/* Cada aviso lleva el color de su tipo */
 .aviso {
     --color: #38bdf8;
     margin-bottom: 10px;
@@ -265,7 +248,6 @@
     font-size: 0.75rem;
 }
 
-/* Requerimientos del usuario con su avance */
 .mi-req {
     display: block;
     width: 100%;
@@ -334,10 +316,6 @@
             border-top-color: #f59e0b;
         }
 
-/* ==========================================
-   BOTONES Y MODAL DE AVISOS
-   (mismo diseño que los modales de Plan de Respaldos)
-   ========================================== */
 .btn-aviso-guardar {
     display: inline-flex;
     align-items: center;
@@ -364,7 +342,6 @@
         transform: translateY(-1px);
     }
 
-/* Versión chica para el encabezado del panel */
 .btn-aviso-chico {
     gap: 6px;
     padding: 6px 14px;
@@ -372,7 +349,6 @@
     border-radius: 10px;
 }
 
-/* Quitar aviso: discreto, rojo al pasar el cursor */
 .btn-quitar-aviso {
     display: flex;
     align-items: center;
@@ -438,7 +414,6 @@
     font-size: 0.8rem;
 }
 
-/* Campos del formulario */
 .form-aviso {
     padding: 20px 22px;
 }
@@ -492,7 +467,6 @@
             box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
         }
 
-/* Botón Flotante de Información del Sistema (i) */
 .btn-info-system {
     color: #94a3b8;
     border: 1px solid #334155;
@@ -513,7 +487,6 @@
         transform: scale(1.08);
     }
 
-/* Modal de Información */
 .info-modal-content {
     background: rgba(15, 23, 42, 0.96);
     backdrop-filter: blur(20px);
@@ -529,4 +502,3 @@
 .tracking-wide {
     letter-spacing: 1px;
 }
-

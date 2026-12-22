@@ -1,6 +1,5 @@
 ﻿document.addEventListener("DOMContentLoaded", () => {
     inicializarDobleScroll();
-
     inicializarZonaArchivo();
 
     // si se recargo despues de guardar se recuperan filtros y scroll
@@ -36,27 +35,18 @@ function abrirModal(idModal) {
     bootstrap.Modal.getOrCreateInstance(document.getElementById(idModal)).show();
 }
 
-function obtenerToken() {
-    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
-    return tokenInput ? tokenInput.value : '';
-}
-
-// escapa tambien comillas porque se usa dentro de atributos
-function escaparHtml(texto) {
-    return (texto || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+async function enviarFormulario(handler, formData) {
+    const response = await fetch(`?handler=${handler}`, {
+        method: 'POST',
+        headers: { 'RequestVerificationToken': obtenerToken() },
+        body: formData
+    });
+    return response.json();
 }
 
 function autoAjustarAltura(textarea) {
-    if (!textarea) return;
     textarea.style.height = "auto";
-    const minH = 40;
-    const scrollH = textarea.scrollHeight;
-    textarea.style.height = (scrollH > minH ? scrollH : minH) + "px";
+    textarea.style.height = Math.max(textarea.scrollHeight, 40) + "px";
 }
 
 // scroll horizontal de arriba sincronizado con el de la tabla
@@ -293,16 +283,10 @@ async function guardarEdicionRegistro() {
     formData.append("model.Estatus", document.getElementById("editEstatus").value);
 
     try {
-        const response = await fetch('?handler=EditarRegistro', {
-            method: 'POST',
-            headers: { 'RequestVerificationToken': obtenerToken() },
-            body: formData
-        });
-
-        const res = await response.json();
+        const res = await enviarFormulario('EditarRegistro', formData);
         if (res.exito) {
             alerta('success', 'Cliente actualizado', 'Los datos fueron modificados correctamente.')
-                .then(() => recargarConservandoVista());
+                .then(recargarConservandoVista);
         } else {
             alerta('error', 'Error', res.mensaje);
         }
@@ -363,13 +347,7 @@ async function procesarEnvioArchivo(confirmarSobrescritura) {
     formData.append("Input.ConfirmarSobrescritura", confirmarSobrescritura);
 
     try {
-        const response = await fetch('?handler=CargarExcel', {
-            method: 'POST',
-            headers: { 'RequestVerificationToken': obtenerToken() },
-            body: formData
-        });
-
-        const res = await response.json();
+        const res = await enviarFormulario('CargarExcel', formData);
 
         if (res.exito) {
             // se abre el mes que se acaba de cargar
@@ -448,16 +426,10 @@ async function guardarComentarioModal() {
     formData.append("nuevoTicket", ticket);
 
     try {
-        const response = await fetch('?handler=GuardarComentario', {
-            method: 'POST',
-            headers: { 'RequestVerificationToken': obtenerToken() },
-            body: formData
-        });
-
-        const res = await response.json();
+        const res = await enviarFormulario('GuardarComentario', formData);
         if (res.exito) {
             alerta('success', 'Bitácora guardada', 'Se ha registrado la nueva entrada correctamente.')
-                .then(() => recargarConservandoVista());
+                .then(recargarConservandoVista);
         } else {
             alerta('error', 'Error', res.mensaje);
         }
@@ -539,7 +511,7 @@ function recargarConservandoVista() {
 
     try {
         sessionStorage.setItem(CLAVE_VISTA, JSON.stringify(vista));
-    } catch (e) { /* Si el navegador no lo permite, solo se recarga */ }
+    } catch { } // si el navegador no lo permite solo se recarga
 
     location.reload();
 }
@@ -586,15 +558,9 @@ async function cargarLayout(input) {
     formData.append("archivo", archivo);
 
     try {
-        const response = await fetch('?handler=CargarLayout', {
-            method: 'POST',
-            headers: { 'RequestVerificationToken': obtenerToken() },
-            body: formData
-        });
-
-        const res = await response.json();
+        const res = await enviarFormulario('CargarLayout', formData);
         if (res.exito) {
-            alerta('success', 'Layout guardado', res.mensaje).then(() => recargarConservandoVista());
+            alerta('success', 'Layout guardado', res.mensaje).then(recargarConservandoVista);
         } else {
             alerta('error', 'Error', res.mensaje);
         }

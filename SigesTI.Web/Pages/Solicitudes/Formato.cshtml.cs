@@ -12,13 +12,11 @@ namespace SigesTI.Web.Pages.Solicitudes
     {
         private readonly ApplicationDbContext _context;
         private readonly PermisosService _permisos;
-        private readonly IWebHostEnvironment _entorno;
 
-        public FormatoModel(ApplicationDbContext context, PermisosService permisos, IWebHostEnvironment entorno)
+        public FormatoModel(ApplicationDbContext context, PermisosService permisos)
         {
             _context = context;
             _permisos = permisos;
-            _entorno = entorno;
         }
 
         public Solicitud Solicitud { get; set; } = null!;
@@ -39,10 +37,6 @@ namespace SigesTI.Web.Pages.Solicitudes
         public List<string> Sistemas { get; set; } = new();
 
         public DateTime FechaGeneracion { get; set; }
-
-        public bool TieneEntrega => Solicitud.Estatus == EstatusSolicitud.Resuelto
-                                    && Solicitud.FechaEntrega.HasValue
-                                    && Solicitud.FechaEntrega.Value.Year > 1901;
 
         public bool HayConfiguraciones => Sistemas.Any()
                                           || !string.IsNullOrWhiteSpace(Solicitud.NuevaUnidadRed)
@@ -65,50 +59,6 @@ namespace SigesTI.Web.Pages.Solicitudes
             return ver
                 ? File(pdf, "application/pdf")
                 : File(pdf, "application/pdf", $"Requerimiento{Folio}_{FechaGeneracion:dd-MM-yyyy}.pdf");
-        }
-
-        /*
-         * Registro de prueba para revisar las firmas (Solicitudes/PruebaFirmas).
-         * No se lee ni se guarda nada en la base de datos: las firmas vienen de la sesión.
-         * Solo existe en Development.
-         */
-        public IActionResult OnGetPrueba()
-        {
-            if (!_entorno.IsDevelopment()) return NotFound();
-
-            CargarPrueba();
-            return Page();
-        }
-
-        public IActionResult OnGetPdfPrueba()
-        {
-            if (!_entorno.IsDevelopment()) return NotFound();
-
-            CargarPrueba();
-            return File(SolicitudPdf.Generar(this), "application/pdf");
-        }
-
-        public const string SesionFirmaPrueba = "FirmaPrueba_";
-
-        private void CargarPrueba()
-        {
-            var sesion = HttpContext.Session;
-
-            Solicitud = new Solicitud
-            {
-                Personal = new Models.Personal { Nombre = "Solicitante de prueba", Area = "Área de prueba" },
-                PuestoSolicitante = "Puesto de prueba",
-                Estatus = EstatusSolicitud.Pendiente,
-                AutorizaAdmin = "Autoriza de prueba",
-                EjecutivoAsignado = "Soporte de prueba",
-                FirmaAutoriza = sesion.GetString(SesionFirmaPrueba + "Autoriza"),
-                FirmaResponsable = sesion.GetString(SesionFirmaPrueba + "Responsable"),
-                FirmaSoporte = sesion.GetString(SesionFirmaPrueba + "Soporte")
-            };
-
-            ResponsableArea = "Responsable de prueba";
-            Descripcion = "Registro de prueba para revisar las firmas. No está guardado en la base de datos.";
-            FechaGeneracion = DateTime.Now;
         }
 
         // regresa null si todo bien, si no la respuesta de error

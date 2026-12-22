@@ -201,7 +201,6 @@
                         // el Admin edita cualquiera, los demas solo las que no estan resueltas
                         bool esResuelta = item.Estatus == EstatusSolicitud.Resuelto;
                         bool puedeEditar = Permisos.EsAdmin || !esResuelta;
-                        bool tieneEntrega = esResuelta && item.FechaEntrega.HasValue && item.FechaEntrega.Value.Year > 1901;
 
                         <tr data-folio="@item.IdSolicitud">
                             <td><span class="sol-folio">@item.IdSolicitud.ToString("D4")</span></td>
@@ -214,7 +213,7 @@
                             </td>
                             <td><span class="sol-texto-fecha">@item.FechaIngreso.ToString("dd/MM/yyyy")</span></td>
                             <td>
-                                @if (tieneEntrega)
+                                @if (item.TieneEntrega)
                                 {
                                     <span class="sol-texto-fecha">@item.FechaEntrega!.Value.ToString("dd/MM/yyyy")</span>
                                 }

@@ -11,14 +11,16 @@ namespace SigesTI.Web.Pages.InicioSesion
 {
     public class LoginModel : PageModel
     {
+        // cuenta con contraseña temporal que esta cambiando su contraseña
+        private const string ClaveCambioPassword = "UsuarioCambioPasswordId";
+
         private readonly ApplicationDbContext _context;
-        private readonly PasswordHasher<UsuarioSistema> _passwordHasher;
         private readonly SesionesActivas _sesionesActivas;
+        private readonly PasswordHasher<UsuarioSistema> _passwordHasher = new();
 
         public LoginModel(ApplicationDbContext context, SesionesActivas sesionesActivas)
         {
             _context = context;
-            _passwordHasher = new PasswordHasher<UsuarioSistema>();
             _sesionesActivas = sesionesActivas;
         }
 
@@ -29,10 +31,8 @@ namespace SigesTI.Web.Pages.InicioSesion
 
         public string MensajeCambio { get; set; } = string.Empty;
 
-        // La cuenta ya tiene una sesión abierta en otro equipo (login.js muestra la alerta)
+        // login.js muestra la alerta de estos dos
         public bool SesionEnOtroEquipo { get; set; }
-
-        // La sesión se cerró por inactividad (login.js muestra la alerta)
         public bool SesionCaducada { get; set; }
 
         public IActionResult OnGet(bool caducada = false)
@@ -43,233 +43,119 @@ namespace SigesTI.Web.Pages.InicioSesion
             }
 
             SesionCaducada = caducada;
-
             return Page();
         }
 
         public async Task<IActionResult> OnPostAsync()
         {
-            if (!ModelState.IsValid)
-            {
-                return Page();
-            }
+            if (!ModelState.IsValid) return Page();
 
             string nombreUsuario = Login.Usuario.Trim();
+            var usuario = await _context.UsuariosSistema.FirstOrDefaultAsync(u => u.NombreUsuario == nombreUsuario);
 
-            var usuario = await _context.UsuariosSistema
-                .FirstOrDefaultAsync(
-                    u => u.NombreUsuario == nombreUsuario);
+            if (usuario == null) return PaginaConError("El usuario o la contraseña son incorrectos.");
+            if (!usuario.Activo) return PaginaConError("Tu cuenta se encuentra inactiva.");
 
-            if (usuario == null)
+            if (!await VerificarPasswordAsync(usuario, Login.Password))
             {
-                MostrarErrorCredenciales();
-                return Page();
+                return PaginaConError("El usuario o la contraseña son incorrectos.");
             }
 
-            if (!usuario.Activo)
-            {
-                ModelState.AddModelError(
-                    string.Empty,
-                    "Tu cuenta se encuentra inactiva.");
-
-                return Page();
-            }
-
-            bool passwordCorrecta =
-                await VerificarPasswordAsync(
-                    usuario,
-                    Login.Password);
-
-            if (!passwordCorrecta)
-            {
-                MostrarErrorCredenciales();
-                return Page();
-            }
-
-            /*
-             * Una cuenta con contraseña temporal todavía no
-             * obtiene acceso al sistema.
-             */
+            // con contraseña temporal todavia no entra al sistema
             if (usuario.RequiereCambioPassword)
             {
-                HttpContext.Session.SetInt32(
-                    "UsuarioCambioPasswordId",
-                    usuario.IdUsuario);
-
+                HttpContext.Session.SetInt32(ClaveCambioPassword, usuario.IdUsuario);
                 MostrarModalCambio = true;
-
                 return Page();
             }
 
-            /*
-             * Solo se permite una sesión por usuario. Si ya está abierta en
-             * otro equipo, primero debe cerrarse ahí (o esperar a que expire).
-             */
+            // solo una sesion por usuario: la otra debe cerrarse o expirar primero
             if (_sesionesActivas.TieneOtraSesion(usuario.IdUsuario, HttpContext.Session.Id))
             {
                 SesionEnOtroEquipo = true;
                 return Page();
             }
 
-            CrearSesion(usuario);
-
+            HttpContext.Session.SetInt32("IdUsuario", usuario.IdUsuario);
+            HttpContext.Session.SetString("Usuario", usuario.NombreUsuario);
+            HttpContext.Session.SetString("NombreCompleto", usuario.NombreCompleto);
+            HttpContext.Session.SetString("Rol", usuario.Rol);
             _sesionesActivas.Registrar(usuario.IdUsuario, HttpContext.Session.Id);
 
             usuario.UltimoAcceso = DateTime.Now;
-
             await _context.SaveChangesAsync();
 
             return RedirectToPage("/Index");
         }
 
-        public async Task<IActionResult> OnPostCambiarPasswordAsync(
-            string passwordNueva,
-            string confirmarPassword)
+        public async Task<IActionResult> OnPostCambiarPasswordAsync(string passwordNueva, string confirmarPassword)
         {
-            MostrarModalCambio = true;
-
-            int? idUsuario =
-                HttpContext.Session.GetInt32(
-                    "UsuarioCambioPasswordId");
-
+            int? idUsuario = HttpContext.Session.GetInt32(ClaveCambioPassword);
             if (idUsuario == null)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    "La solicitud para cambiar la contraseña expiró.");
-
-                MostrarModalCambio = false;
-
-                return Page();
+                return PaginaConError("La solicitud para cambiar la contraseña expiró.");
             }
 
-            if (string.IsNullOrWhiteSpace(passwordNueva) ||
-                string.IsNullOrWhiteSpace(confirmarPassword))
-            {
-                MensajeCambio =
-                    "Debes completar ambos campos.";
+            MostrarModalCambio = true;
 
+            if (string.IsNullOrWhiteSpace(passwordNueva) || string.IsNullOrWhiteSpace(confirmarPassword))
+            {
+                MensajeCambio = "Debes completar ambos campos.";
                 return Page();
             }
 
             if (passwordNueva.Length < 6)
             {
-                MensajeCambio =
-                    "La contraseña debe tener al menos 6 caracteres.";
-
+                MensajeCambio = "La contraseña debe tener al menos 6 caracteres.";
                 return Page();
             }
 
             if (passwordNueva != confirmarPassword)
             {
-                MensajeCambio =
-                    "Las contraseñas no coinciden.";
-
+                MensajeCambio = "Las contraseñas no coinciden.";
                 return Page();
             }
 
-            var usuario = await _context.UsuariosSistema
-                .FirstOrDefaultAsync(
-                    u => u.IdUsuario == idUsuario.Value);
-
+            var usuario = await _context.UsuariosSistema.FirstOrDefaultAsync(u => u.IdUsuario == idUsuario.Value);
             if (usuario == null)
             {
-                HttpContext.Session.Remove(
-                    "UsuarioCambioPasswordId");
-
+                HttpContext.Session.Remove(ClaveCambioPassword);
                 MostrarModalCambio = false;
-
-                ModelState.AddModelError(
-                    string.Empty,
-                    "No fue posible encontrar la cuenta.");
-
-                return Page();
+                return PaginaConError("No fue posible encontrar la cuenta.");
             }
 
-            usuario.PasswordHash =
-                _passwordHasher.HashPassword(
-                    usuario,
-                    passwordNueva);
-
+            usuario.PasswordHash = _passwordHasher.HashPassword(usuario, passwordNueva);
             usuario.RequiereCambioPassword = false;
-
             await _context.SaveChangesAsync();
+            HttpContext.Session.Remove(ClaveCambioPassword);
 
-            HttpContext.Session.Remove(
-                "UsuarioCambioPasswordId");
-
-            /*
-             * No creamos sesión. El usuario deberá ingresar
-             * nuevamente con la contraseña nueva.
-             */
+            // no se crea la sesion, debe entrar otra vez con la contraseña nueva
             TempData["PasswordCambiada"] = true;
-
             return RedirectToPage();
         }
 
-        private async Task<bool> VerificarPasswordAsync(
-            UsuarioSistema usuario,
-            string password)
+        private async Task<bool> VerificarPasswordAsync(UsuarioSistema usuario, string password)
         {
             try
             {
-                var resultado =
-                    _passwordHasher.VerifyHashedPassword(
-                        usuario,
-                        usuario.PasswordHash,
-                        password);
-
-                return resultado !=
-                    PasswordVerificationResult.Failed;
+                return _passwordHasher.VerifyHashedPassword(usuario, usuario.PasswordHash, password)
+                    != PasswordVerificationResult.Failed;
             }
             catch (FormatException)
             {
-                /*
-                 * Compatibilidad temporal para contraseñas
-                 * antiguas almacenadas sin hash.
-                 */
-                bool passwordCorrecta =
-                    usuario.PasswordHash == password;
+                // contraseñas antiguas guardadas sin hash: si coincide se guarda ya con hash
+                if (usuario.PasswordHash != password) return false;
 
-                if (passwordCorrecta)
-                {
-                    usuario.PasswordHash =
-                        _passwordHasher.HashPassword(
-                            usuario,
-                            password);
-
-                    await _context.SaveChangesAsync();
-                }
-
-                return passwordCorrecta;
+                usuario.PasswordHash = _passwordHasher.HashPassword(usuario, password);
+                await _context.SaveChangesAsync();
+                return true;
             }
         }
 
-        private void CrearSesion(
-            UsuarioSistema usuario)
+        private PageResult PaginaConError(string mensaje)
         {
-            HttpContext.Session.SetInt32(
-                "IdUsuario",
-                usuario.IdUsuario);
-
-            HttpContext.Session.SetString(
-                "Usuario",
-                usuario.NombreUsuario);
-
-            HttpContext.Session.SetString(
-                "NombreCompleto",
-                usuario.NombreCompleto);
-
-            HttpContext.Session.SetString(
-                "Rol",
-                usuario.Rol);
-        }
-
-        private void MostrarErrorCredenciales()
-        {
-            ModelState.AddModelError(
-                string.Empty,
-                "El usuario o la contraseña son incorrectos.");
+            ModelState.AddModelError(string.Empty, mensaje);
+            return Page();
         }
 
         public class DatosLogin

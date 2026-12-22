@@ -1,354 +1,211 @@
-﻿document.addEventListener('DOMContentLoaded', function () {
+"use strict";
+
+document.addEventListener('DOMContentLoaded', function () {
+    const alCambiar = (id, accion) => document.getElementById(id).addEventListener('change', accion);
+    const alDarClic = (id, accion) => document.getElementById(id)?.addEventListener('click', accion);
+
     aplicarColoresTiposTarea();
-    sincronizarScrollbars();
+    cargarSoportesDelDia();
 
-    const btnNuevaTarea = document.getElementById('btnNuevaTarea');
-    if (btnNuevaTarea) {
-        btnNuevaTarea.addEventListener('click', function () {
-            abrirModalTarea(0);
-        });
-    }
+    alDarClic('btnNuevaTarea', () => abrirModalTarea(0));
+    alDarClic('btnLimpiarFiltros', limpiarFiltros);
+    alDarClic('btnImprimirReporte', abrirVistaPreviaImpresionTareas);
+    alDarClic('btnConfirmarImpresion', () => imprimirSeccion('ReporteTareasProgramadasGenerales'));
+    alDarClic('btnDescargarPdfTareas', descargarPdfTareas);
 
-    // la fecha de realizacion solo se ve si esta Resuelta
-    const ddlEstatusModal = document.getElementById('ddlEstatusModal');
-    if (ddlEstatusModal) {
-        ddlEstatusModal.addEventListener('change', evaluarEstadoFechaRealizacion);
-    }
+    alCambiar('ddlEstatusModal', evaluarEstadoFechaRealizacion);
+    alCambiar('ddlMesCampana', cargarAvancesCampana);
+    alCambiar('ddlAnioCampana', cargarAvancesCampana);
+    alCambiar('switchActividadesAdicionales', function () {
+        mostrarSi('panelActividadesAdicionales', this.checked);
+    });
+    alCambiar('switchCampanaRenovacion', function () {
+        mostrarSi('panelCampanaRenovacion', this.checked);
+        if (this.checked) cargarAvancesCampana();
+    });
+    alCambiar('ddlTipo', function () {
+        mostrarSi('divNuevoTipo', this.value === '-1');
+    });
 
-    const switchActividades = document.getElementById('switchActividadesAdicionales');
-    if (switchActividades) {
-        switchActividades.addEventListener('change', function () {
-            const panel = document.getElementById('panelActividadesAdicionales');
-            if (panel) {
-                if (this.checked) panel.classList.remove('d-none');
-                else panel.classList.add('d-none');
-            }
-        });
-    }
+    document.getElementById('formTarea').addEventListener('submit', guardarTarea);
+    document.getElementById('txtSoportesInternos').addEventListener('blur', guardarSoportesAuto);
 
-    const switchCampana = document.getElementById('switchCampanaRenovacion');
-    if (switchCampana) {
-        switchCampana.addEventListener('change', function () {
-            const panel = document.getElementById('panelCampanaRenovacion');
-            if (panel) {
-                if (this.checked) {
-                    panel.classList.remove('d-none');
-                    actualizarAvances();
-                } else {
-                    panel.classList.add('d-none');
-                }
-            }
-        });
-    }
-
-    const ddlMes = document.getElementById('ddlMesCampana');
-    if (ddlMes) {
-        ddlMes.addEventListener('change', actualizarAvances);
-    }
-
-    const ddlAnio = document.getElementById('ddlAnioCampana');
-    if (ddlAnio) {
-        ddlAnio.addEventListener('change', actualizarAvances);
-    }
-
-    const ddlTipo = document.getElementById('ddlTipo');
-    if (ddlTipo) {
-        ddlTipo.addEventListener('change', function () {
-            const divNuevo = document.getElementById('divNuevoTipo');
-            if (divNuevo) {
-                if (this.value === "-1") divNuevo.classList.remove('d-none');
-                else divNuevo.classList.add('d-none');
-            }
-        });
-    }
-
-    const formTarea = document.getElementById('formTarea');
-    if (formTarea) {
-        formTarea.addEventListener('submit', guardarTareaHandler);
-    }
-
-    document.querySelectorAll('.fila-tarea').forEach(row => {
-        row.addEventListener('click', function (e) {
-            if (e.target.closest('select') || e.target.closest('button')) return;
-            const id = this.getAttribute('data-id');
-            if (id) abrirModalTarea(id);
+    document.querySelectorAll('.fila-tarea').forEach(fila => {
+        fila.addEventListener('click', function (e) {
+            if (!e.target.closest('select, button')) abrirModalTarea(this.dataset.id);
         });
     });
 
     document.querySelectorAll('.btn-editar-tarea').forEach(btn => {
-        btn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            const id = this.getAttribute('data-id');
-            if (id) abrirModalTarea(id);
-        });
+        btn.addEventListener('click', () => abrirModalTarea(btn.dataset.id));
     });
 
     document.querySelectorAll('.btn-eliminar-tarea').forEach(btn => {
-        btn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            const id = this.getAttribute('data-id');
-            if (id) eliminarTarea(id);
-        });
+        btn.addEventListener('click', () => eliminarTarea(btn.dataset.id));
     });
 
     // se guarda el estatus anterior para regresarlo si falla
     document.querySelectorAll('.ddl-estatus-tabla').forEach(select => {
         select.dataset.anterior = select.value;
         aplicarEstiloSelectEstatus(select);
-        select.addEventListener('change', function (e) {
-            e.stopPropagation();
-            const id = this.getAttribute('data-id');
-            cambiarEstatusTarea(id, this.value, this);
-        });
+        select.addEventListener('change', () => cambiarEstatusTarea(select));
     });
 
-    cargarSoportesDelDia();
-    const txtAreaSoportes = document.getElementById('txtSoportesInternos');
-    if (txtAreaSoportes) {
-        txtAreaSoportes.addEventListener('blur', guardarSoportesAuto);
-    }
-
-    // filtros automaticos
     document.querySelectorAll('.filtro-auto').forEach(input => {
         input.addEventListener('change', aplicarFiltrosTabla);
         input.addEventListener('input', aplicarFiltrosTabla);
     });
 
-    const btnLimpiar = document.getElementById('btnLimpiarFiltros');
-    if (btnLimpiar) {
-        btnLimpiar.addEventListener('click', limpiarFiltros);
-    }
-
     aplicarFiltrosTabla();
-
-    const btnImprimir = document.getElementById('btnImprimirReporte');
-    if (btnImprimir) {
-        btnImprimir.addEventListener('click', abrirVistaPreviaImpresionTareas);
-    }
-
-    const btnConfirmarImp = document.getElementById('btnConfirmarImpresion');
-    if (btnConfirmarImp) {
-        btnConfirmarImp.addEventListener('click', imprimirContenidoLimpioTareas);
-    }
-
-    const btnDescargarPdf = document.getElementById('btnDescargarPdfTareas');
-    if (btnDescargarPdf) {
-        btnDescargarPdf.addEventListener('click', descargarPdfTareas);
-    }
-
     window.addEventListener('resize', sincronizarScrollbars);
 });
 
+function mostrarSi(id, visible) {
+    document.getElementById(id).classList.toggle('d-none', !visible);
+}
+
+function mostrarModal(id) {
+    bootstrap.Modal.getOrCreateInstance(document.getElementById(id)).show();
+}
+
 function mostrarErrorConexion() {
-    if (typeof Swal !== 'undefined') {
-        Swal.fire('Error de conexión', 'No se pudo comunicar con el servidor. Intenta de nuevo.', 'error');
-    }
+    Swal.fire('Error de conexión', 'No se pudo comunicar con el servidor. Intenta de nuevo.', 'error');
 }
 
+async function pedirJson(url, opciones) {
+    const respuesta = await fetch(url, opciones);
+    return respuesta.json();
+}
+
+function enviarFormulario(handler, formData) {
+    return pedirJson(`?handler=${handler}`, {
+        method: 'POST',
+        body: formData,
+        headers: { 'RequestVerificationToken': obtenerToken() }
+    });
+}
+
+// la fecha de realizacion solo se captura si esta Resuelta
 function evaluarEstadoFechaRealizacion() {
-    const ddlEstatus = document.getElementById('ddlEstatusModal');
-    const txtFechaReal = document.getElementById('txtFechaRealizacion');
-    if (!ddlEstatus || !txtFechaReal) return;
+    const txtFecha = document.getElementById('txtFechaRealizacion');
+    const resuelta = document.getElementById('ddlEstatusModal').value === 'Resuelta';
 
-    if (ddlEstatus.value === 'Resuelta') {
-        txtFechaReal.disabled = false;
-        if (!txtFechaReal.value) {
-            txtFechaReal.value = obtenerFechaHoyISO();
-        }
-    } else {
-        txtFechaReal.disabled = true;
-        txtFechaReal.value = '';
-    }
-}
-
-function obtenerFechaHoyISO() {
-    const hoy = new Date();
-    const year = hoy.getFullYear();
-    const month = String(hoy.getMonth() + 1).padStart(2, '0');
-    const day = String(hoy.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    txtFecha.disabled = !resuelta;
+    txtFecha.value = resuelta ? (txtFecha.value || fechaHoyIso()) : '';
 }
 
 function limpiarFiltros() {
-    const fSolicitud = document.getElementById('filtroFechaSolicitud');
-    const fRealizacion = document.getElementById('filtroFechaRealizacion');
-
     // las fechas filtran en el servidor, hay que recargar sin ellas
-    if ((fSolicitud && fSolicitud.value) || (fRealizacion && fRealizacion.value)) {
+    if (document.getElementById('filtroFechaSolicitud').value || document.getElementById('filtroFechaRealizacion').value) {
         window.location.href = window.location.pathname;
         return;
     }
 
-    const fGeneral = document.getElementById('filtroGeneral');
-    if (fGeneral) fGeneral.value = '';
+    document.getElementById('filtroGeneral').value = '';
     aplicarFiltrosTabla();
 }
 
 function aplicarFiltrosTabla() {
-    const fSolicitud = (document.getElementById('filtroFechaSolicitud')?.value || '').trim();
-    const fRealizacion = (document.getElementById('filtroFechaRealizacion')?.value || '').trim();
-    const fEstatus = (document.getElementById('filtroEstatus')?.value || '').trim().toLowerCase();
-    const fGeneral = (document.getElementById('filtroGeneral')?.value || '').trim().toLowerCase();
-
-    const hoy = obtenerFechaHoyISO();
-    const hayFechasActivas = fSolicitud !== '' || fRealizacion !== '';
+    const desde = document.getElementById('filtroFechaSolicitud').value;
+    const hasta = document.getElementById('filtroFechaRealizacion').value;
+    const busqueda = document.getElementById('filtroGeneral').value.trim().toLowerCase();
+    const palabras = busqueda.split(/\s+/);
+    const hoy = fechaHoyIso();
 
     const filas = document.querySelectorAll('#tablaTareasOriginal tbody tr.fila-tarea');
     let visibles = 0;
 
-    filas.forEach(row => {
-        const selectEstatus = row.querySelector('.ddl-estatus-tabla');
-        const valEstatus = (selectEstatus ? selectEstatus.value : '').trim().toLowerCase();
+    filas.forEach(fila => {
+        const solicitud = fila.querySelector('.text-fechasolicitud').dataset.fecha;
+        const realizacion = fila.querySelector('.text-fechareal').dataset.fecha;
+        const textoFila = fila.innerText.toLowerCase();
 
-        const valSolicitud = row.querySelector('.text-fechasolicitud')?.getAttribute('data-fecha') || '';
-        const valRealizacion = row.querySelector('.text-fechareal')?.getAttribute('data-fecha') || '';
+        // cada palabra debe aparecer (ej. "Juan ESET")
+        let visible = palabras.every(palabra => textoFila.includes(palabra));
 
-        const textoFila = row.innerText.toLowerCase();
-
-        // busqueda por palabras, cada una debe aparecer (ej. "Juan ESET")
-        let cumpleGeneral = true;
-        if (fGeneral !== '') {
-            const palabras = fGeneral.split(/\s+/);
-            cumpleGeneral = palabras.every(palabra => textoFila.includes(palabra));
+        if (desde || hasta) {
+            if (desde && solicitud && solicitud < desde) visible = false;
+            if (hasta && realizacion && realizacion > hasta) visible = false;
+        } else if (!busqueda) {
+            // sin fechas ni busqueda se ocultan las resueltas de dias pasados
+            const resuelta = fila.querySelector('.ddl-estatus-tabla').value === 'Resuelta';
+            if (fila.dataset.soloBusqueda === 'true') visible = false;
+            if (resuelta && realizacion && realizacion !== hoy) visible = false;
         }
 
-        let cumpleEstatus = !fEstatus || valEstatus === fEstatus;
-
-        let cumpleFechas = true;
-        if (hayFechasActivas) {
-            if (fSolicitud && valSolicitud && valSolicitud < fSolicitud) {
-                cumpleFechas = false;
-            }
-            if (fRealizacion && valRealizacion && valRealizacion > fRealizacion) {
-                cumpleFechas = false;
-            }
-
-            // con busqueda se ven tareas de cualquier estatus
-        } else if (fGeneral === '') {
-            // sin busqueda las que solo se cargan para buscar (resueltas) quedan ocultas
-            if (row.getAttribute('data-solo-busqueda') === 'true') {
-                cumpleFechas = false;
-            }
-
-            // sin fechas se ocultan las resueltas de dias pasados
-            const esResuelta = valEstatus === 'resuelta';
-            if (esResuelta && valRealizacion !== hoy && valRealizacion !== '') {
-                cumpleFechas = false;
-            }
-        }
-
-        if (cumpleGeneral && cumpleEstatus && cumpleFechas) {
-            row.classList.remove('d-none');
-            visibles++;
-        } else {
-            row.classList.add('d-none');
-        }
+        fila.classList.toggle('d-none', !visible);
+        if (visible) visibles++;
     });
 
-    // mensaje cuando ninguna coincide con los filtros
-    const rowSinResultados = document.getElementById('rowSinResultados');
-    if (rowSinResultados) {
-        if (filas.length > 0 && visibles === 0) rowSinResultados.classList.remove('d-none');
-        else rowSinResultados.classList.add('d-none');
-    }
-
-    if (typeof sincronizarScrollbars === 'function') sincronizarScrollbars();
+    mostrarSi('rowSinResultados', filas.length > 0 && visibles === 0);
+    sincronizarScrollbars();
 }
 
 function actualizarContadorPendientes() {
-    const badge = document.getElementById('badgeContadorTareas');
-    if (!badge) return;
+    const pendientes = Array.from(document.querySelectorAll('.ddl-estatus-tabla'))
+        .filter(select => select.value === 'Pendiente' || select.value === 'En Curso').length;
 
-    let pendientes = 0;
-    document.querySelectorAll('.ddl-estatus-tabla').forEach(select => {
-        if (select.value === 'Pendiente' || select.value === 'En Curso') pendientes++;
-    });
-
-    badge.innerText = `Pendientes: ${pendientes}`;
+    document.getElementById('badgeContadorTareas').innerText = `Pendientes: ${pendientes}`;
 }
 
-function cambiarEstatusTarea(id, nuevoEstatus, selectElement) {
-    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+async function cambiarEstatusTarea(select) {
+    const nuevoEstatus = select.value;
     const formData = new FormData();
-    formData.append('id', id);
+    formData.append('id', select.dataset.id);
     formData.append('nuevoEstatus', nuevoEstatus);
 
     // si falla el combo regresa al estatus que tenia
     const regresarEstatus = () => {
-        selectElement.value = selectElement.dataset.anterior;
-        aplicarEstiloSelectEstatus(selectElement);
+        select.value = select.dataset.anterior;
+        aplicarEstiloSelectEstatus(select);
     };
 
-    fetch('?handler=CambiarEstatus', {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'RequestVerificationToken': tokenInput ? tokenInput.value : ''
-        }
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.redirect) {
-            window.location.href = data.redirect;
+    try {
+        const data = await enviarFormulario('CambiarEstatus', formData);
+
+        if (!data.success) {
+            regresarEstatus();
+            Swal.fire('Error', data.message, 'error');
             return;
         }
 
-        if (data.success) {
-            selectElement.dataset.anterior = nuevoEstatus;
-            aplicarEstiloSelectEstatus(selectElement);
+        select.dataset.anterior = nuevoEstatus;
+        aplicarEstiloSelectEstatus(select);
 
-            const row = selectElement.closest('tr');
-            if (row) {
-                // al cambiar el estatus hoy la tarea se queda visible
-                row.setAttribute('data-solo-busqueda', 'false');
+        // al cambiar el estatus hoy la tarea se queda visible
+        const fila = select.closest('tr');
+        fila.dataset.soloBusqueda = 'false';
 
-                const tdFechaReal = row.querySelector('.text-fechareal');
-                if (tdFechaReal) {
-                    tdFechaReal.innerText = data.fechaRealizacion;
-                    tdFechaReal.setAttribute('data-fecha', data.fechaRealizacionIso);
-                }
-            }
+        const celdaFecha = fila.querySelector('.text-fechareal');
+        celdaFecha.innerText = data.fechaRealizacion;
+        celdaFecha.dataset.fecha = data.fechaRealizacionIso;
 
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    icon: 'success',
-                    title: '¡Estatus Actualizado!',
-                    text: data.message,
-                    timer: 2000,
-                    showConfirmButton: false
-                });
-            }
+        Swal.fire({
+            icon: 'success',
+            title: '¡Estatus Actualizado!',
+            text: data.message,
+            timer: 2000,
+            showConfirmButton: false
+        });
 
-            actualizarContadorPendientes();
-            aplicarFiltrosTabla();
-        } else {
-            regresarEstatus();
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Error', data.message, 'error');
-            }
-        }
-    })
-    .catch(() => {
+        actualizarContadorPendientes();
+        aplicarFiltrosTabla();
+    } catch {
         regresarEstatus();
         mostrarErrorConexion();
-    });
-}
-
-function aplicarEstiloSelectEstatus(select) {
-    if (!select) return;
-    const val = select.value;
-    select.className = 'form-select form-select-sm ddl-estatus-tabla text-center fw-bold py-1 px-2';
-
-    if (val === 'Resuelta') {
-        select.classList.add('estatus-resuelta');
-    } else if (val === 'En Curso') {
-        select.classList.add('estatus-encurso');
-    } else {
-        select.classList.add('estatus-pendiente');
     }
 }
 
-function renderizarHistorial(contenedor, texto) {
+function aplicarEstiloSelectEstatus(select) {
+    const clases = { 'Resuelta': 'estatus-resuelta', 'En Curso': 'estatus-encurso' };
+
+    select.classList.remove('estatus-resuelta', 'estatus-encurso', 'estatus-pendiente');
+    select.classList.add(clases[select.value] || 'estatus-pendiente');
+}
+
+// cada comentario empieza con "Agregado el: {fecha} Por: {usuario}"
+function renderizarHistorial(texto) {
+    const contenedor = document.getElementById('contenedorHistorialComentarios');
     contenedor.innerHTML = '';
 
     if (!texto || texto.trim() === '') {
@@ -356,48 +213,18 @@ function renderizarHistorial(contenedor, texto) {
         return;
     }
 
-    // cada comentario empieza con "Agregado el: {fecha} Por: {usuario}"
-    const bloques = texto.split(/(?=Agregado el: )/).map(b => b.trim()).filter(b => b !== '');
-
-    bloques.forEach(bloque => {
-        const item = document.createElement('div');
-        item.className = 'comentario-item';
-
-        let cuerpo = bloque;
+    texto.split(/(?=Agregado el: )/).map(b => b.trim()).filter(b => b !== '').forEach(bloque => {
         const partes = bloque.match(/^Agregado el: (.+?) Por: (.*)\n?([\s\S]*)$/);
 
-        if (partes) {
-            const cabecera = document.createElement('div');
-            cabecera.className = 'comentario-cabecera';
-
-            const autor = document.createElement('span');
-            autor.className = 'comentario-autor';
-            autor.innerHTML = '<i class="bi bi-person-circle me-1"></i>';
-            autor.append(partes[2].trim() || 'Sin usuario');
-
-            const fecha = document.createElement('span');
-            fecha.className = 'comentario-fecha';
-            fecha.textContent = partes[1];
-
-            cabecera.append(autor, fecha);
-            item.appendChild(cabecera);
-            cuerpo = partes[3].trim();
-        }
-
-        const textoComentario = document.createElement('div');
-        textoComentario.className = 'comentario-texto';
-        textoComentario.textContent = cuerpo;
-        item.appendChild(textoComentario);
-
-        contenedor.appendChild(item);
+        contenedor.appendChild(partes
+            ? crearTarjetaComentario(partes[3].trim(), partes[2], partes[1])
+            : crearTarjetaComentario(bloque));
     });
 }
 
 // si la persona ya no es de Soporte (tareas antiguas) se agrega como opcion temporal para no perderla
 function establecerPersonaAsignada(id, nombre) {
     const ddlUsuario = document.getElementById('ddlUsuario');
-    if (!ddlUsuario) return;
-
     const valor = String(id);
     const existe = Array.from(ddlUsuario.options).some(o => o.value === valor);
 
@@ -410,279 +237,174 @@ function establecerPersonaAsignada(id, nombre) {
     ddlUsuario.value = valor;
 }
 
-function abrirModalTarea(id) {
-    const form = document.getElementById('formTarea');
-    if (form) form.reset();
-
-    document.querySelectorAll('#ddlUsuario option[data-temporal="true"]').forEach(o => o.remove());
-
-    document.getElementById('tareaId').value = id;
-    const divNuevoTipo = document.getElementById('divNuevoTipo');
-    if (divNuevoTipo) divNuevoTipo.classList.add('d-none');
-
-    const txtNuevoComentario = document.getElementById('txtNuevoComentario');
-    if (txtNuevoComentario) txtNuevoComentario.value = '';
-
-    const modalElem = document.getElementById('modalTarea');
-    const titulo = document.getElementById('modalTareaTitulo');
-    const icono = document.getElementById('modalTareaIcono');
+async function abrirModalTarea(id) {
+    const esNueva = Number(id) === 0;
     const subtitulo = document.getElementById('modalTareaSubtitulo');
-    const contHistorial = document.getElementById('contenedorHistorialComentarios');
+
+    document.getElementById('formTarea').reset();
+    document.querySelectorAll('#ddlUsuario option[data-temporal="true"]').forEach(o => o.remove());
+    document.getElementById('tareaId').value = id;
+    mostrarSi('divNuevoTipo', false);
 
     // una tarea existente solo se guarda si el rol puede editar
-    const contenedor = document.querySelector('.actividades-container');
-    const puedeEditar = !contenedor || contenedor.dataset.puedeEditar !== 'false';
-    const btnGuardar = document.getElementById('btnGuardarTarea');
-    if (btnGuardar) btnGuardar.classList.toggle('d-none', parseInt(id) !== 0 && !puedeEditar);
+    const puedeEditar = document.querySelector('.actividades-container').dataset.puedeEditar !== 'false';
+    mostrarSi('btnGuardarTarea', esNueva || puedeEditar);
 
-    if (parseInt(id) === 0) {
-        titulo.innerText = 'Nueva Tarea Programada';
-        icono.className = 'bi bi-plus-circle';
-        subtitulo.innerText = 'Completa los datos para registrar la tarea';
+    document.getElementById('modalTareaTitulo').innerText = esNueva ? 'Nueva Tarea Programada' : 'Editar Tarea Programada';
+    document.getElementById('modalTareaIcono').className = esNueva ? 'bi bi-plus-circle' : 'bi bi-pencil-square';
+    subtitulo.innerText = esNueva ? 'Completa los datos para registrar la tarea' : '';
 
-        const inputFecha = document.getElementById('txtFechaSolicitud');
-        if (inputFecha) inputFecha.value = obtenerFechaHoyISO();
-
-        const ddlEst = document.getElementById('ddlEstatusModal');
-        if (ddlEst) ddlEst.value = 'Pendiente';
-
+    if (esNueva) {
+        document.getElementById('txtFechaSolicitud').value = fechaHoyIso();
         evaluarEstadoFechaRealizacion();
-
-        if (contHistorial) renderizarHistorial(contHistorial, '');
-
-        const modal = bootstrap.Modal.getInstance(modalElem) || new bootstrap.Modal(modalElem);
-        modal.show();
-    } else {
-        titulo.innerText = 'Editar Tarea Programada';
-        icono.className = 'bi bi-pencil-square';
-        subtitulo.innerText = '';
-
-        fetch(`?handler=ObtenerTarea&id=${id}`)
-            .then(res => res.json())
-            .then(data => {
-                if (data.redirect) {
-                    window.location.href = data.redirect;
-                    return;
-                }
-
-                document.getElementById('tareaId').value = data.id;
-                document.getElementById('txtTarea').value = data.tarea;
-                document.getElementById('ddlTipo').value = data.tipoTareaId;
-                if (document.getElementById('ddlPersonaSolicitante')) {
-                    document.getElementById('ddlPersonaSolicitante').value = data.personaSolicitante || '';
-                }
-                establecerPersonaAsignada(data.personaAsignadaId, data.personaAsignadaNombre);
-                if (document.getElementById('txtFechaSolicitud')) {
-                    document.getElementById('txtFechaSolicitud').value = data.fechaSolicitud;
-                }
-                document.getElementById('txtObjetivo').value = data.objetivo || '';
-
-                const ddlEst = document.getElementById('ddlEstatusModal');
-                if (ddlEst) ddlEst.value = data.estatus || 'Pendiente';
-
-                const txtFechaReal = document.getElementById('txtFechaRealizacion');
-                if (txtFechaReal) txtFechaReal.value = data.fechaRealizacion || '';
-
-                evaluarEstadoFechaRealizacion();
-
-                const [anio, mes, dia] = data.fechaSolicitud.split('-');
-                subtitulo.innerText = `Solicitada el ${dia}/${mes}/${anio} por ${data.personaSolicitante || 'Sin Especificar'}`;
-
-                if (contHistorial) renderizarHistorial(contHistorial, data.observaciones);
-
-                const modal = bootstrap.Modal.getInstance(modalElem) || new bootstrap.Modal(modalElem);
-                modal.show();
-            })
-            .catch(mostrarErrorConexion);
-    }
-}
-
-function guardarTareaHandler(e) {
-    e.preventDefault();
-
-    // con "+ Agregar tipo..." tiene que escribir el nombre
-    const ddlTipo = document.getElementById('ddlTipo');
-    const txtNuevoTipo = document.getElementById('txtNuevoTipo');
-    if (ddlTipo && ddlTipo.value === '-1' && txtNuevoTipo && txtNuevoTipo.value.trim() === '') {
-        if (typeof Swal !== 'undefined') {
-            Swal.fire('Falta el tipo', 'Escribe el nombre del nuevo tipo de tarea.', 'warning')
-                .then(() => txtNuevoTipo.focus());
-        }
+        renderizarHistorial('');
+        mostrarModal('modalTarea');
         return;
     }
 
-    const btnSubmit = this.querySelector('button[type="submit"]');
-    if (btnSubmit) btnSubmit.disabled = true;
+    try {
+        const data = await pedirJson(`?handler=ObtenerTarea&id=${id}`);
 
-    const formData = new FormData(this);
-    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+        document.getElementById('tareaId').value = data.id;
+        document.getElementById('txtTarea').value = data.tarea;
+        document.getElementById('ddlTipo').value = data.tipoTareaId;
+        document.getElementById('ddlPersonaSolicitante').value = data.personaSolicitante || '';
+        establecerPersonaAsignada(data.personaAsignadaId, data.personaAsignadaNombre);
+        document.getElementById('txtFechaSolicitud').value = data.fechaSolicitud;
+        document.getElementById('txtObjetivo').value = data.objetivo || '';
+        document.getElementById('ddlEstatusModal').value = data.estatus || 'Pendiente';
+        document.getElementById('txtFechaRealizacion').value = data.fechaRealizacion || '';
+        evaluarEstadoFechaRealizacion();
 
-    fetch('?handler=GuardarTarea', {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'RequestVerificationToken': tokenInput ? tokenInput.value : ''
-        }
-    })
-    .then(async res => {
-        const data = await res.json();
-        if (data.redirect) {
-            window.location.href = data.redirect;
-            return;
-        }
+        const [anio, mes, dia] = data.fechaSolicitud.split('-');
+        subtitulo.innerText = `Solicitada el ${dia}/${mes}/${anio} por ${data.personaSolicitante || 'Sin Especificar'}`;
 
-        if (data.success) {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    icon: 'success',
-                    title: '¡Guardado!',
-                    text: data.message,
-                    timer: 1800,
-                    showConfirmButton: false
-                }).then(() => location.reload());
-            } else {
-                location.reload();
-            }
-        } else {
-            if (btnSubmit) btnSubmit.disabled = false;
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Error al Guardar', data.message, 'error');
-            }
-        }
-    })
-    .catch(() => {
-        if (btnSubmit) btnSubmit.disabled = false;
+        renderizarHistorial(data.observaciones);
+        mostrarModal('modalTarea');
+    } catch {
         mostrarErrorConexion();
-    });
-}
-
-function eliminarTarea(id) {
-    if (typeof Swal !== 'undefined') {
-        Swal.fire({
-            title: '¿Eliminar tarea?',
-            text: 'Esta acción no se puede deshacer.',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Sí, eliminar',
-            cancelButtonText: 'Cancelar'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                ejecutarEliminacion(id);
-            }
-        });
     }
 }
 
-function ejecutarEliminacion(id) {
-    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+async function guardarTarea(e) {
+    e.preventDefault();
+
+    // con "+ Agregar tipo..." tiene que escribir el nombre
+    const txtNuevoTipo = document.getElementById('txtNuevoTipo');
+    if (document.getElementById('ddlTipo').value === '-1' && txtNuevoTipo.value.trim() === '') {
+        Swal.fire('Falta el tipo', 'Escribe el nombre del nuevo tipo de tarea.', 'warning')
+            .then(() => txtNuevoTipo.focus());
+        return;
+    }
+
+    const formData = new FormData(e.target);
+    const btnGuardar = document.getElementById('btnGuardarTarea');
+    btnGuardar.disabled = true;
+
+    try {
+        const data = await enviarFormulario('GuardarTarea', formData);
+
+        if (data.success) {
+            Swal.fire({
+                icon: 'success',
+                title: '¡Guardado!',
+                text: data.message,
+                timer: 1800,
+                showConfirmButton: false
+            }).then(() => location.reload());
+        } else {
+            btnGuardar.disabled = false;
+            Swal.fire('Error al Guardar', data.message, 'error');
+        }
+    } catch {
+        btnGuardar.disabled = false;
+        mostrarErrorConexion();
+    }
+}
+
+async function eliminarTarea(id) {
+    const confirmacion = await Swal.fire({
+        title: '¿Eliminar tarea?',
+        text: 'Esta acción no se puede deshacer.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar'
+    });
+    if (!confirmacion.isConfirmed) return;
+
     const formData = new FormData();
     formData.append('id', id);
 
-    fetch('?handler=EliminarTarea', {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'RequestVerificationToken': tokenInput ? tokenInput.value : ''
-        }
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.redirect) {
-            window.location.href = data.redirect;
-            return;
-        }
+    try {
+        const data = await enviarFormulario('EliminarTarea', formData);
 
         if (data.success) {
             Swal.fire('Eliminado', data.message, 'success').then(() => location.reload());
         } else {
             Swal.fire('No permitido', data.message, 'error');
         }
-    })
-    .catch(mostrarErrorConexion);
+    } catch {
+        mostrarErrorConexion();
+    }
 }
 
+// los comentarios adicionales se guardan en el navegador y solo duran el dia
 function cargarSoportesDelDia() {
-    const fechaHoy = obtenerFechaHoyISO();
-    const fechaGuardada = localStorage.getItem('soportes_fecha');
-    const txtArea = document.getElementById('txtSoportesInternos');
-    const switchAct = document.getElementById('switchActividadesAdicionales');
-    const panel = document.getElementById('panelActividadesAdicionales');
+    const hoy = fechaHoyIso();
 
-    if (fechaGuardada !== fechaHoy) {
+    if (localStorage.getItem('soportes_fecha') !== hoy) {
         localStorage.removeItem('soportes_texto');
-        localStorage.setItem('soportes_fecha', fechaHoy);
-        if (txtArea) txtArea.value = '';
-        if (switchAct) switchAct.checked = false;
-        if (panel) panel.classList.add('d-none');
-    } else {
-        const textoGuardado = localStorage.getItem('soportes_texto');
-        if (textoGuardado && textoGuardado.trim() !== '') {
-            if (txtArea) txtArea.value = textoGuardado;
-            if (switchAct) switchAct.checked = true;
-            if (panel) panel.classList.remove('d-none');
-        }
+        localStorage.setItem('soportes_fecha', hoy);
     }
+
+    const texto = localStorage.getItem('soportes_texto') || '';
+    const hayTexto = texto.trim() !== '';
+
+    document.getElementById('txtSoportesInternos').value = hayTexto ? texto : '';
+    document.getElementById('switchActividadesAdicionales').checked = hayTexto;
+    mostrarSi('panelActividadesAdicionales', hayTexto);
 }
 
 function guardarSoportesAuto() {
-    const fechaHoy = obtenerFechaHoyISO();
-    const txtArea = document.getElementById('txtSoportesInternos');
+    localStorage.setItem('soportes_fecha', fechaHoyIso());
+    localStorage.setItem('soportes_texto', document.getElementById('txtSoportesInternos').value.trim());
+
     const lbl = document.getElementById('lblEstadoGuardado');
+    const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    lbl.innerText = `Guardado automáticamente (${hora})`;
+    lbl.classList.replace('text-muted', 'text-info');
 
-    if (txtArea) {
-        const texto = txtArea.value.trim();
-        localStorage.setItem('soportes_fecha', fechaHoy);
-        localStorage.setItem('soportes_texto', texto);
-
-        if (lbl) {
-            const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            lbl.innerText = `Guardado automáticamente (${hora})`;
-            lbl.classList.remove('text-muted');
-            lbl.classList.add('text-info');
-
-            setTimeout(() => {
-                lbl.classList.remove('text-info');
-                lbl.classList.add('text-muted');
-            }, 2500);
-        }
-    }
+    setTimeout(() => lbl.classList.replace('text-info', 'text-muted'), 2500);
 }
 
-function actualizarAvances() {
-    const ddlMes = document.getElementById('ddlMesCampana');
-    const ddlAnio = document.getElementById('ddlAnioCampana');
-    if (ddlMes && ddlAnio) {
-        cargarAvancesCampana(ddlMes.value, ddlAnio.value);
+async function cargarAvancesCampana() {
+    const mes = document.getElementById('ddlMesCampana').value;
+    const anio = document.getElementById('ddlAnioCampana').value;
+
+    try {
+        const data = await pedirJson(`?handler=ResumenCampana&mes=${mes}&anio=${anio}`);
+
+        // cada dato va en el panel y en la hoja que se imprime
+        const datos = [
+            ['campTotalClientes', 'printCampTotal', data.totalClientes],
+            ['campEncuestasFin', 'printCampFin', data.encuestasFinalizadas],
+            ['campSeguimientoPend', 'printCampPend', data.seguimientoPendiente],
+            ['campEncuestasCurso', 'printCampCurso', data.encuestasEnCurso],
+            ['campPorcentaje', 'printCampPorcentaje', data.porcentaje + '%'],
+            ['campContactadosHoy', 'printCampContactados', data.contactadosHoy]
+        ];
+
+        datos.forEach(([idPanel, idImpresion, valor]) => {
+            document.getElementById(idPanel).innerText = valor;
+            document.getElementById(idImpresion).innerText = valor;
+        });
+        document.getElementById('barraAvanceCampana').style.width = Math.min(data.porcentaje, 100) + '%';
+    } catch {
+        mostrarErrorConexion();
     }
-}
-
-function cargarAvancesCampana(mes, anio) {
-    fetch(`?handler=ResumenCampana&mes=${mes}&anio=${anio}`)
-        .then(res => res.json())
-        .then(data => {
-            if (data.redirect) {
-                window.location.href = data.redirect;
-                return;
-            }
-
-            document.getElementById('campTotalClientes').innerText = data.totalClientes;
-            document.getElementById('campEncuestasFin').innerText = data.encuestasFinalizadas;
-            document.getElementById('campSeguimientoPend').innerText = data.seguimientoPendiente;
-            document.getElementById('campEncuestasCurso').innerText = data.encuestasEnCurso;
-            document.getElementById('campPorcentaje').innerText = data.porcentaje + '%';
-            document.getElementById('campContactadosHoy').innerText = data.contactadosHoy;
-            document.getElementById('barraAvanceCampana').style.width = Math.min(data.porcentaje, 100) + '%';
-
-            document.getElementById('printCampTotal').innerText = data.totalClientes;
-            document.getElementById('printCampFin').innerText = data.encuestasFinalizadas;
-            document.getElementById('printCampPend').innerText = data.seguimientoPendiente;
-            document.getElementById('printCampCurso').innerText = data.encuestasEnCurso;
-            document.getElementById('printCampPorcentaje').innerText = data.porcentaje + '%';
-            document.getElementById('printCampContactados').innerText = data.contactadosHoy;
-        })
-        .catch(mostrarErrorConexion);
 }
 
 function aplicarColoresTiposTarea() {
@@ -707,156 +429,107 @@ function aplicarColoresTiposTarea() {
 
     document.querySelectorAll('.badge-tipo-tabla').forEach(badge => {
         const nombre = badge.innerText.trim();
-        let config = coloresFijos[nombre];
+        let color = coloresFijos[nombre];
 
-        if (!config) {
+        if (!color) {
             let suma = 0;
             for (const letra of nombre) suma += letra.charCodeAt(0);
-            config = coloresExtra[suma % coloresExtra.length];
+            color = coloresExtra[suma % coloresExtra.length];
         }
 
         // important para ganarle a .glass-panel span { background-color: transparent !important }
-        badge.style.setProperty('background-color', config.bg, 'important');
-        badge.style.setProperty('border-color', config.border, 'important');
+        badge.style.setProperty('background-color', color.bg, 'important');
+        badge.style.setProperty('border-color', color.border, 'important');
     });
 }
 
+// barra de scroll arriba de la tabla, se mueve junto con la de abajo
 function sincronizarScrollbars() {
-    const tableContainer = document.getElementById('scrollTableContainer');
-    const topContainer = document.getElementById('scrollTopContainer');
-    const topDummy = document.getElementById('scrollTopDummy');
+    const tabla = document.getElementById('scrollTableContainer');
+    const barra = document.getElementById('scrollTopContainer');
 
-    if (!tableContainer || !topContainer || !topDummy) return;
-
-    if (tableContainer.scrollWidth > tableContainer.clientWidth) {
-        topContainer.style.display = 'block';
-        topDummy.style.width = tableContainer.scrollWidth + 'px';
-
-        topContainer.onscroll = function () {
-            tableContainer.scrollLeft = topContainer.scrollLeft;
-        };
-        tableContainer.onscroll = function () {
-            topContainer.scrollLeft = tableContainer.scrollLeft;
-        };
-    } else {
-        topContainer.style.display = 'none';
+    if (tabla.scrollWidth <= tabla.clientWidth) {
+        barra.style.display = 'none';
+        return;
     }
+
+    barra.style.display = 'block';
+    document.getElementById('scrollTopDummy').style.width = tabla.scrollWidth + 'px';
+    barra.onscroll = () => { tabla.scrollLeft = barra.scrollLeft; };
+    tabla.onscroll = () => { barra.scrollLeft = tabla.scrollLeft; };
 }
 
 function abrirVistaPreviaImpresionTareas() {
-    const switchAct = document.getElementById('switchActividadesAdicionales');
-    const txtSoportes = document.getElementById('txtSoportesInternos');
-    const printSoportesContainer = document.getElementById('printSoportesContainer');
-    const printSoportesTexto = document.getElementById('printSoportesTexto');
+    const comentarios = document.getElementById('txtSoportesInternos').value.trim();
+    const verComentarios = document.getElementById('switchActividadesAdicionales').checked && comentarios !== '';
 
-    if (switchAct && switchAct.checked && txtSoportes && txtSoportes.value.trim() !== '') {
-        if (printSoportesTexto) printSoportesTexto.innerText = txtSoportes.value.trim();
-        if (printSoportesContainer) printSoportesContainer.classList.remove('d-none');
-    } else {
-        if (printSoportesContainer) printSoportesContainer.classList.add('d-none');
+    if (verComentarios) document.getElementById('printSoportesTexto').innerText = comentarios;
+    mostrarSi('printSoportesContainer', verComentarios);
+
+    const verCampana = document.getElementById('switchCampanaRenovacion').checked;
+    const textoElegido = id => document.getElementById(id).selectedOptions[0]?.text ?? '';
+
+    if (verCampana) {
+        document.getElementById('printCampanaTitulo').innerText =
+            `Avances Campaña de Renovación - ${textoElegido('ddlMesCampana')} ${textoElegido('ddlAnioCampana')}`;
     }
+    mostrarSi('printCampanaContainer', verCampana);
 
-    const switchCampana = document.getElementById('switchCampanaRenovacion');
-    const printCampanaContainer = document.getElementById('printCampanaContainer');
-    const ddlMes = document.getElementById('ddlMesCampana');
-    const ddlAnio = document.getElementById('ddlAnioCampana');
+    const filas = Array.from(document.querySelectorAll('#tablaTareasOriginal tbody tr.fila-tarea:not(.d-none)'));
+    const estatusDe = fila => fila.querySelector('.ddl-estatus-tabla').value || 'Pendiente';
+    const contar = estatus => filas.filter(fila => estatusDe(fila) === estatus).length;
 
-    if (switchCampana && switchCampana.checked) {
-        const textoMes = ddlMes ? ddlMes.options[ddlMes.selectedIndex].text : '';
-        const textoAnio = ddlAnio ? ddlAnio.options[ddlAnio.selectedIndex].text : '';
-        document.getElementById('printCampanaTitulo').innerText = `Avances Campaña de Renovación - ${textoMes} ${textoAnio}`;
-        if (printCampanaContainer) printCampanaContainer.classList.remove('d-none');
-    } else {
-        if (printCampanaContainer) printCampanaContainer.classList.add('d-none');
-    }
+    document.getElementById('repTotalTareas').innerText = filas.length;
+    document.getElementById('repPendientes').innerText = contar('Pendiente');
+    document.getElementById('repEnCurso').innerText = contar('En Curso');
+    document.getElementById('repResueltas').innerText = contar('Resuelta');
 
-    const tbodyPrint = document.getElementById('tbodyTareasPrint');
-    const filasOriginales = document.querySelectorAll('#tablaTareasOriginal tbody tr.fila-tarea:not(.d-none)');
+    const tbody = document.getElementById('tbodyTareasPrint');
+    tbody.innerHTML = filas.length === 0
+        ? '<tr><td colspan="9" class="rep-sin-tareas">No hay tareas para mostrar en el reporte.</td></tr>'
+        : '';
+    filas.forEach(fila => tbody.appendChild(crearFilaImpresion(fila, estatusDe(fila))));
 
-    // resumen: cuantas tareas de cada estatus se van a imprimir
-    const conteo = { 'Pendiente': 0, 'En Curso': 0, 'Resuelta': 0 };
-    filasOriginales.forEach(tr => {
-        const estatus = tr.querySelector('.ddl-estatus-tabla')?.value || 'Pendiente';
-        if (conteo[estatus] !== undefined) conteo[estatus]++;
+    mostrarModal('modalVistaPreviaReporte');
+}
+
+function crearFilaImpresion(fila, estatus) {
+    const texto = selector => fila.querySelector(selector).innerText.trim() || '-';
+    const observaciones = fila.querySelector('.text-obs');
+    const clasesEstatus = { 'Resuelta': 'badge-print-cerrado', 'En Curso': 'badge-print-encurso' };
+
+    const celdas = [
+        [texto('.text-index'), 'rep-col-num'],
+        [texto('.text-tarea'), 'rep-col-tarea'],
+        [texto('.text-tipo'), ''],
+        [texto('.text-asignado'), ''],
+        [texto('.text-fechasolicitud'), ''],
+        [texto('.text-fechareal'), ''],
+        [fila.querySelector('.text-objetivo').innerText.trim(), 'rep-col-texto'],
+        [observaciones.title || observaciones.innerText.trim(), 'rep-col-texto']
+    ];
+
+    // textContent para que lo que escribe el usuario no se interprete como HTML
+    const tr = document.createElement('tr');
+    celdas.forEach(([contenido, clase]) => {
+        const td = tr.insertCell();
+        td.className = clase;
+        td.textContent = contenido;
     });
 
-    document.getElementById('repTotalTareas').innerText = filasOriginales.length;
-    document.getElementById('repPendientes').innerText = conteo['Pendiente'];
-    document.getElementById('repEnCurso').innerText = conteo['En Curso'];
-    document.getElementById('repResueltas').innerText = conteo['Resuelta'];
+    const badge = document.createElement('span');
+    badge.className = clasesEstatus[estatus] || 'badge-print-pendiente';
+    badge.textContent = estatus;
+    tr.insertCell().appendChild(badge);
 
-    if (tbodyPrint) {
-        tbodyPrint.innerHTML = '';
-
-        if (filasOriginales.length === 0) {
-            tbodyPrint.innerHTML = '<tr><td colspan="9" class="rep-sin-tareas">No hay tareas para mostrar en el reporte.</td></tr>';
-        } else {
-            filasOriginales.forEach(tr => {
-                const index = tr.querySelector('.text-index')?.innerText.trim() || '-';
-                const tarea = tr.querySelector('.text-tarea')?.innerText.trim() || '-';
-                const tipo = tr.querySelector('.text-tipo')?.innerText.trim() || '-';
-                const asignado = tr.querySelector('.text-asignado')?.innerText.trim() || '-';
-                const fechaMax = tr.querySelector('.text-fechasolicitud')?.innerText.trim() || '-';
-                const fechaReal = tr.querySelector('.text-fechareal')?.innerText.trim() || '-';
-
-                const elemObjetivo = tr.querySelector('.text-objetivo');
-                const objetivo = elemObjetivo ? elemObjetivo.innerText.trim() : (tr.getAttribute('data-objetivo') || '-');
-
-                const elemObs = tr.querySelector('.text-obs');
-                const obs = elemObs ? (elemObs.title || elemObs.innerText.trim()) : '-';
-                const selectEst = tr.querySelector('.ddl-estatus-tabla');
-                const estatusText = selectEst ? selectEst.value : 'Pendiente';
-
-                let badgeClass = 'badge-print-pendiente';
-                if (estatusText === 'Resuelta') badgeClass = 'badge-print-cerrado';
-                else if (estatusText === 'En Curso') badgeClass = 'badge-print-encurso';
-
-                // textContent para que lo que escribe el usuario no se interprete como HTML
-                const celdas = [
-                    [index, 'rep-col-num'],
-                    [tarea, 'rep-col-tarea'],
-                    [tipo, ''],
-                    [asignado, ''],
-                    [fechaMax, ''],
-                    [fechaReal, ''],
-                    [objetivo, 'rep-col-texto'],
-                    [obs, 'rep-col-texto']
-                ];
-
-                const newTr = document.createElement('tr');
-                celdas.forEach(([texto, clase]) => {
-                    const td = document.createElement('td');
-                    td.className = clase;
-                    td.textContent = texto;
-                    newTr.appendChild(td);
-                });
-
-                const tdEstatus = document.createElement('td');
-                const badge = document.createElement('span');
-                badge.className = badgeClass;
-                badge.textContent = estatusText;
-                tdEstatus.appendChild(badge);
-                newTr.appendChild(tdEstatus);
-
-                tbodyPrint.appendChild(newTr);
-            });
-        }
-    }
-
-    const modalElem = document.getElementById('modalVistaPreviaReporte');
-    if (modalElem) {
-        const modal = bootstrap.Modal.getInstance(modalElem) || new bootstrap.Modal(modalElem);
-        modal.show();
-    }
+    return tr;
 }
 
 // el PDF lo arma el servidor con lo mismo que se ve en la vista previa
 function descargarPdfTareas() {
     const form = document.getElementById('formPdfTareas');
-    if (!form) return;
-
-    const texto = (id) => document.getElementById(id)?.textContent.trim() || '';
-    const visible = (id) => !document.getElementById(id)?.classList.contains('d-none');
+    const texto = id => document.getElementById(id).textContent.trim();
+    const visible = id => !document.getElementById(id).classList.contains('d-none');
 
     const datos = {
         comentarios: visible('printSoportesContainer') ? texto('printSoportesTexto') : null,
@@ -876,7 +549,7 @@ function descargarPdfTareas() {
         const celdas = tr.querySelectorAll('td');
         if (celdas.length < 9) return; // fila de "No hay tareas"
 
-        const valor = (i) => celdas[i].textContent.trim();
+        const valor = i => celdas[i].textContent.trim();
         datos.tareas.push({
             numero: valor(0),
             tarea: valor(1),
@@ -892,21 +565,4 @@ function descargarPdfTareas() {
 
     form.elements['datos'].value = JSON.stringify(datos);
     form.submit();
-}
-
-function imprimirContenidoLimpioTareas() {
-    const seccion = document.getElementById('seccionImpresion');
-    if (!seccion) {
-        window.print();
-        return;
-    }
-
-    const padreOriginal = seccion.parentNode;
-    document.body.appendChild(seccion);
-
-    imprimirConNombre('ReporteTareasProgramadasGenerales');
-
-    setTimeout(function () {
-        padreOriginal.appendChild(seccion);
-    }, 500);
 }

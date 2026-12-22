@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -6,10 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using SigesTI.Web.Data;
 using SigesTI.Web.Seguridad;
 using SigesTI.Web.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using System.Text.Json;
 
 namespace SigesTI.Web.Pages.Actividades
 {
@@ -31,8 +27,6 @@ namespace SigesTI.Web.Pages.Actividades
         public SelectList SelectPersonal { get; set; } = default!;
 
         public List<int> AniosCampana { get; set; } = new();
-
-        public string RolUsuario { get; set; } = string.Empty;
 
         [BindProperty]
         public TareaInputModel TareaInput { get; set; } = new();
@@ -69,72 +63,31 @@ namespace SigesTI.Web.Pages.Actividades
             public int ContactadosHoy { get; set; }
         }
 
-        private (int? id, string nombre, string rol) ObtenerUsuarioSesion()
+        private JsonResult Error(string mensaje)
         {
-            int? userId = HttpContext.Session.GetInt32("IdUsuario");
-
-            string nombreUsuario = HttpContext.Session.GetString("NombreCompleto")
-                                ?? HttpContext.Session.GetString("NombreUsuario")
-                                ?? string.Empty;
-
-            string rol = HttpContext.Session.GetString("Rol")
-                      ?? HttpContext.Session.GetString("Perfil")
-                      ?? string.Empty;
-
-            RolUsuario = rol;
-
-            return (userId, nombreUsuario, rol);
+            return new JsonResult(new { success = false, message = mensaje });
         }
 
-        public async Task<IActionResult> OnGetAsync()
+        private static bool EsResuelta(string estatus)
         {
-            var (userId, _, _) = ObtenerUsuarioSesion();
-
-            if (!userId.HasValue)
-            {
-                return RedirectToPage("/InicioSesion/Login");
-            }
-
-            await CargarDatosAsync();
-            return Page();
+            return estatus.Equals("Resuelta", StringComparison.OrdinalIgnoreCase);
         }
 
-        private async Task CargarDatosAsync()
+        public async Task OnGetAsync()
         {
             var queryTareas = _context.TareasProgramadas.AsNoTracking().AsQueryable();
 
+            // con una sola fecha se busca ese dia exacto, con las dos todo el rango
             if (FiltroFechaInicio.HasValue || FiltroFechaFin.HasValue)
             {
-                bool soloFechaSolicitud = FiltroFechaInicio.HasValue && !FiltroFechaFin.HasValue;
-                bool soloFechaRealizacion = !FiltroFechaInicio.HasValue && FiltroFechaFin.HasValue;
+                bool porSolicitud = FiltroFechaInicio.HasValue;
+                bool porRealizacion = FiltroFechaFin.HasValue;
+                var inicio = (FiltroFechaInicio ?? FiltroFechaFin)!.Value.Date;
+                var fin = (FiltroFechaFin ?? FiltroFechaInicio)!.Value.Date.AddDays(1).AddTicks(-1);
 
-                if (soloFechaSolicitud)
-                {
-                    // solo fecha de solicitud: ese dia exacto
-                    var diaInicio = FiltroFechaInicio.Value.Date;
-                    var diaFin = diaInicio.AddDays(1).AddTicks(-1);
-
-                    queryTareas = queryTareas.Where(t => t.FechaSolicitud >= diaInicio && t.FechaSolicitud <= diaFin);
-                }
-                else if (soloFechaRealizacion)
-                {
-                    // solo fecha de realizacion: ese dia exacto
-                    var diaInicio = FiltroFechaFin.Value.Date;
-                    var diaFin = diaInicio.AddDays(1).AddTicks(-1);
-
-                    queryTareas = queryTareas.Where(t => t.FechaRealizacion != null && t.FechaRealizacion >= diaInicio && t.FechaRealizacion <= diaFin);
-                }
-                else
-                {
-                    // las dos fechas: rango completo
-                    var inicio = FiltroFechaInicio.Value.Date;
-                    var fin = FiltroFechaFin.Value.Date.AddDays(1).AddTicks(-1);
-
-                    queryTareas = queryTareas.Where(t =>
-                        (t.FechaSolicitud >= inicio && t.FechaSolicitud <= fin) ||
-                        (t.FechaRealizacion != null && t.FechaRealizacion >= inicio && t.FechaRealizacion <= fin)
-                    );
-                }
+                queryTareas = queryTareas.Where(t =>
+                    (porSolicitud && t.FechaSolicitud >= inicio && t.FechaSolicitud <= fin) ||
+                    (porRealizacion && t.FechaRealizacion >= inicio && t.FechaRealizacion <= fin));
             }
 
             ListaTareas = await queryTareas
@@ -161,7 +114,7 @@ namespace SigesTI.Web.Pages.Actividades
 
                     PersonaAsignada = _context.Personal
                         .Where(p => p.Id == t.PersonaAsignadaId)
-                        .Select(p => new SigesTI.Web.Models.Personal { Id = p.Id, Nombre = p.Nombre })
+                        .Select(p => new Models.Personal { Id = p.Id, Nombre = p.Nombre })
                         .FirstOrDefault()
                 })
                 .ToListAsync();
@@ -171,7 +124,7 @@ namespace SigesTI.Web.Pages.Actividades
 
             var personalList = await _context.Personal
                 .AsNoTracking()
-                .Where(p => p.Activo == true)
+                .Where(p => p.Activo)
                 .OrderBy(p => p.Nombre)
                 .Select(p => new { p.Id, p.Nombre })
                 .ToListAsync();
@@ -181,7 +134,7 @@ namespace SigesTI.Web.Pages.Actividades
             // solo el personal de Soporte Tecnico
             var personalSoporte = await _context.Personal
                 .AsNoTracking()
-                .Where(p => p.Activo == true && (p.Area == "Soporte Técnico" || p.Area == "Soporte Tecnico"))
+                .Where(p => p.Activo && (p.Area == "Soporte Técnico" || p.Area == "Soporte Tecnico"))
                 .OrderBy(p => p.Nombre)
                 .Select(p => new { p.Id, p.Nombre })
                 .ToListAsync();
@@ -200,18 +153,6 @@ namespace SigesTI.Web.Pages.Actividades
 
         public async Task<IActionResult> OnPostGuardarTareaAsync()
         {
-            var (usuarioId, usuarioNombre, _) = ObtenerUsuarioSesion();
-
-            if (!usuarioId.HasValue)
-            {
-                return new JsonResult(new
-                {
-                    success = false,
-                    message = "La sesión ha expirado. Por favor, inicia sesión nuevamente.",
-                    redirect = "/InicioSesion/Login"
-                });
-            }
-
             // Id = 0 es nueva, si no es edicion
             var accion = TareaInput.Id == 0 ? Accion.Crear : Accion.Editar;
             if (!await _permisos.PuedeAsync(Modulos.TareasGenerales, accion))
@@ -219,9 +160,10 @@ namespace SigesTI.Web.Pages.Actividades
                 return PermisosFilter.RespuestaSinPermiso(HttpContext);
             }
 
-            if (TareaInput.TipoTareaId == -1 && string.IsNullOrWhiteSpace(TareaInput.NuevoTipo))
+            string nombreTipo = (TareaInput.NuevoTipo ?? "").Trim();
+            if (TareaInput.TipoTareaId == -1 && nombreTipo == "")
             {
-                return new JsonResult(new { success = false, message = "Escribe el nombre del nuevo tipo de tarea." });
+                return Error("Escribe el nombre del nuevo tipo de tarea.");
             }
 
             try
@@ -229,91 +171,56 @@ namespace SigesTI.Web.Pages.Actividades
                 // -1 = tipo nuevo escrito a mano, si ya existe con ese nombre se usa el que hay
                 if (TareaInput.TipoTareaId == -1)
                 {
-                    string nombreTipoLimpio = TareaInput.NuevoTipo.Trim();
-                    var tipoExistente = await _context.TiposTareaProgramada
-                        .FirstOrDefaultAsync(t => t.Nombre.ToLower() == nombreTipoLimpio.ToLower());
+                    var tipo = await _context.TiposTareaProgramada
+                        .FirstOrDefaultAsync(t => t.Nombre.ToLower() == nombreTipo.ToLower());
 
-                    if (tipoExistente != null)
+                    if (tipo == null)
                     {
-                        TareaInput.TipoTareaId = tipoExistente.Id;
-                    }
-                    else
-                    {
-                        var nuevoTipoObj = new TipoTareaProgramada { Nombre = nombreTipoLimpio };
-                        _context.TiposTareaProgramada.Add(nuevoTipoObj);
+                        tipo = new TipoTareaProgramada { Nombre = nombreTipo };
+                        _context.TiposTareaProgramada.Add(tipo);
                         await _context.SaveChangesAsync();
-                        TareaInput.TipoTareaId = nuevoTipoObj.Id;
                     }
+
+                    TareaInput.TipoTareaId = tipo.Id;
                 }
 
-                string estatusFinal = string.IsNullOrWhiteSpace(TareaInput.Estatus) ? "Pendiente" : TareaInput.Estatus;
+                TareaProgramada? tarea;
 
                 if (TareaInput.Id == 0)
                 {
-                    string observacionesIniciales = "";
-                    if (!string.IsNullOrWhiteSpace(TareaInput.NuevoComentario))
+                    tarea = new TareaProgramada
                     {
-                        var fechaHora = DateTime.Now.ToString("dd/MM/yyyy hh:mm:ss tt");
-                        observacionesIniciales = $"Agregado el: {fechaHora} Por: {usuarioNombre}\n\n{TareaInput.NuevoComentario.Trim()}";
-                    }
-
-                    var nueva = new TareaProgramada
-                    {
-                        Tarea = TareaInput.Tarea,
-                        TipoTareaId = TareaInput.TipoTareaId,
-                        PersonaSolicitante = TareaInput.PersonaSolicitante ?? "Sin Especificar",
-                        PersonaAsignadaId = TareaInput.PersonaAsignadaId,
-                        FechaSolicitud = TareaInput.FechaSolicitud.Date,
-                        Objetivo = TareaInput.Objetivo,
-                        Observaciones = observacionesIniciales,
-                        Estatus = estatusFinal,
-                        FechaRealizacion = estatusFinal.Equals("Resuelta", StringComparison.OrdinalIgnoreCase)
-                            ? (TareaInput.FechaRealizacion ?? DateTime.Today)
-                            : null,
+                        Observaciones = "",
                         FechaCreacion = DateTime.Now,
-                        CreadoPorId = usuarioId.Value
+                        CreadoPorId = HttpContext.Session.GetInt32("IdUsuario") ?? 0
                     };
-
-                    _context.TareasProgramadas.Add(nueva);
+                    _context.TareasProgramadas.Add(tarea);
                 }
                 else
                 {
-                    var existente = await _context.TareasProgramadas.FindAsync(TareaInput.Id);
-                    if (existente != null)
+                    tarea = await _context.TareasProgramadas.FindAsync(TareaInput.Id);
+                }
+
+                if (tarea != null)
+                {
+                    tarea.Tarea = TareaInput.Tarea;
+                    tarea.TipoTareaId = TareaInput.TipoTareaId;
+                    tarea.PersonaSolicitante = TareaInput.PersonaSolicitante ?? "Sin Especificar";
+                    tarea.PersonaAsignadaId = TareaInput.PersonaAsignadaId;
+                    tarea.FechaSolicitud = TareaInput.FechaSolicitud.Date;
+                    tarea.Objetivo = TareaInput.Objetivo;
+                    tarea.Estatus = string.IsNullOrWhiteSpace(TareaInput.Estatus) ? "Pendiente" : TareaInput.Estatus;
+
+                    // la fecha de realizacion solo existe si esta Resuelta
+                    tarea.FechaRealizacion = EsResuelta(tarea.Estatus)
+                        ? TareaInput.FechaRealizacion ?? tarea.FechaRealizacion ?? DateTime.Today
+                        : null;
+
+                    // el comentario nuevo va arriba con la fecha y quien lo agrego
+                    if (!string.IsNullOrWhiteSpace(TareaInput.NuevoComentario))
                     {
-                        existente.Tarea = TareaInput.Tarea;
-                        existente.TipoTareaId = TareaInput.TipoTareaId;
-                        existente.PersonaSolicitante = TareaInput.PersonaSolicitante ?? "Sin Especificar";
-                        existente.PersonaAsignadaId = TareaInput.PersonaAsignadaId;
-                        existente.FechaSolicitud = TareaInput.FechaSolicitud.Date;
-                        existente.Objetivo = TareaInput.Objetivo;
-                        existente.Estatus = estatusFinal;
-
-                        // la fecha de realizacion solo existe si esta Resuelta
-                        if (estatusFinal.Equals("Resuelta", StringComparison.OrdinalIgnoreCase))
-                        {
-                            existente.FechaRealizacion = TareaInput.FechaRealizacion ?? existente.FechaRealizacion ?? DateTime.Today;
-                        }
-                        else
-                        {
-                            existente.FechaRealizacion = null;
-                        }
-
-                        // el comentario nuevo va arriba con la fecha y quien lo agrego
-                        if (!string.IsNullOrWhiteSpace(TareaInput.NuevoComentario))
-                        {
-                            var fechaHora = DateTime.Now.ToString("dd/MM/yyyy hh:mm:ss tt");
-                            string bloqueComentario = $"Agregado el: {fechaHora} Por: {usuarioNombre}\n\n{TareaInput.NuevoComentario.Trim()}";
-
-                            if (string.IsNullOrWhiteSpace(existente.Observaciones))
-                            {
-                                existente.Observaciones = bloqueComentario;
-                            }
-                            else
-                            {
-                                existente.Observaciones = bloqueComentario + "\n\n" + existente.Observaciones;
-                            }
-                        }
+                        string usuario = HttpContext.Session.GetString("NombreCompleto") ?? "";
+                        tarea.Observaciones = Solicitud.AgregarComentario(tarea.Observaciones, usuario, TareaInput.NuevoComentario);
                     }
                 }
 
@@ -322,19 +229,12 @@ namespace SigesTI.Web.Pages.Actividades
             }
             catch (Exception ex)
             {
-                string mensajeError = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
-                return new JsonResult(new { success = false, message = $"Error al guardar: {mensajeError}" });
+                return Error($"Error al guardar: {(ex.InnerException ?? ex).Message}");
             }
         }
 
         public async Task<IActionResult> OnGetObtenerTareaAsync(int id)
         {
-            var (usuarioId, _, _) = ObtenerUsuarioSesion();
-            if (!usuarioId.HasValue)
-            {
-                return new JsonResult(new { success = false, redirect = "/InicioSesion/Login" });
-            }
-
             var tarea = await _context.TareasProgramadas.FindAsync(id);
             if (tarea == null) return NotFound();
 
@@ -353,7 +253,7 @@ namespace SigesTI.Web.Pages.Actividades
                 personaSolicitante = tarea.PersonaSolicitante,
                 personaAsignadaId = tarea.PersonaAsignadaId,
                 fechaSolicitud = tarea.FechaSolicitud.ToString("yyyy-MM-dd"),
-                fechaRealizacion = tarea.FechaRealizacion.HasValue ? tarea.FechaRealizacion.Value.ToString("yyyy-MM-dd") : "",
+                fechaRealizacion = tarea.FechaRealizacion?.ToString("yyyy-MM-dd") ?? "",
                 objetivo = tarea.Objetivo,
                 observaciones = tarea.Observaciones,
                 estatus = tarea.Estatus ?? "Pendiente"
@@ -363,12 +263,6 @@ namespace SigesTI.Web.Pages.Actividades
         [Permiso(Accion.Editar)]
         public async Task<IActionResult> OnPostCambiarEstatusAsync(int id, string nuevoEstatus)
         {
-            var (usuarioId, _, _) = ObtenerUsuarioSesion();
-            if (!usuarioId.HasValue)
-            {
-                return new JsonResult(new { success = false, message = "Sesión expirada.", redirect = "/InicioSesion/Login" });
-            }
-
             try
             {
                 var tarea = await _context.TareasProgramadas.FindAsync(id);
@@ -377,14 +271,7 @@ namespace SigesTI.Web.Pages.Actividades
                 string estatusAnterior = string.IsNullOrWhiteSpace(tarea.Estatus) ? "Pendiente" : tarea.Estatus;
                 tarea.Estatus = nuevoEstatus;
 
-                if (nuevoEstatus.Equals("Resuelta", StringComparison.OrdinalIgnoreCase))
-                {
-                    tarea.FechaRealizacion = DateTime.Today;
-                }
-                else
-                {
-                    tarea.FechaRealizacion = null;
-                }
+                tarea.FechaRealizacion = EsResuelta(nuevoEstatus) ? DateTime.Today : null;
 
                 await _context.SaveChangesAsync();
 
@@ -392,36 +279,30 @@ namespace SigesTI.Web.Pages.Actividades
                 {
                     success = true,
                     message = $"Se cambió el estatus de \"{estatusAnterior}\" a \"{nuevoEstatus}\" de manera correcta",
-                    estatusAnterior = estatusAnterior,
-                    nuevoEstatus = nuevoEstatus,
+                    estatusAnterior,
+                    nuevoEstatus,
                     fechaRealizacion = tarea.FechaRealizacion?.ToString("dd/MM/yyyy") ?? "-",
                     fechaRealizacionIso = tarea.FechaRealizacion?.ToString("yyyy-MM-dd") ?? ""
                 });
             }
             catch (Exception ex)
             {
-                return new JsonResult(new { success = false, message = $"Error al actualizar el estatus: {ex.Message}" });
+                return Error($"Error al actualizar el estatus: {ex.Message}");
             }
         }
 
         [Permiso(Accion.Eliminar)]
         public async Task<IActionResult> OnPostEliminarTareaAsync(int id)
         {
-            var (usuarioId, _, rol) = ObtenerUsuarioSesion();
-            if (!usuarioId.HasValue)
-            {
-                return new JsonResult(new { success = false, message = "Sesión expirada.", redirect = "/InicioSesion/Login" });
-            }
-
             try
             {
                 var tarea = await _context.TareasProgramadas.FindAsync(id);
                 if (tarea == null) return NotFound();
 
                 // una tarea resuelta solo la puede borrar un Admin
-                if (tarea.Estatus == "Resuelta" && rol != Roles.Admin)
+                if (tarea.Estatus == "Resuelta" && !_permisos.EsAdmin)
                 {
-                    return new JsonResult(new { success = false, message = "No tienes permisos para eliminar tareas marcadas como resueltas." });
+                    return Error("No tienes permisos para eliminar tareas marcadas como resueltas.");
                 }
 
                 _context.TareasProgramadas.Remove(tarea);
@@ -431,7 +312,7 @@ namespace SigesTI.Web.Pages.Actividades
             }
             catch (Exception ex)
             {
-                return new JsonResult(new { success = false, message = $"Error al eliminar: {ex.Message}" });
+                return Error($"Error al eliminar: {ex.Message}");
             }
         }
 
@@ -439,8 +320,8 @@ namespace SigesTI.Web.Pages.Actividades
         [Permiso(Accion.Exportar)]
         public IActionResult OnPostPdf(string datos)
         {
-            var opciones = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-            var reporte = System.Text.Json.JsonSerializer.Deserialize<TareasProgramadasPdf.DatosReporte>(datos ?? "{}", opciones)
+            var opciones = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+            var reporte = JsonSerializer.Deserialize<TareasProgramadasPdf.DatosReporte>(datos ?? "{}", opciones)
                           ?? new TareasProgramadasPdf.DatosReporte();
 
             byte[] pdf = TareasProgramadasPdf.Generar(reporte, DateTime.Now);
@@ -450,12 +331,6 @@ namespace SigesTI.Web.Pages.Actividades
 
         public async Task<IActionResult> OnGetResumenCampanaAsync(int mes, int anio)
         {
-            var (usuarioId, _, _) = ObtenerUsuarioSesion();
-            if (!usuarioId.HasValue)
-            {
-                return new JsonResult(new { redirect = "/InicioSesion/Login" });
-            }
-
             var resumen = new CampanaResumenDTO();
 
             var campana = await _context.CampanaRenovacion
@@ -469,13 +344,16 @@ namespace SigesTI.Web.Pages.Actividades
                     .Where(d => d.CampanaId == campana.Id)
                     .ToListAsync();
 
+                int Contar(string estatus) =>
+                    detalles.Count(d => (d.Estatus ?? "").Trim().Equals(estatus, StringComparison.OrdinalIgnoreCase));
+
                 resumen.TotalClientes = detalles.Count;
-                resumen.EncuestasFinalizadas = detalles.Count(d => (d.Estatus ?? "").Trim().Equals("Cerrado", StringComparison.OrdinalIgnoreCase));
-                resumen.EncuestasEnCurso = detalles.Count(d => (d.Estatus ?? "").Trim().Equals("En curso", StringComparison.OrdinalIgnoreCase));
-                resumen.SeguimientoPendiente = detalles.Count(d => (d.Estatus ?? "").Trim().Equals("Pendiente", StringComparison.OrdinalIgnoreCase));
+                resumen.EncuestasFinalizadas = Contar("Cerrado");
+                resumen.EncuestasEnCurso = Contar("En curso");
+                resumen.SeguimientoPendiente = Contar("Pendiente");
 
                 resumen.Porcentaje = resumen.TotalClientes > 0
-                    ? (int)Math.Round(((double)resumen.EncuestasFinalizadas / resumen.TotalClientes) * 100)
+                    ? (int)Math.Round((double)resumen.EncuestasFinalizadas / resumen.TotalClientes * 100)
                     : 0;
 
                 string fechaHoy = DateTime.Now.ToString("dd/MM/yyyy");

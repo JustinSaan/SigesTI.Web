@@ -7,10 +7,8 @@ using SigesTI.Web.Seguridad;
 
 namespace SigesTI.Web.Pages
 {
-    /*
-     * Datos de la campana de notificaciones del layout.
-     * No lleva [Modulo]: cualquier usuario con sesión ve sus propias notificaciones.
-     */
+    // Datos de la campana de notificaciones del layout.
+    // No lleva [Modulo]: cualquier usuario con sesión ve sus propias notificaciones.
     public class NotificacionesModel : PageModel
     {
         private readonly ApplicationDbContext _context;
@@ -95,7 +93,7 @@ namespace SigesTI.Web.Pages
 
             if (sol == null || !await PuedeVerAsync(id))
             {
-                return new JsonResult(new { success = false, message = "No tienes acceso a este requerimiento." });
+                return Error("No tienes acceso a este requerimiento.");
             }
 
             return new JsonResult(new
@@ -129,7 +127,7 @@ namespace SigesTI.Web.Pages
             string? firma = FirmaSvg.Crear(trazos);
             if (firma == null)
             {
-                return new JsonResult(new { success = false, message = "Firma dentro del recuadro." });
+                return Error("Firma dentro del recuadro.");
             }
 
             var sol = _context.Solicitudes
@@ -138,13 +136,13 @@ namespace SigesTI.Web.Pages
 
             if (sol == null)
             {
-                return new JsonResult(new { success = false, message = "La solicitud ya no existe." });
+                return Error("La solicitud ya no existe.");
             }
 
             string? motivo = MotivoSinFirma(sol);
             if (motivo != null)
             {
-                return new JsonResult(new { success = false, message = motivo });
+                return Error(motivo);
             }
 
             switch (_notificaciones.FirmaPendiente(sol, IdUsuarioActual))
@@ -168,7 +166,7 @@ namespace SigesTI.Web.Pages
 
             if (sol == null)
             {
-                return new JsonResult(new { success = false, message = "La solicitud ya no existe." });
+                return Error("La solicitud ya no existe.");
             }
 
             if (!_notificaciones.PuedeAutorizar(sol, IdUsuarioActual))
@@ -177,12 +175,12 @@ namespace SigesTI.Web.Pages
                     ? $"Solo {sol.AutorizaAdmin} puede autorizar este requerimiento."
                     : "Este requerimiento ya fue autorizado.";
 
-                return new JsonResult(new { success = false, message = motivo });
+                return Error(motivo);
             }
 
             if (sol.FirmaAutoriza == null)
             {
-                return new JsonResult(new { success = false, message = "Firma el requerimiento antes de autorizarlo." });
+                return Error("Firma el requerimiento antes de autorizarlo.");
             }
 
             string usuario = HttpContext.Session.GetString("NombreCompleto") ?? sol.AutorizaAdmin ?? "Sistema";
@@ -197,6 +195,11 @@ namespace SigesTI.Web.Pages
             _context.SaveChanges();
 
             return new JsonResult(new { success = true, folio = sol.IdSolicitud.ToString("D4") });
+        }
+
+        private JsonResult Error(string mensaje)
+        {
+            return new JsonResult(new { success = false, message = mensaje });
         }
 
         private Task<bool> PuedeVerAsync(int idSolicitud)

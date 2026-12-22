@@ -76,38 +76,16 @@ namespace SigesTI.Web.Pages.Solicitudes
 
         private void CargarListadosYCombos()
         {
-            ListaAreas = new List<SelectListItem>
-            {
-                new SelectListItem { Value = "Ventas", Text = "Ventas" },
-                new SelectListItem { Value = "Administración", Text = "Administración" },
-                new SelectListItem { Value = "Soporte Técnico", Text = "Soporte Técnico" },
-                new SelectListItem { Value = "Consultoría", Text = "Consultoría" },
-                new SelectListItem { Value = "Cobranza", Text = "Cobranza" }
-            };
-
             // los eliminados siguen en el filtro si tienen solicitudes
             ListaPersonalFiltro = _context.Personal
                 .Where(p => !p.Eliminado || _context.Solicitudes.Any(s => s.IdPersonal == p.Id))
                 .Select(p => new SelectListItem { Value = p.Id.ToString(), Text = p.Eliminado ? p.Nombre + " (eliminado)" : p.Nombre })
                 .ToList();
 
-            SoporteOptions = _context.Personal
-                .Where(p => !p.Eliminado && (p.Area == "Soporte Técnico" || p.Area == "Soporte" || p.Area == "Sistemas"))
-                .Select(p => new SelectListItem { Value = p.Nombre, Text = p.Nombre })
-                .ToList();
-
-            // solo las personas marcadas como "Puede autorizar" en Personal
-            AdminOptions = _context.Personal
-                .Where(p => p.PuedeAutorizar && p.Activo)
-                .OrderBy(p => p.Nombre)
-                .Select(p => new SelectListItem { Value = p.Nombre, Text = p.Nombre })
-                .ToList();
-
-            SistemasRequerimientos = _context.SistemasTicket
-                .Where(s => s.Activo && s.EnRequerimientos)
-                .OrderBy(s => s.Orden).ThenBy(s => s.Nombre)
-                .Select(s => s.Nombre)
-                .ToList();
+            ListaAreas = OpcionesSolicitud.Areas();
+            SoporteOptions = OpcionesSolicitud.Soporte(_context);
+            AdminOptions = OpcionesSolicitud.Autorizadores(_context);
+            SistemasRequerimientos = OpcionesSolicitud.Sistemas(_context);
         }
 
         public async Task<JsonResult> OnGetDetalleSolicitudAsync(int id)
@@ -118,16 +96,11 @@ namespace SigesTI.Web.Pages.Solicitudes
 
             if (sol == null) return new JsonResult(null);
 
-            // las fechas viejas guardadas como 1900 no cuentan como entrega
-            bool tieneEntrega = sol.Estatus == EstatusSolicitud.Resuelto
-                                && sol.FechaEntrega.HasValue
-                                && sol.FechaEntrega.Value.Year > 1901;
-
             return new JsonResult(new
             {
                 idSolicitud = sol.IdSolicitud,
                 fechaIngreso = sol.FechaIngreso.ToString("yyyy-MM-dd"),
-                fechaEntrega = tieneEntrega ? sol.FechaEntrega!.Value.ToString("yyyy-MM-dd") : "",
+                fechaEntrega = sol.TieneEntrega ? sol.FechaEntrega!.Value.ToString("yyyy-MM-dd") : "",
                 estatus = sol.Estatus,
                 area = sol.Personal?.Area ?? "",
                 idPersonal = sol.IdPersonal,

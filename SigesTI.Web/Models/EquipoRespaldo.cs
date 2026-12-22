@@ -9,7 +9,7 @@ namespace SigesTI.Web.Models
         public int Id { get; set; }
 
         [StringLength(100)]
-        public string? Area { get; set; } // Propiedad agregada
+        public string? Area { get; set; }
 
         public int? PersonalId { get; set; }
 
@@ -48,11 +48,8 @@ namespace SigesTI.Web.Models
         [NotMapped]
         public string NombreArea => !string.IsNullOrEmpty(Area) ? Area : (Personal?.Area ?? "Sin Área / General");
 
-        /*
-         * Asigna el equipo a otra persona a partir de una fecha.
-         * Los respaldos anteriores a esa fecha se quedan con el nombre de quien lo tenía.
-         * Necesita Personal y Programaciones cargados.
-         */
+        // los respaldos anteriores a "desde" se quedan con el nombre de quien tenia el equipo.
+        // necesita Personal y Programaciones cargados
         public void CambiarEjecutivo(int? personalId, string? ejecutivoManual, DateTime desde)
         {
             if (personalId == PersonalId && (ejecutivoManual ?? "") == (EjecutivoManual ?? "")) return;
@@ -73,6 +70,63 @@ namespace SigesTI.Web.Models
 
             PersonalId = personalId;
             EjecutivoManual = ejecutivoManual;
+        }
+    }
+
+    public class ProgramacionRespaldo
+    {
+        [Key]
+        public int Id { get; set; }
+
+        public int EquipoRespaldoId { get; set; }
+
+        [ForeignKey("EquipoRespaldoId")]
+        public virtual EquipoRespaldo? EquipoRespaldo { get; set; }
+
+        [Required]
+        [DataType(DataType.Date)]
+        public DateTime FechaProgramada { get; set; }
+
+        [Required]
+        [StringLength(20)]
+        public string Estado { get; set; } = "Pendiente"; // Pendiente, Realizado, En Curso
+
+        [StringLength(500)]
+        public string? Observaciones { get; set; }
+
+        public DateTime? FechaCompletado { get; set; }
+
+        // Quién tenía el equipo cuando tocó este respaldo; vacío = quien lo tiene ahora.
+        // Se llenan al cambiar de ejecutivo (EquipoRespaldo.CambiarEjecutivo)
+        public int? PersonalHistoricoId { get; set; }
+
+        [StringLength(255)]
+        public string? EjecutivoHistorico { get; set; }
+
+        [StringLength(100)]
+        public string? AreaHistorica { get; set; }
+
+        public bool EsAnteriorA(DateTime desde)
+        {
+            var fecha = FechaProgramada.Date;
+
+            if (Estado == "Realizado")
+            {
+                // uno adelantado cuenta desde el día en que se hizo
+                if (FechaCompletado.HasValue && FechaCompletado.Value.Date < fecha) fecha = FechaCompletado.Value.Date;
+
+                // el que ya se hizo hoy es de quien tenía el equipo
+                if (fecha == desde.Date && fecha == DateTime.Today) return true;
+            }
+
+            return fecha < desde.Date;
+        }
+
+        public void QuitarHistorico()
+        {
+            PersonalHistoricoId = null;
+            EjecutivoHistorico = null;
+            AreaHistorica = null;
         }
     }
 }

@@ -9,7 +9,7 @@
     var cultura = new CultureInfo("es-MX");
     var sol = Model.Solicitud;
     string folio = Model.Folio;
-    bool tieneEntrega = Model.TieneEntrega;
+    bool tieneEntrega = Model.Solicitud.TieneEntrega;
     var sistemas = Model.Sistemas;
     bool hayConfiguraciones = Model.HayConfiguraciones;
 }

@@ -169,7 +169,7 @@ namespace SigesTI.Web.Pages.Cuenta
                 .PaddingBottom(4.5f).PaddingHorizontal(7.5f)
                 .Text(texto =>
                 {
-                    texto.Span(ReporteBitacoraModel.TituloDia(fecha)).ExtraBold().FontColor(AzulOscuro);
+                    texto.Span(EncabezadoPdf.TituloDia(fecha)).ExtraBold().FontColor(AzulOscuro);
                     texto.Span($"   {cantidad} {(cantidad == 1 ? "movimiento" : "movimientos")}")
                         .FontSize(7.5f).SemiBold().FontColor(TextoTenue);
                 });

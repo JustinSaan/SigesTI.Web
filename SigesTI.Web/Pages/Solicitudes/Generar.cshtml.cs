@@ -40,38 +40,10 @@ namespace SigesTI.Web.Pages.Solicitudes
 
         public void OnGet()
         {
-            SistemasRequerimientos = _context.SistemasTicket
-                .Where(s => s.Activo && s.EnRequerimientos)
-                .OrderBy(s => s.Orden).ThenBy(s => s.Nombre)
-                .Select(s => s.Nombre)
-                .ToList();
-
-            AreasOptions = new List<SelectListItem>
-            {
-                new SelectListItem { Value = "Ventas", Text = "Ventas" },
-                new SelectListItem { Value = "Administración", Text = "Administración" },
-                new SelectListItem { Value = "Soporte Técnico", Text = "Soporte Técnico" },
-                new SelectListItem { Value = "Consultoría", Text = "Consultoría" },
-                new SelectListItem { Value = "Cobranza", Text = "Cobranza" }
-            };
-
-            SoporteOptions = _context.Personal
-                .Where(p => !p.Eliminado && (p.Area == "Soporte Técnico" || p.Area == "Soporte" || p.Area == "Sistemas"))
-                .Select(p => new SelectListItem
-                {
-                    Value = p.Nombre,
-                    Text = p.Nombre
-                }).ToList();
-
-            // solo las personas marcadas como "Puede autorizar" en Personal
-            AdminOptions = _context.Personal
-                .Where(p => p.PuedeAutorizar && p.Activo)
-                .OrderBy(p => p.Nombre)
-                .Select(p => new SelectListItem
-                {
-                    Value = p.Nombre,
-                    Text = p.Nombre
-                }).ToList();
+            AreasOptions = OpcionesSolicitud.Areas();
+            SoporteOptions = OpcionesSolicitud.Soporte(_context);
+            AdminOptions = OpcionesSolicitud.Autorizadores(_context);
+            SistemasRequerimientos = OpcionesSolicitud.Sistemas(_context);
         }
 
         // responde JSON para mostrar el resultado con SweetAlert
@@ -157,6 +129,43 @@ namespace SigesTI.Web.Pages.Solicitudes
                 }).ToList();
 
             return new JsonResult(listaPersonal);
+        }
+    }
+
+    // opciones de los combos, las usan Generar y Consultar
+    public static class OpcionesSolicitud
+    {
+        public static List<SelectListItem> Areas()
+        {
+            string[] areas = { "Ventas", "Administración", "Soporte Técnico", "Consultoría", "Cobranza" };
+            return areas.Select(a => new SelectListItem { Value = a, Text = a }).ToList();
+        }
+
+        public static List<SelectListItem> Soporte(ApplicationDbContext context)
+        {
+            return context.Personal
+                .Where(p => !p.Eliminado && (p.Area == "Soporte Técnico" || p.Area == "Soporte" || p.Area == "Sistemas"))
+                .Select(p => new SelectListItem { Value = p.Nombre, Text = p.Nombre })
+                .ToList();
+        }
+
+        // solo las personas marcadas como "Puede autorizar" en Personal
+        public static List<SelectListItem> Autorizadores(ApplicationDbContext context)
+        {
+            return context.Personal
+                .Where(p => p.PuedeAutorizar && p.Activo)
+                .OrderBy(p => p.Nombre)
+                .Select(p => new SelectListItem { Value = p.Nombre, Text = p.Nombre })
+                .ToList();
+        }
+
+        public static List<string> Sistemas(ApplicationDbContext context)
+        {
+            return context.SistemasTicket
+                .Where(s => s.Activo && s.EnRequerimientos)
+                .OrderBy(s => s.Orden).ThenBy(s => s.Nombre)
+                .Select(s => s.Nombre)
+                .ToList();
         }
     }
 }

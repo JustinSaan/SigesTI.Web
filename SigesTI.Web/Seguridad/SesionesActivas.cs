@@ -2,13 +2,11 @@ using System.Collections.Concurrent;
 
 namespace SigesTI.Web.Seguridad
 {
-    /*
-     * Lleva en memoria qué sesión tiene abierta cada usuario, para no dejarlo
-     * entrar desde otro equipo mientras siga activa.
-     * Una sesión cuenta como activa si tuvo movimiento dentro del tiempo de
-     * inactividad (Sesion:MinutosInactividad en appsettings.json).
-     * Si ese valor no existe o es 0, las sesiones no se cierran por inactividad.
-     */
+    // Lleva en memoria qué sesión tiene abierta cada usuario, para no dejarlo
+    // entrar desde otro equipo mientras siga activa.
+    // Una sesión cuenta como activa si tuvo movimiento dentro del tiempo de
+    // inactividad (Sesion:MinutosInactividad en appsettings.json).
+    // Si ese valor no existe o es 0, las sesiones no se cierran por inactividad.
     public class SesionesActivas
     {
         private record Sesion(string IdSesion, DateTime UltimaActividad);

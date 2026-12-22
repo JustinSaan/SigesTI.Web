@@ -3,12 +3,17 @@ using QuestPDF.Infrastructure;
 
 namespace SigesTI.Web.Pages.Shared
 {
-    /*
-     * Encabezado y pie de todos los reportes PDF.
-     * Mismo diseño que el reporte de Tareas Programadas Generales (css/Reportes/reporte-encabezado.css).
-     */
+    // Encabezado y pie de todos los reportes PDF.
+    // Mismo diseño que el reporte de Tareas Programadas Generales (css/Reportes/reporte-encabezado.css).
     public static class EncabezadoPdf
     {
+        // "Lunes, 26 de octubre de 2026", para los reportes agrupados por dia
+        public static string TituloDia(DateTime fecha)
+        {
+            string texto = fecha.ToString("dddd, d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-MX"));
+            return char.ToUpper(texto[0]) + texto[1..];
+        }
+
         // Área y título a la izquierda, fecha del reporte en un recuadro a la derecha
         public static void Encabezado(IContainer contenedor, string titulo, DateTime fecha)
         {

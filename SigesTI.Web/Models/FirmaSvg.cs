@@ -3,11 +3,8 @@ using System.Text;
 
 namespace SigesTI.Web.Models
 {
-    /*
-     * Firma vectorial: el navegador manda los trazos del recuadro de 600x240
-     * como "x,y x,y;x,y x,y" (cada ";" separa un trazo) y aquí se arma el SVG.
-     * Se arma solo con números, así que no se le puede meter código.
-     */
+    // firma vectorial: el navegador manda los trazos del recuadro de 600x240 como "x,y x,y;x,y x,y"
+    // (cada ";" separa un trazo). Se arma solo con numeros, asi que no se le puede meter codigo
     public static class FirmaSvg
     {
         private const double Ancho = 600, Alto = 240, Margen = 6;

@@ -4,11 +4,9 @@ using SigesTI.Web.Models;
 
 namespace SigesTI.Web.Seguridad
 {
-    /*
-     * Revisa cada hora las solicitudes "Por autorizar". Si al administrador no se le ha avisado
-     * en las últimas 24 horas (ni la solicitud original ni un recordatorio), le manda un recordatorio.
-     * Corre en segundo plano mientras la aplicación está encendida (se registra en Program.cs).
-     */
+    // Revisa cada hora las solicitudes "Por autorizar". Si al administrador no se le ha avisado
+    // en las últimas 24 horas (ni la solicitud original ni un recordatorio), le manda un recordatorio.
+    // Corre en segundo plano mientras la aplicación está encendida (se registra en Program.cs).
     public class RecordatoriosAutorizacion : BackgroundService
     {
         private static readonly TimeSpan CadaCuanto = TimeSpan.FromHours(1);

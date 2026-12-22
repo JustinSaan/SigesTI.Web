@@ -94,14 +94,7 @@
         color: #f8fafc !important;
         border: 1px solid #94a3b8 !important;
     }
-    html[data-tema="claro"] .actividades-container .text-highlight,
-    html[data-tema="claro"] .tabla-sigest .ticket-number,
-    html[data-tema="claro"] .tabla-sigest .badge-escalado {
-        color: #0369a1 !important;
-        background-color: rgba(56, 189, 248, 0.15) !important;
-        border: 1px solid rgba(56, 189, 248, 0.35) !important;
-        box-shadow: inset 0 1px 2px rgba(15, 23, 41, 0.06) !important;
-    }
+
     html[data-tema="claro"] .actividades-container .badge[class*="badge-sistema-"],
     html[data-tema="claro"] .modal-content .badge[class*="badge-sistema-"],
     html[data-tema="claro"] select.form-select[class*="badge-sistema-"] {
@@ -215,9 +208,7 @@
         background: rgba(56, 189, 248, 0.1);
         border: 1px solid rgba(56, 189, 248, 0.3);
     }
-    html[data-tema="claro"] .tabla-sigest.tabla-detalle tbody td.col-corta {
-        color: #435a74 !important;
-    }
+
     html[data-tema="claro"] .clave-cliente {
         color: #0369a1;
     }
@@ -664,47 +655,6 @@
         border-top: 1px solid #e2e8f0 !important;
         border-right: 1px solid #e2e8f0 !important;
         border-bottom: 1px solid #e2e8f0 !important;
-    }
-    html[data-tema="claro"] .btn-anadir-fecha-sigest {
-        color: #0369a1 !important;
-        background: rgba(56, 189, 248, 0.1) !important;
-        border: 1px solid rgba(56, 189, 248, 0.4) !important;
-    }
-    html[data-tema="claro"] .btn-anadir-fecha-sigest:hover {
-        color: #0f608a !important;
-        background: #dbeffa !important;
-        border-color: #38bdf8 !important;
-        box-shadow: 0 4px 12px rgba(56, 189, 248, 0.18) !important;
-    }
-    html[data-tema="claro"] .btn-guardar-edicion-sigest {
-        color: #ffffff !important;
-        background: linear-gradient(135deg, #b45309, #78350f) !important;
-        border: 1px solid #d97706 !important;
-        box-shadow: 0 4px 12px rgba(180, 83, 9, 0.18) !important;
-    }
-    html[data-tema="claro"] .btn-guardar-edicion-sigest:hover {
-        background: linear-gradient(135deg, #d97706, #b45309) !important;
-        box-shadow: 0 6px 16px rgba(217, 119, 6, 0.24) !important;
-        color: #ffffff !important;
-    }
-    html[data-tema="claro"] .btn-guardar-estatus-sigest {
-        color: #0f172a !important;
-        background: linear-gradient(135deg, #dbfaf1, #dbfaf2) !important;
-        border: 1px solid #059669 !important;
-        box-shadow: 0 4px 12px rgba(15, 23, 41, 0.09) !important;
-    }
-    html[data-tema="claro"] .btn-guardar-estatus-sigest:hover {
-        background: linear-gradient(135deg, #dbfaf0, #dbfaf1) !important;
-        box-shadow: 0 6px 16px rgba(5, 150, 105, 0.24) !important;
-    }
-    html[data-tema="claro"] .btn-actualizar-fecha-sigest {
-        color: #0f172a !important;
-        background: linear-gradient(135deg, #dbeffa, #dbeffa) !important;
-        border: 1px solid #0284c7 !important;
-    }
-    html[data-tema="claro"] .btn-actualizar-fecha-sigest:hover {
-        background: linear-gradient(135deg, #0284c7, #0369a1) !important;
-        color: #ffffff !important;
     }
 
 }

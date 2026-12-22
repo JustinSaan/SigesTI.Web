@@ -13,10 +13,7 @@ namespace SigesTI.Web.Seguridad
         private readonly IMemoryCache _cache;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public PermisosService(
-            ApplicationDbContext context,
-            IMemoryCache cache,
-            IHttpContextAccessor httpContextAccessor)
+        public PermisosService(ApplicationDbContext context, IMemoryCache cache, IHttpContextAccessor httpContextAccessor)
         {
             _context = context;
             _cache = cache;
@@ -35,30 +32,10 @@ namespace SigesTI.Web.Seguridad
 
         public async Task<bool> PuedeAsync(string rol, string modulo, Accion accion)
         {
-            if (rol == Roles.Admin)
-            {
-                return true;
-            }
+            if (rol == Roles.Admin) return true;
 
             var permisos = await ObtenerPermisosAsync();
-
-            var permiso = permisos.FirstOrDefault(p =>
-                p.Rol == rol && p.Modulo == modulo);
-
-            if (permiso == null)
-            {
-                return false;
-            }
-
-            return accion switch
-            {
-                Accion.Ver => permiso.PuedeVer,
-                Accion.Crear => permiso.PuedeCrear,
-                Accion.Editar => permiso.PuedeEditar,
-                Accion.Eliminar => permiso.PuedeEliminar,
-                Accion.Exportar => permiso.PuedeExportar,
-                _ => false
-            };
+            return permisos.Any(p => p.Rol == rol && p.Modulo == modulo && p.Permite(accion));
         }
 
         // Los permisos se guardan en memoria para no consultar la base en cada página
@@ -76,7 +53,6 @@ namespace SigesTI.Web.Seguridad
             return permisos ?? new List<PermisoRol>();
         }
 
-        // Reemplaza todos los permisos guardados por los nuevos
         public async Task GuardarPermisosAsync(List<PermisoRol> nuevosPermisos)
         {
             var actuales = await _context.PermisosRol.ToListAsync();

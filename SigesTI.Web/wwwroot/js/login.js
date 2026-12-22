@@ -1,506 +1,142 @@
-﻿"use strict";
-
-/* ==========================================================================
-   LOGIN - SIGESTI
-   ========================================================================== */
+"use strict";
 
 document.addEventListener("DOMContentLoaded", function () {
-
-    const password =
-        document.getElementById("password");
-
-    const btnMostrarPassword =
-        document.getElementById("btnMostrarPassword");
-
-    const avisoMayusculas =
-        document.getElementById("avisoMayusculas");
-
-    const formLogin =
-        document.getElementById("formLogin");
-
-    const btnIniciarSesion =
-        document.getElementById("btnIniciarSesion");
-
-    const formCambiarPassword =
-        document.getElementById("formCambiarPassword");
-
-    const passwordNueva =
-        document.getElementById("passwordNueva");
-
-    const confirmarPassword =
-        document.getElementById("confirmarPassword");
-
-    const errorCoincidencia =
-        document.getElementById("errorCoincidencia");
-
-    const btnCambiarPassword =
-        document.getElementById("btnCambiarPassword");
-
-    const passwordCambiada =
-        document.getElementById("passwordCambiada");
-
-
-    /* ======================================================================
-       MOSTRAR CONTRASEÑA DEL LOGIN
-       ====================================================================== */
-
-    if (password && btnMostrarPassword) {
-
-        btnMostrarPassword.addEventListener(
-            "click",
-            function () {
-
-                cambiarVisibilidadPassword(
-                    password,
-                    btnMostrarPassword
-                );
-            }
-        );
-    }
-
-
-    /* ======================================================================
-       DETECTAR BLOQ MAYÚS
-       ====================================================================== */
-
-    if (password && avisoMayusculas) {
-
-        password.addEventListener(
-            "keydown",
-            function (evento) {
-
-                actualizarAvisoMayusculas(
-                    evento,
-                    avisoMayusculas
-                );
-            }
-        );
-
-        password.addEventListener(
-            "keyup",
-            function (evento) {
-
-                actualizarAvisoMayusculas(
-                    evento,
-                    avisoMayusculas
-                );
-            }
-        );
-
-        password.addEventListener(
-            "blur",
-            function () {
-
-                avisoMayusculas.classList.remove(
-                    "activo"
-                );
-            }
-        );
-    }
-
-
-    /* ======================================================================
-       MOSTRAR CONTRASEÑAS DEL MODAL
-       ====================================================================== */
-
-    const botonesPasswordModal =
-        document.querySelectorAll(
-            ".btn-mostrar-modal"
-        );
-
-    botonesPasswordModal.forEach(
-        function (boton) {
-
-            boton.addEventListener(
-                "click",
-                function () {
-
-                    const idInput =
-                        boton.dataset.input;
-
-                    const input =
-                        document.getElementById(idInput);
-
-                    if (!input) {
-                        return;
-                    }
-
-                    cambiarVisibilidadPassword(
-                        input,
-                        boton
-                    );
-                }
-            );
-        }
-    );
-
-
-    /* ======================================================================
-       CONTROLAR ENVÍO DEL LOGIN
-       ====================================================================== */
-
-    if (formLogin && btnIniciarSesion) {
-
-        formLogin.addEventListener(
-            "submit",
-            function () {
-
-                if (!formLogin.checkValidity()) {
-                    return;
-                }
-
-                btnIniciarSesion.disabled = true;
-
-                btnIniciarSesion.innerHTML =
-                    "<span>Iniciando sesión...</span>";
-            }
-        );
-    }
-
-
-    /* ======================================================================
-       VALIDAR CAMBIO DE CONTRASEÑA
-       ====================================================================== */
-
-    if (
-        formCambiarPassword &&
-        passwordNueva &&
-        confirmarPassword
-    ) {
-
-        formCambiarPassword.addEventListener(
-            "submit",
-            function (evento) {
-
-                limpiarMensajeCambio(
-                    errorCoincidencia
-                );
-
-                const nueva =
-                    passwordNueva.value;
-
-                const confirmacion =
-                    confirmarPassword.value;
-
-                if (nueva.length < 6) {
-
-                    evento.preventDefault();
-
-                    mostrarMensajeCambio(
-                        errorCoincidencia,
-                        "La contraseña debe tener al menos 6 caracteres."
-                    );
-
-                    passwordNueva.focus();
-
-                    return;
-                }
-
-                if (nueva !== confirmacion) {
-
-                    evento.preventDefault();
-
-                    mostrarMensajeCambio(
-                        errorCoincidencia,
-                        "Las contraseñas no coinciden."
-                    );
-
-                    confirmarPassword.focus();
-
-                    return;
-                }
-
-                if (btnCambiarPassword) {
-
-                    btnCambiarPassword.disabled = true;
-
-                    btnCambiarPassword.textContent =
-                        "Cambiando contraseña...";
-                }
-            }
-        );
-
-        passwordNueva.addEventListener(
-            "input",
-            function () {
-
-                limpiarMensajeCambio(
-                    errorCoincidencia
-                );
-            }
-        );
-
-        confirmarPassword.addEventListener(
-            "input",
-            function () {
-
-                limpiarMensajeCambio(
-                    errorCoincidencia
-                );
-            }
-        );
-    }
-
-
-    /* ======================================================================
-       ALERTA DESPUÉS DEL CAMBIO
-       ====================================================================== */
-
-    if (
-        passwordCambiada &&
-        passwordCambiada.value === "true"
-    ) {
-        mostrarAlertaPasswordCambiada();
-    }
-
-
-    /* ======================================================================
-       RECORDAR MI USUARIO
-       Solo se guarda el nombre de usuario en este navegador, nunca la contraseña.
-       ====================================================================== */
-
-    const usuario =
-        document.getElementById("Login_Usuario");
-
-    const recordarUsuario =
-        document.getElementById("recordarUsuario");
-
-    const usuarioGuardado =
-        leerUsuarioRecordado();
+    const password = document.getElementById("password");
+    const formLogin = document.getElementById("formLogin");
+    const formCambiarPassword = document.getElementById("formCambiarPassword");
+    const passwordNueva = document.getElementById("passwordNueva");
+    const confirmarPassword = document.getElementById("confirmarPassword");
+    const errorCoincidencia = document.getElementById("errorCoincidencia");
+
+    const btnMostrarPassword = document.getElementById("btnMostrarPassword");
+    btnMostrarPassword.addEventListener("click", () => cambiarVisibilidadPassword(password, btnMostrarPassword));
+
+    document.querySelectorAll(".btn-mostrar-modal").forEach(boton => {
+        boton.addEventListener("click", () =>
+            cambiarVisibilidadPassword(document.getElementById(boton.dataset.input), boton));
+    });
+
+    // aviso de Bloq Mayus mientras se escribe la contraseña
+    const avisoMayusculas = document.getElementById("avisoMayusculas");
+    const revisarMayusculas = evento =>
+        avisoMayusculas.classList.toggle("activo", Boolean(evento.getModifierState?.("CapsLock")));
+
+    password.addEventListener("keydown", revisarMayusculas);
+    password.addEventListener("keyup", revisarMayusculas);
+    password.addEventListener("blur", () => avisoMayusculas.classList.remove("activo"));
+
+    // solo se guarda el nombre de usuario en este navegador, nunca la contraseña
+    const usuario = document.getElementById("Login_Usuario");
+    const recordarUsuario = document.getElementById("recordarUsuario");
+    const usuarioGuardado = leerUsuarioRecordado();
 
     if (usuarioGuardado) {
-
         recordarUsuario.checked = true;
-
-        // Si el servidor regresó la página con un usuario escrito, se respeta
-        if (!usuario.value) {
-            usuario.value = usuarioGuardado;
-        }
-
+        // si el servidor regreso la pagina con un usuario escrito, se respeta
+        if (!usuario.value) usuario.value = usuarioGuardado;
         password.focus();
     }
 
-    formLogin.addEventListener(
-        "submit",
-        function () {
-
-            guardarUsuarioRecordado(
-                recordarUsuario.checked ? usuario.value.trim() : ""
-            );
+    formLogin.addEventListener("submit", function () {
+        if (formLogin.checkValidity()) {
+            const boton = document.getElementById("btnIniciarSesion");
+            boton.disabled = true;
+            boton.innerHTML = "<span>Iniciando sesión...</span>";
         }
-    );
 
+        guardarUsuarioRecordado(recordarUsuario.checked ? usuario.value.trim() : "");
+    });
 
-    /* ======================================================================
-       SESIÓN ABIERTA EN OTRO EQUIPO
-       ====================================================================== */
+    formCambiarPassword.addEventListener("submit", function (evento) {
+        const rechazar = (mensaje, campo) => {
+            evento.preventDefault();
+            errorCoincidencia.textContent = mensaje;
+            campo.focus();
+        };
 
-    if (document.getElementById("sesionEnOtroEquipo").value === "true") {
+        errorCoincidencia.textContent = "";
 
-        mostrarAlerta(
-            "warning",
-            "Sesión activa en otro equipo",
+        if (passwordNueva.value.length < 6) {
+            rechazar("La contraseña debe tener al menos 6 caracteres.", passwordNueva);
+        } else if (passwordNueva.value !== confirmarPassword.value) {
+            rechazar("Las contraseñas no coinciden.", confirmarPassword);
+        } else {
+            const boton = document.getElementById("btnCambiarPassword");
+            boton.disabled = true;
+            boton.textContent = "Cambiando contraseña...";
+        }
+    });
+
+    [passwordNueva, confirmarPassword].forEach(campo =>
+        campo.addEventListener("input", () => errorCoincidencia.textContent = ""));
+
+    // avisos que manda el servidor en campos ocultos
+    const activo = id => document.getElementById(id).value === "true";
+
+    if (activo("passwordCambiada")) {
+        mostrarExito(
+            "Contraseña cambiada con éxito. La página se recargará y deberás iniciar sesión nuevamente con tu contraseña nueva.",
+            "Contraseña cambiada"
+        ).then(() => window.location.replace("/InicioSesion/Login"));
+    }
+
+    if (activo("sesionEnOtroEquipo")) {
+        mostrarAdvertencia(
             "Tu cuenta ya tiene una sesión abierta en otro equipo o navegador.<br>" +
             "Ciérrala ahí para poder entrar aquí. Si no puedes cerrarla, " +
-            "se cerrará sola después de un tiempo sin actividad."
+            "se cerrará sola después de un tiempo sin actividad.",
+            "Sesión activa en otro equipo"
         );
     }
 
-
-    /* ======================================================================
-       SESIÓN CADUCADA POR INACTIVIDAD
-       ====================================================================== */
-
-    if (document.getElementById("sesionCaducada").value === "true") {
-
-        mostrarAlerta(
-            "warning",
-            "Sesión caducada",
-            "Tu sesión ha caducado por inactividad.<br>Vuelve a iniciar sesión."
-        ).then(function () {
-            // Se quita ?caducada de la dirección para que no se repita al recargar
+    if (activo("sesionCaducada")) {
+        mostrarAdvertencia(
+            "Tu sesión ha caducado por inactividad.<br>Vuelve a iniciar sesión.",
+            "Sesión caducada"
+        ).then(() => {
+            // se quita ?caducada de la direccion para que no se repita al recargar
             history.replaceState(null, "", "/InicioSesion/Login");
         });
     }
 
-
-    /* ======================================================================
-       ACERCA DEL SISTEMA
-       Se cierra con la X, con Esc o dando clic fuera de la ventana.
-       ====================================================================== */
-
-    const modalAcercaDe =
-        document.getElementById("modalAcercaDe");
+    // Acerca del sistema: se cierra con la X, con Esc o dando clic fuera de la ventana
+    const modalAcercaDe = document.getElementById("modalAcercaDe");
 
     function mostrarAcercaDe(mostrar) {
-
         modalAcercaDe.classList.toggle("mostrar", mostrar);
-        modalAcercaDe.setAttribute("aria-hidden", mostrar ? "false" : "true");
+        modalAcercaDe.setAttribute("aria-hidden", !mostrar);
     }
 
-    document.getElementById("btnAcercaDe")
-        .addEventListener("click", () => mostrarAcercaDe(true));
-
-    document.getElementById("btnCerrarAcercaDe")
-        .addEventListener("click", () => mostrarAcercaDe(false));
-
-    modalAcercaDe.addEventListener(
-        "click",
-        function (evento) {
-
-            if (evento.target === modalAcercaDe) {
-                mostrarAcercaDe(false);
-            }
-        }
-    );
-
-    document.addEventListener(
-        "keydown",
-        function (evento) {
-
-            if (evento.key === "Escape") {
-                mostrarAcercaDe(false);
-            }
-        }
-    );
-
+    document.getElementById("btnAcercaDe").addEventListener("click", () => mostrarAcercaDe(true));
+    document.getElementById("btnCerrarAcercaDe").addEventListener("click", () => mostrarAcercaDe(false));
+    modalAcercaDe.addEventListener("click", evento => {
+        if (evento.target === modalAcercaDe) mostrarAcercaDe(false);
+    });
+    document.addEventListener("keydown", evento => {
+        if (evento.key === "Escape") mostrarAcercaDe(false);
+    });
 });
 
+function cambiarVisibilidadPassword(input, boton) {
+    const estaOculta = input.type === "password";
 
-/* ==========================================================================
-   MOSTRAR U OCULTAR CONTRASEÑA
-   ========================================================================== */
-
-function cambiarVisibilidadPassword(
-    input,
-    boton
-) {
-    const estaOculta =
-        input.type === "password";
-
-    input.type =
-        estaOculta ? "text" : "password";
-
-    boton.innerHTML =
-        estaOculta
-            ? '<i class="bi bi-eye-slash"></i>'
-            : '<i class="bi bi-eye"></i>';
-
-    boton.setAttribute(
-        "aria-label",
-        estaOculta
-            ? "Ocultar contraseña"
-            : "Mostrar contraseña"
-    );
-
+    input.type = estaOculta ? "text" : "password";
+    boton.innerHTML = `<i class="bi bi-eye${estaOculta ? "-slash" : ""}"></i>`;
+    boton.setAttribute("aria-label", estaOculta ? "Ocultar contraseña" : "Mostrar contraseña");
     input.focus();
 }
 
-
-/* ==========================================================================
-   BLOQ MAYÚS
-   ========================================================================== */
-
-function actualizarAvisoMayusculas(
-    evento,
-    aviso
-) {
-    const activado =
-        evento.getModifierState &&
-        evento.getModifierState("CapsLock");
-
-    aviso.classList.toggle(
-        "activo",
-        Boolean(activado)
-    );
-}
-
-
-/* ==========================================================================
-   VALIDACIÓN DEL MODAL
-   ========================================================================== */
-
-function mostrarMensajeCambio(
-    elemento,
-    mensaje
-) {
-    if (!elemento) {
-        return;
-    }
-
-    elemento.textContent = mensaje;
-}
-
-
-function limpiarMensajeCambio(
-    elemento
-) {
-    if (!elemento) {
-        return;
-    }
-
-    elemento.textContent = "";
-}
-
-
-/* ==========================================================================
-   ALERTA DE CONTRASEÑA CAMBIADA
-   ========================================================================== */
-
-function mostrarAlertaPasswordCambiada() {
-
-    const mensaje =
-        "Contraseña cambiada con éxito. " +
-        "La página se recargará y deberás iniciar sesión nuevamente " +
-        "con tu contraseña nueva.";
-
-    if (typeof mostrarExito !== "function") {
-
-        alert(mensaje);
-
-        window.location.replace(
-            "/InicioSesion/Login"
-        );
-
-        return;
-    }
-
-    const alerta =
-        mostrarExito(
-            mensaje,
-            "Contraseña cambiada"
-        );
-
-    if (
-        alerta &&
-        typeof alerta.then === "function"
-    ) {
-        alerta.then(function () {
-
-            window.location.replace(
-                "/InicioSesion/Login"
-            );
-        });
-    }
-}
-
-/* ==========================================================================
-   USUARIO RECORDADO (en el navegador)
-   ========================================================================== */
-
 function leerUsuarioRecordado() {
-
     try {
         return localStorage.getItem("usuarioRecordado") || "";
-    } catch (e) {
+    } catch {
         return "";
     }
 }
 
 function guardarUsuarioRecordado(nombre) {
-
     try {
         if (nombre) localStorage.setItem("usuarioRecordado", nombre);
         else localStorage.removeItem("usuarioRecordado");
-    } catch (e) { }
+    } catch { }
 }

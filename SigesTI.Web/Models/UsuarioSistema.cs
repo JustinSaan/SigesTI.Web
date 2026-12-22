@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace SigesTI.Web.Models
 {
@@ -23,7 +21,7 @@ namespace SigesTI.Web.Models
 
         [Required]
         [StringLength(20)]
-        public required string Rol { get; set; } // Administrador o Soporte
+        public required string Rol { get; set; }
 
         [Required]
         public required string PasswordHash { get; set; }

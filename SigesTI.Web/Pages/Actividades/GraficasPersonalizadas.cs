@@ -30,11 +30,9 @@ namespace SigesTI.Web.Pages.Actividades
         };
     }
 
-    /*
-     * Gráficas personalizadas de Indicadores: salen de cualquier módulo menos Cuenta.
-     * Para agregar un módulo o un campo basta con sumarlo a la lista Fuentes.
-     * Todas respetan el período elegido; "Mes" agrupa por mes de la fecha de cada registro.
-     */
+    // Gráficas personalizadas de Indicadores: salen de cualquier módulo menos Cuenta.
+    // Para agregar un módulo o un campo basta con sumarlo a la lista Fuentes.
+    // Todas respetan el período elegido; "Mes" agrupa por mes de la fecha de cada registro.
     public static class GraficasPersonalizadas
     {
         public const string CampoMes = "Mes";

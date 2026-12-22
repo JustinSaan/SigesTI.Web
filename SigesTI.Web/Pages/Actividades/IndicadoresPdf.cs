@@ -157,8 +157,6 @@ namespace SigesTI.Web.Pages.Actividades
                 fila.Spacing(9);
 
                 Tarjeta(fila, "TICKETS ATENDIDOS", ind.TotalTickets.ToString(), Azul, IconoTickets, datos =>
-                    // los internos estan ocultos tambien en pantalla
-                    // datos.Item().AlignCenter().Text($"Llamada {ind.TotalLlamadas}  ·  Correo {ind.TotalCorreos}  ·  Interno {ind.TotalInternos}")
                     datos.Item().AlignCenter().Text($"Llamada {ind.TotalLlamadas}  ·  Correo {ind.TotalCorreos}")
                         .FontSize(7.5f).FontColor(TextoSuave));
 

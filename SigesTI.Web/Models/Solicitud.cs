@@ -1,5 +1,5 @@
-﻿using System;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.RegularExpressions;
 
 namespace SigesTI.Web.Models
@@ -11,18 +11,14 @@ namespace SigesTI.Web.Models
 
         public int IdPersonal { get; set; }
 
-        // Datos del solicitante y puesto (se manejan dinámicamente)
         public string? CorreoSolicitante { get; set; }
         public string? PuestoSolicitante { get; set; }
         public string? NuevaUnidadRed { get; set; }
         public string? UnidadesRed { get; set; }
         public string? TieneImpresoraConfigurada { get; set; } // Si / No
-        public string? DetalleImpresora { get; set; } // HP LaserJet, Epson, etc.
-
-
-        // Checkboxes generales de la bitácora
+        public string? DetalleImpresora { get; set; }
         public bool ReqSistemas { get; set; }
-        public string? SistemasDetalle { get; set; } // Guarda los sistemas elegidos (ADMIN, SITA, etc.)
+        public string? SistemasDetalle { get; set; } // sistemas elegidos, separados por coma
         public string? OtrosSistemas { get; set; }
 
         // Lo que pidió el solicitante al generar la solicitud
@@ -34,16 +30,15 @@ namespace SigesTI.Web.Models
         public string? AutorizaAdmin { get; set; }
         public string? ResponsableArea { get; set; }
 
-        // NUEVOS CAMPOS INTEGRADOS
         [Required]
         [DataType(DataType.Date)]
-        public DateTime FechaIngreso { get; set; } = DateTime.Now; // Fecha del día por defecto
+        public DateTime FechaIngreso { get; set; } = DateTime.Now;
 
         [DataType(DataType.Date)]
-        public DateTime? FechaEntrega { get; set; } // Permite nulos hasta que se resuelva
+        public DateTime? FechaEntrega { get; set; }
 
         [Required]
-        public string Estatus { get; set; } = "Pendiente"; // Valor predeterminado
+        public string Estatus { get; set; } = EstatusSolicitud.Pendiente;
 
         // Quién autorizó el requerimiento y cuándo (solo si se pidió autorización)
         public string? AutorizadoPor { get; set; }
@@ -55,8 +50,11 @@ namespace SigesTI.Web.Models
         public string? FirmaResponsable { get; set; }
         public string? FirmaSoporte { get; set; }
 
-        // Propiedad de navegación opcional
         public Personal? Personal { get; set; }
+
+        // las fechas viejas guardadas como 1900 no cuentan como entrega
+        [NotMapped]
+        public bool TieneEntrega => Estatus == EstatusSolicitud.Resuelto && FechaEntrega?.Year > 1901;
 
         // Agrega un comentario al historial con el mismo formato que Tareas Programadas;
         // los nuevos se ponen arriba de los anteriores
@@ -70,11 +68,8 @@ namespace SigesTI.Web.Models
                 : bloque + "\n\n" + historial;
         }
 
-        /*
-         * Descripción del requisito y comentarios de seguimiento por separado.
-         * En las solicitudes anteriores la descripción venía como el primer comentario
-         * del historial (el último de la lista, porque los nuevos van arriba).
-         */
+        // en las solicitudes anteriores la descripcion venia como el primer comentario
+        // del historial (el ultimo de la lista, porque los nuevos van arriba)
         public static (string Descripcion, List<ComentarioHistorial> Seguimiento) LeerDescripcionYSeguimiento(string? descripcionRequisito, string? historial)
         {
             var seguimiento = LeerHistorial(historial);
@@ -101,10 +96,8 @@ namespace SigesTI.Web.Models
             return inicios.Count <= 1 ? "" : historial![..inicios[^1].Index].TrimEnd();
         }
 
-        /*
-         * Separa el historial en comentarios para mostrarlos como tarjetas (igual que solicitudes.js).
-         * Las solicitudes viejas usan "Entrado el:" y líneas decorativas, que aquí se quitan.
-         */
+        // separa el historial en comentarios para mostrarlos como tarjetas (igual que solicitudes.js).
+        // las solicitudes viejas usan "Entrado el:" y lineas decorativas, que aqui se quitan
         public static List<ComentarioHistorial> LeerHistorial(string? historial)
         {
             string limpio = Regex.Replace(historial ?? "", "📌 SOLICITUD INICIAL", "");

@@ -21,11 +21,7 @@ namespace SigesTI.Web.Pages.Cuenta
         private readonly ILogger<ControlAccesoModel> _logger;
         private readonly PasswordHasher<UsuarioSistema> _passwordHasher = new();
 
-        public ControlAccesoModel(
-            ApplicationDbContext context,
-            PermisosService permisos,
-            SesionService sesion,
-            ILogger<ControlAccesoModel> logger)
+        public ControlAccesoModel(ApplicationDbContext context, PermisosService permisos, SesionService sesion, ILogger<ControlAccesoModel> logger)
         {
             _context = context;
             _permisos = permisos;
@@ -199,8 +195,7 @@ namespace SigesTI.Web.Pages.Cuenta
 
             if (UsuarioForm.IdUsuario <= 0)
             {
-                TempData["Error"] = "El identificador del usuario no es válido.";
-                return RedirectToPage();
+                return ErrorPagina("El identificador del usuario no es válido.");
             }
 
             if (UsuarioForm.NombreCompleto == "" ||
@@ -225,14 +220,12 @@ namespace SigesTI.Web.Pages.Cuenta
 
             if (usuario == null)
             {
-                TempData["Error"] = "No se encontró el usuario seleccionado.";
-                return RedirectToPage();
+                return ErrorPagina("No se encontró el usuario seleccionado.");
             }
 
             if (!EsAdmin && (usuario.Rol == Roles.Admin || UsuarioForm.Rol == Roles.Admin))
             {
-                TempData["Error"] = "Solo un Admin puede modificar cuentas con rol Admin.";
-                return RedirectToPage();
+                return ErrorPagina("Solo un Admin puede modificar cuentas con rol Admin.");
             }
 
             // para que nadie se quede sin acceso
@@ -285,20 +278,17 @@ namespace SigesTI.Web.Pages.Cuenta
 
             if (usuario == null)
             {
-                TempData["Error"] = "No se encontró el usuario seleccionado.";
-                return RedirectToPage();
+                return ErrorPagina("No se encontró el usuario seleccionado.");
             }
 
             if (usuario.IdUsuario == IdUsuarioActual)
             {
-                TempData["Error"] = "No puedes eliminar tu propia cuenta.";
-                return RedirectToPage();
+                return ErrorPagina("No puedes eliminar tu propia cuenta.");
             }
 
             if (usuario.Rol == Roles.Admin && !EsAdmin)
             {
-                TempData["Error"] = "Solo un Admin puede eliminar cuentas con rol Admin.";
-                return RedirectToPage();
+                return ErrorPagina("Solo un Admin puede eliminar cuentas con rol Admin.");
             }
 
             try
@@ -327,14 +317,12 @@ namespace SigesTI.Web.Pages.Cuenta
 
             if (usuario == null)
             {
-                TempData["Error"] = "No se encontró el usuario seleccionado.";
-                return RedirectToPage();
+                return ErrorPagina("No se encontró el usuario seleccionado.");
             }
 
             if (usuario.Rol == Roles.Admin && !EsAdmin)
             {
-                TempData["Error"] = "Solo un Admin puede restablecer la contraseña de un Admin.";
-                return RedirectToPage();
+                return ErrorPagina("Solo un Admin puede restablecer la contraseña de un Admin.");
             }
 
             try
@@ -367,8 +355,7 @@ namespace SigesTI.Web.Pages.Cuenta
         {
             if (!EsAdmin)
             {
-                TempData["Error"] = "Solo el rol Admin puede modificar los permisos.";
-                return RedirectToPage();
+                return ErrorPagina("Solo el rol Admin puede modificar los permisos.");
             }
 
             var marcados = new HashSet<string>(permisosMarcados);
@@ -429,20 +416,17 @@ namespace SigesTI.Web.Pages.Cuenta
         {
             if (!EsAdmin)
             {
-                TempData["Error"] = "Solo el rol Admin puede depurar la bitácora.";
-                return RedirectToPage();
+                return ErrorPagina("Solo el rol Admin puede depurar la bitácora.");
             }
 
             if (!hasta.HasValue)
             {
-                TempData["Error"] = "Indica hasta qué fecha quieres eliminar registros.";
-                return RedirectToPage();
+                return ErrorPagina("Indica hasta qué fecha quieres eliminar registros.");
             }
 
             if (desde.HasValue && desde.Value.Date > hasta.Value.Date)
             {
-                TempData["Error"] = "La fecha inicial no puede ser mayor que la fecha final.";
-                return RedirectToPage();
+                return ErrorPagina("La fecha inicial no puede ser mayor que la fecha final.");
             }
 
             try
@@ -451,8 +435,7 @@ namespace SigesTI.Web.Pages.Cuenta
 
                 if (eliminados == 0)
                 {
-                    TempData["Error"] = "No hay registros que eliminar en ese rango.";
-                    return RedirectToPage();
+                    return ErrorPagina("No hay registros que eliminar en ese rango.");
                 }
 
                 string rango = desde.HasValue
@@ -494,7 +477,7 @@ namespace SigesTI.Web.Pages.Cuenta
         public async Task<IActionResult> OnPostGuardarSistemasAsync([FromBody] List<SistemaTicket> lista)
         {
             if (!EsAdmin)
-                return new JsonResult(new { exito = false, mensaje = "Solo el rol Admin puede modificar los sistemas." });
+                return ErrorJson("Solo el rol Admin puede modificar los sistemas.");
 
             lista ??= new List<SistemaTicket>();
             foreach (var s in lista)
@@ -505,22 +488,22 @@ namespace SigesTI.Web.Pages.Cuenta
             }
 
             if (lista.Any(s => s.Nombre == ""))
-                return new JsonResult(new { exito = false, mensaje = "Todos los sistemas deben tener nombre." });
+                return ErrorJson("Todos los sistemas deben tener nombre.");
 
             if (lista.Any(s => s.Nombre.Length > 50))
-                return new JsonResult(new { exito = false, mensaje = "El nombre de un sistema no puede pasar de 50 caracteres." });
+                return ErrorJson("El nombre de un sistema no puede pasar de 50 caracteres.");
 
             var repetido = lista.GroupBy(s => s.Nombre).FirstOrDefault(g => g.Count() > 1);
             if (repetido != null)
-                return new JsonResult(new { exito = false, mensaje = $"El sistema {repetido.Key} está repetido." });
+                return ErrorJson($"El sistema {repetido.Key} está repetido.");
 
             var sinUso = lista.FirstOrDefault(s => !s.EnTickets && !s.EnRequerimientos);
             if (sinUso != null)
-                return new JsonResult(new { exito = false, mensaje = $"Indica si {sinUso.Nombre} se usa en Tickets, en Requerimientos o en ambos." });
+                return ErrorJson($"Indica si {sinUso.Nombre} se usa en Tickets, en Requerimientos o en ambos.");
 
             var colorValido = new Regex("^#[0-9A-F]{6}$");
             if (lista.Any(s => !colorValido.IsMatch(s.ColorFondo) || !colorValido.IsMatch(s.ColorTexto)))
-                return new JsonResult(new { exito = false, mensaje = "Hay un color que no es válido." });
+                return ErrorJson("Hay un color que no es válido.");
 
             var actuales = await _context.SistemasTicket.ToListAsync();
 
@@ -531,7 +514,7 @@ namespace SigesTI.Web.Pages.Cuenta
 
                 int enCurso = await ContarTicketsEnCursoAsync(existente.Nombre);
                 if (enCurso > 0)
-                    return new JsonResult(new { exito = false, mensaje = MensajeTicketsEnCurso("deshabilitar", existente.Nombre, enCurso) });
+                    return ErrorJson(MensajeTicketsEnCurso("deshabilitar", existente.Nombre, enCurso));
             }
 
             for (int i = 0; i < lista.Count; i++)
@@ -569,15 +552,15 @@ namespace SigesTI.Web.Pages.Cuenta
         public async Task<IActionResult> OnPostEliminarSistemaAsync(int idSistema)
         {
             if (!EsAdmin)
-                return new JsonResult(new { exito = false, mensaje = "Solo el rol Admin puede eliminar sistemas." });
+                return ErrorJson("Solo el rol Admin puede eliminar sistemas.");
 
             var sistema = await _context.SistemasTicket.FindAsync(idSistema);
             if (sistema == null)
-                return new JsonResult(new { exito = false, mensaje = "El sistema ya no existe." });
+                return ErrorJson("El sistema ya no existe.");
 
             int enCurso = await ContarTicketsEnCursoAsync(sistema.Nombre);
             if (enCurso > 0)
-                return new JsonResult(new { exito = false, mensaje = MensajeTicketsEnCurso("eliminar", sistema.Nombre, enCurso) });
+                return ErrorJson(MensajeTicketsEnCurso("eliminar", sistema.Nombre, enCurso));
 
             _context.SistemasTicket.Remove(sistema);
             await RegistrarBitacora("Eliminación", $"Eliminó el sistema {sistema.Nombre}");
@@ -590,7 +573,7 @@ namespace SigesTI.Web.Pages.Cuenta
         public async Task<IActionResult> OnPostGuardarCategoriasAsync([FromBody] List<CategoriaTicket> lista)
         {
             if (!EsAdmin)
-                return new JsonResult(new { exito = false, mensaje = "Solo el rol Admin puede modificar las categorías." });
+                return ErrorJson("Solo el rol Admin puede modificar las categorías.");
 
             lista ??= new List<CategoriaTicket>();
             foreach (var c in lista)
@@ -602,24 +585,24 @@ namespace SigesTI.Web.Pages.Cuenta
 
             var nombres = lista.Select(c => c.Nombre).Concat(lista.SelectMany(c => c.Subcategorias).Select(s => s.Nombre)).ToList();
             if (nombres.Any(n => n == ""))
-                return new JsonResult(new { exito = false, mensaje = "Todas las categorías y subcategorías deben tener nombre." });
+                return ErrorJson("Todas las categorías y subcategorías deben tener nombre.");
 
             if (nombres.Any(n => n.Length > 100))
-                return new JsonResult(new { exito = false, mensaje = "El nombre de una categoría o subcategoría no puede pasar de 100 caracteres." });
+                return ErrorJson("El nombre de una categoría o subcategoría no puede pasar de 100 caracteres.");
 
             var sistemas = await _context.SistemasTicket.ToDictionaryAsync(s => s.IdSistema, s => s.Nombre);
             var sinSistema = lista.FirstOrDefault(c => !sistemas.ContainsKey(c.IdSistema ?? 0));
             if (sinSistema != null)
-                return new JsonResult(new { exito = false, mensaje = $"Elige el sistema de la categoría {sinSistema.Nombre}." });
+                return ErrorJson($"Elige el sistema de la categoría {sinSistema.Nombre}.");
 
             // "Error" y "error" cuentan como la misma, pero puede estar en varios sistemas
             var repetida = lista.GroupBy(c => new { c.IdSistema, Nombre = c.Nombre.ToLower() }).FirstOrDefault(g => g.Count() > 1);
             if (repetida != null)
-                return new JsonResult(new { exito = false, mensaje = $"La categoría {repetida.First().Nombre} ya existe en ese sistema." });
+                return ErrorJson($"La categoría {repetida.First().Nombre} ya existe en ese sistema.");
 
             var conSubRepetida = lista.FirstOrDefault(c => c.Subcategorias.GroupBy(s => s.Nombre.ToLower()).Any(g => g.Count() > 1));
             if (conSubRepetida != null)
-                return new JsonResult(new { exito = false, mensaje = $"La categoría {conSubRepetida.Nombre} tiene subcategorías repetidas." });
+                return ErrorJson($"La categoría {conSubRepetida.Nombre} tiene subcategorías repetidas.");
 
             var actuales = await _context.CategoriasTicket.Include(c => c.Subcategorias).ToListAsync();
 
@@ -679,22 +662,7 @@ namespace SigesTI.Web.Pages.Cuenta
 
         public bool TienePermiso(string rol, string modulo, Accion accion)
         {
-            var permiso = ListaPermisos.FirstOrDefault(p => p.Rol == rol && p.Modulo == modulo);
-
-            if (permiso == null)
-            {
-                return false;
-            }
-
-            return accion switch
-            {
-                Accion.Ver => permiso.PuedeVer,
-                Accion.Crear => permiso.PuedeCrear,
-                Accion.Editar => permiso.PuedeEditar,
-                Accion.Eliminar => permiso.PuedeEliminar,
-                Accion.Exportar => permiso.PuedeExportar,
-                _ => false
-            };
+            return ListaPermisos.Any(p => p.Rol == rol && p.Modulo == modulo && p.Permite(accion));
         }
 
         public static string ClaseRol(string rol)
@@ -723,8 +691,7 @@ namespace SigesTI.Web.Pages.Cuenta
                 Correo = autor?.Correo,
                 Modulo = "Cuenta",
                 Accion = accion,
-                Descripcion = descripcion,
-                FechaHora = DateTime.Now
+                Descripcion = descripcion
             });
         }
 
@@ -747,17 +714,26 @@ namespace SigesTI.Web.Pages.Cuenta
             UsuarioForm.PasswordTemporal = UsuarioForm.PasswordTemporal?.Trim() ?? "";
         }
 
-        private IActionResult ErrorNuevoUsuario(string mensaje)
+        private static JsonResult ErrorJson(string mensaje)
+        {
+            return new JsonResult(new { exito = false, mensaje });
+        }
+
+        private IActionResult ErrorPagina(string mensaje)
         {
             TempData["Error"] = mensaje;
-            TempData["AbrirModalNuevoUsuario"] = "true";
             return RedirectToPage();
+        }
+
+        private IActionResult ErrorNuevoUsuario(string mensaje)
+        {
+            TempData["AbrirModalNuevoUsuario"] = "true";
+            return ErrorPagina(mensaje);
         }
 
         // regresa lo que se escribio para volver a abrir el modal con esos datos
         private IActionResult ErrorEditar(string mensaje)
         {
-            TempData["Error"] = mensaje;
             TempData["EditarUsuarioConError"] = JsonSerializer.Serialize(new
             {
                 UsuarioForm.IdUsuario,
@@ -767,7 +743,7 @@ namespace SigesTI.Web.Pages.Cuenta
                 UsuarioForm.Rol,
                 UsuarioForm.Activo
             });
-            return RedirectToPage();
+            return ErrorPagina(mensaje);
         }
 
         public class UsuarioInput

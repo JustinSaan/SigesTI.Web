@@ -1,19 +1,8 @@
-﻿"use strict";
+"use strict";
 
-/* ==========================================================================
-   ALERTAS GENERALES DEL SISTEMA
-   Todas las alertas del proyecto usarán este mismo diseño.
-   ========================================================================== */
+// alertas con el diseño del sistema; el mensaje acepta html
 
-/**
- * Muestra una alerta sencilla con el diseño dark blue.
- */
 function mostrarAlerta(icono, titulo, mensaje) {
-    if (typeof Swal === "undefined") {
-        alert(titulo + "\n\n" + quitarEtiquetasHtml(mensaje));
-        return;
-    }
-
     return Swal.fire({
         icon: icono,
         title: titulo,
@@ -29,145 +18,65 @@ function mostrarAlerta(icono, titulo, mensaje) {
     });
 }
 
-/**
- * Alerta de operación exitosa.
- */
 function mostrarExito(mensaje, titulo) {
-
-    return mostrarAlerta(
-        "success",
-        titulo || "Operación exitosa",
-        mensaje
-    );
+    return mostrarAlerta("success", titulo || "Operación exitosa", mensaje);
 }
 
-/**
- * Alerta de error.
- */
 function mostrarError(mensaje, titulo) {
-    mostrarAlerta(
-        "error",
-        titulo || "Ocurrió un problema",
-        mensaje
-    );
+    return mostrarAlerta("error", titulo || "Ocurrió un problema", mensaje);
 }
 
-/**
- * Alerta de advertencia.
- */
 function mostrarAdvertencia(mensaje, titulo) {
-    mostrarAlerta(
-        "warning",
-        titulo || "Advertencia",
-        mensaje
-    );
+    return mostrarAlerta("warning", titulo || "Advertencia", mensaje);
 }
 
-/**
- * Alerta informativa.
- */
-function mostrarInformacion(mensaje, titulo) {
-    mostrarAlerta(
-        "info",
-        titulo || "Información",
-        mensaje
-    );
-}
-
-/**
- * Muestra una confirmación y ejecuta una función si el usuario acepta.
- */
+// ejecuta opciones.alConfirmar si el usuario acepta
 function mostrarConfirmacion(opciones) {
-    if (typeof Swal === "undefined") {
-        const confirmado = confirm(
-            quitarEtiquetasHtml(opciones.mensaje)
-        );
-
-        if (confirmado && typeof opciones.alConfirmar === "function") {
-            opciones.alConfirmar();
-        }
-
-        return;
-    }
-
     Swal.fire({
-        icon: opciones.icono || "question",
-        title: opciones.titulo || "¿Confirmar acción?",
-        html: opciones.mensaje || "",
+        icon: opciones.icono,
+        title: opciones.titulo,
+        html: opciones.mensaje,
         background: "#0f172a",
         color: "#f8fafc",
         showCancelButton: true,
-        confirmButtonText: opciones.textoConfirmar || "Aceptar",
-        cancelButtonText: opciones.textoCancelar || "Cancelar",
+        confirmButtonText: opciones.textoConfirmar,
+        cancelButtonText: "Cancelar",
         customClass: {
             popup: "swal-dark-blue",
             confirmButton: "swal-btn-confirm",
             cancelButton: "swal-btn-cancel"
         },
         buttonsStyling: false
-    }).then(function (resultado) {
-        if (
-            resultado.isConfirmed &&
-            typeof opciones.alConfirmar === "function"
-        ) {
-            opciones.alConfirmar();
-        }
+    }).then(resultado => {
+        if (resultado.isConfirmed) opciones.alConfirmar();
     });
 }
 
-/**
- * Quita etiquetas HTML para usar mensajes con alert() o confirm().
- */
-function quitarEtiquetasHtml(texto) {
-    return (texto || "").replace(/<[^>]*>/g, "");
-}
-
-/**
- * Convierte un texto en HTML seguro (evita que un nombre como
- * "<img onerror=...>" se ejecute dentro de una alerta).
- */
+// para que un nombre como "<img onerror=...>" no se ejecute; las comillas tambien, porque se usa dentro de atributos
 function escaparHtml(texto) {
-    const div = document.createElement("div");
-    div.textContent = texto || "";
-    return div.innerHTML;
+    return String(texto ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
 
-/**
- * Lee mensajes enviados desde TempData y los muestra.
- */
+// mensajes de TempData que la pagina deja en campos ocultos
 function mostrarMensajesServidor() {
-    const mensajeExito =
-        document.getElementById("mensajeExito");
+    const leer = id => escaparHtml(document.getElementById(id)?.value);
 
-    const mensajeError =
-        document.getElementById("mensajeError");
-
-    const passwordGenerado =
-        document.getElementById("passwordGenerado");
-
-    const exito = mensajeExito ? escaparHtml(mensajeExito.value) : "";
-    const error = mensajeError ? escaparHtml(mensajeError.value) : "";
-    const password = passwordGenerado
-        ? escaparHtml(passwordGenerado.value)
-        : "";
+    const exito = leer("mensajeExito");
+    const error = leer("mensajeError");
+    const password = leer("passwordGenerado");
 
     if (exito) {
-        let mensaje = exito;
-
-        if (password) {
-            mensaje +=
-                "<br><br>" +
-                "<div class='swal-password-box'>" +
-                "<span>Contraseña temporal:</span>" +
-                "<strong>" + password + "</strong>" +
-                "</div>";
-        }
-
-        mostrarExito(mensaje);
+        mostrarExito(password
+            ? `${exito}<br><br><div class='swal-password-box'><span>Contraseña temporal:</span><strong>${password}</strong></div>`
+            : exito);
     }
 
-    if (error) {
-        mostrarError(error);
-    }
+    if (error) mostrarError(error);
 }
 
+document.addEventListener("DOMContentLoaded", mostrarMensajesServidor);

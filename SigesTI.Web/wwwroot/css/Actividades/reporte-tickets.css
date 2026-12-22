@@ -174,19 +174,6 @@
         border: 1px solid #94a3b8 !important;
     }
 
-.actividades-container .text-highlight,
-.tabla-sigest .ticket-number,
-.tabla-sigest .badge-escalado {
-    color: #38bdf8 !important;
-    font-weight: 700 !important;
-    background-color: rgba(56, 189, 248, 0.15) !important;
-    padding: 4px 10px !important;
-    border-radius: 6px !important;
-    border: 1px solid rgba(56, 189, 248, 0.35) !important;
-    display: inline-block !important;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2) !important;
-}
-
 :root {
     --sis-otro: #64748B;
     --sis-otro-texto: #ffffff;
@@ -253,7 +240,6 @@ select.form-select[class*="badge-sistema-"] {
 
     .pill-estado.estado-cerrado { --estatus-color: var(--estatus-tiempo); }
     .pill-estado.estado-encurso { --estatus-color: var(--estatus-encurso); }
-    .pill-estado.estado-escalado { --estatus-color: var(--estatus-escalado); }
 
 .tarjeta-grafica {
     background: rgba(15, 23, 42, 0.55);
@@ -451,11 +437,6 @@ select.form-select[class*="badge-sistema-"] {
     border: 1px solid rgba(56, 189, 248, 0.3);
     border-radius: 6px;
     padding: 2px 8px;
-}
-
-.tabla-sigest.tabla-detalle tbody td.col-corta {
-    text-align: left !important;
-    color: #cbd5e1 !important;
 }
 
 .clave-cliente {
@@ -1534,69 +1515,6 @@ select.form-select option {
     }
 }
 
-.btn-anadir-fecha-sigest {
-    color: #38bdf8 !important;
-    background: rgba(56, 189, 248, 0.1) !important;
-    border: 1px solid rgba(56, 189, 248, 0.4) !important;
-    border-radius: 8px !important;
-    font-weight: 700 !important;
-    padding: 7px 14px !important;
-    transition: all 0.2s ease !important;
-}
-
-    .btn-anadir-fecha-sigest:hover {
-        color: #ffffff !important;
-        background: #0284c7 !important;
-        border-color: #38bdf8 !important;
-        box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3) !important;
-    }
-
-.btn-guardar-edicion-sigest {
-    color: #ffffff !important;
-    background: linear-gradient(135deg, #b45309, #78350f) !important;
-    border: 1px solid #d97706 !important;
-    border-radius: 8px !important;
-    font-weight: 700 !important;
-    transition: all 0.2s ease !important;
-    box-shadow: 0 4px 12px rgba(180, 83, 9, 0.3) !important;
-}
-
-    .btn-guardar-edicion-sigest:hover {
-        background: linear-gradient(135deg, #d97706, #b45309) !important;
-        box-shadow: 0 6px 16px rgba(217, 119, 6, 0.4) !important;
-    }
-
-.btn-guardar-estatus-sigest {
-    color: #ffffff !important;
-    background: linear-gradient(135deg, #047857, #064e3b) !important;
-    border: 1px solid #059669 !important;
-    border-radius: 8px !important;
-    font-weight: 700 !important;
-    transition: all 0.2s ease !important;
-    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.3) !important;
-}
-
-    .btn-guardar-estatus-sigest:hover {
-        background: linear-gradient(135deg, #059669, #047857) !important;
-        box-shadow: 0 6px 16px rgba(5, 150, 105, 0.4) !important;
-        transform: translateY(-1px);
-    }
-
-.btn-actualizar-fecha-sigest {
-    color: #ffffff !important;
-    background: linear-gradient(135deg, #0369a1, #075985) !important;
-    border: 1px solid #0284c7 !important;
-    border-radius: 8px !important;
-    font-weight: 700 !important;
-    transition: all 0.2s ease !important;
-}
-
-    .btn-actualizar-fecha-sigest:hover {
-        background: linear-gradient(135deg, #0284c7, #0369a1) !important;
-    }
-
-
-/* tickets del mes */
 .mes-tickets {
     width: 160px !important;
 }
@@ -1608,7 +1526,6 @@ select.form-select option {
     }
 }
 
-/* numero de ticket repetido o incompleto */
 .modal-content .form-control.is-invalid {
     border-color: #f87171 !important;
     box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25) !important;
@@ -1619,7 +1536,6 @@ select.form-select option {
     font-size: 0.78rem;
 }
 
-/* boton para abrir el modal de cliente nuevo */
 .btn-link-nuevo {
     background: none;
     border: none;
@@ -1641,7 +1557,6 @@ select.form-select option {
         cursor: not-allowed;
     }
 
-/* flechita de los combos (Tom Select), igual que un select normal */
 .modal-content .ts-wrapper.single .ts-control {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E") !important;
     background-repeat: no-repeat !important;
@@ -1649,7 +1564,6 @@ select.form-select option {
     background-size: 14px 10px !important;
 }
 
-/* combo de sistema con el color del sistema elegido */
 .modal-content .ts-wrapper[class*="badge-sistema-"] .ts-control {
     background-color: var(--sis-color) !important;
 }
@@ -1658,12 +1572,10 @@ select.form-select option {
         color: var(--sis-texto) !important;
     }
 
-/* combo obligatorio sin elegir al intentar guardar */
 .modal-content .ts-wrapper.invalid .ts-control {
     border-color: #f87171 !important;
 }
 
-/* aviso de categoria que ya existe */
 .aviso-categoria {
     margin-top: 4px;
     font-size: 0.78rem;

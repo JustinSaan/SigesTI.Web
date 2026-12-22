@@ -5,10 +5,6 @@ using SigesTI.Web.Data;
 using SigesTI.Web.Seguridad;
 using SigesTI.Web.Models;
 using SigesTI.Web.Pages.Shared;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace SigesTI.Web.Pages.Actividades
 {
@@ -142,17 +138,11 @@ namespace SigesTI.Web.Pages.Actividades
         // "18 de 26 (69%)"
         public string TextoMismoDia => $"{Indicadores.CerradosEnTiempo} de {Indicadores.TotalCerrados} ({PorcentajeMismoDia}%)";
 
-        public List<string> DetalleResolucion
+        public List<string> DetalleResolucion => new()
         {
-            get
-            {
-                return new List<string>
-                {
-                    $"{Indicadores.CerradosEnTiempo} de {Indicadores.TotalCerrados} tickets",
-                    $"resueltos el mismo día ({PorcentajeMismoDia}%)"
-                };
-            }
-        }
+            $"{Indicadores.CerradosEnTiempo} de {Indicadores.TotalCerrados} tickets",
+            $"resueltos el mismo día ({PorcentajeMismoDia}%)"
+        };
 
         public List<ParteGrafica> PartesClientes => Indicadores.ClientesFrecuentes
             .Select((c, i) => new ParteGrafica(c.Key, c.Value, ColoresClientes[i % ColoresClientes.Length]))
@@ -189,7 +179,6 @@ namespace SigesTI.Web.Pages.Actividades
         }
 
         // es POST para poder mandar las observaciones escritas
-
         [Permiso(Accion.Exportar)]
         public async Task<IActionResult> OnPostPdfAsync()
         {
@@ -240,7 +229,6 @@ namespace SigesTI.Web.Pages.Actividades
 
             Indicadores.TotalLlamadas = tickets.Count(t => t.Origen == "Llamada");
             Indicadores.TotalCorreos = tickets.Count(t => t.Origen == "Correo");
-            Indicadores.TotalInternos = tickets.Count(t => t.Origen == "Interno");
 
             // se agrupa por dia (hasta 2 semanas), por semana (hasta 2 meses) o por mes
             int dias = (hasta - desde).Days;
@@ -366,7 +354,6 @@ namespace SigesTI.Web.Pages.Actividades
             Indicadores.CerradosEnPromedio = enPromedio.Count;
             // sin redondear aqui, la pantalla los muestra en dias enteros
             Indicadores.PromedioResolucionDias = enPromedio.Any() ? enPromedio.Average(c => c.Dias) : 0;
-            Indicadores.PromedioTotalDias = cerrados.Any() ? cerrados.Average(c => c.Dias) : 0;
 
             var porRango = cerrados.GroupBy(c => RangosResolucion.First(r => c.Dias <= r.Hasta).Nombre).ToList();
             Indicadores.ResolucionPorRango = porRango.ToDictionary(g => g.Key, g => g.Count());
@@ -419,7 +406,7 @@ namespace SigesTI.Web.Pages.Actividades
             GraficasExtra = await GraficasPersonalizadas.CalcularAsync(_context, GraficasGuardadas.Where(g => g.Activa), desde, hasta, FiltroOrigen, Sistemas);
         }
 
-        // ---------- catalogo de graficas personalizadas ----------
+        // catalogo de graficas personalizadas
 
         [Permiso(Accion.Editar)]
         public async Task<IActionResult> OnPostGuardarGraficaAsync([FromBody] GraficaPersonalizada datos)
@@ -538,7 +525,6 @@ namespace SigesTI.Web.Pages.Actividades
 
         public int TotalLlamadas { get; set; }
         public int TotalCorreos { get; set; }
-        public int TotalInternos { get; set; }
         public List<string> FechasEntrada { get; set; } = new();
         public string AgrupacionEntrada { get; set; } = "";
         public List<int> LlamadasPorFecha { get; set; } = new();
@@ -549,7 +535,6 @@ namespace SigesTI.Web.Pages.Actividades
         public string TituloComparativa { get; set; } = "";
 
         public double PromedioResolucionDias { get; set; }
-        public double PromedioTotalDias { get; set; }
         public int CerradosEnPromedio { get; set; }
         public Dictionary<string, int> ResolucionPorRango { get; set; } = new();
         public Dictionary<string, string> TicketsPorRango { get; set; } = new();

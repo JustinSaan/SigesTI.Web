@@ -1,8 +1,4 @@
-﻿/* ==========================================================================
-   LOGIN - SIGESTI
-   ========================================================================== */
-
-:root {
+﻿:root {
     --login-fondo: #07101f;
     --login-texto: #f8fafc;
     --login-texto-suave: #94a3b8;
@@ -29,10 +25,6 @@ body {
     background: var(--login-fondo);
 }
 
-/* ==========================================================================
-   CONTENEDOR
-   ========================================================================== */
-
 .login-page {
     position: relative;
     min-height: 100vh;
@@ -43,10 +35,6 @@ body {
     overflow: hidden;
     background: radial-gradient( circle at 15% 25%, rgba(37, 99, 235, 0.22), transparent 35% ), radial-gradient( circle at 85% 80%, rgba(14, 165, 233, 0.13), transparent 35% ), linear-gradient( 135deg, #152443 0%, #071426 55%, #030914 100% );
 }
-
-/* ==========================================================================
-   FIGURAS DECORATIVAS
-   ========================================================================== */
 
 .figura {
     position: absolute;
@@ -71,10 +59,6 @@ body {
     border-radius: 130px;
     transform: rotate(45deg);
 }
-
-/* ==========================================================================
-   TARJETA
-   ========================================================================== */
 
 .login-card {
     position: relative;
@@ -101,10 +85,6 @@ body {
         background: linear-gradient( 90deg, transparent, rgba(56, 189, 248, 0.8), transparent );
     }
 
-/* ==========================================================================
-   LOGOTIPO
-   ========================================================================== */
-
 .login-logo {
     margin-bottom: 38px;
     text-align: center;
@@ -114,22 +94,6 @@ body {
         max-width: 100%;
         height: auto;
     }
-
-.logo-s {
-    width: 74px;
-    height: 74px;
-    margin: 0 auto 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
-    font-size: 48px;
-    font-weight: 800;
-    background: linear-gradient( 145deg, #38bdf8, #2563eb 55%, #1e3a8a );
-    border: 1px solid rgba(125, 211, 252, 0.75);
-    border-radius: 20px;
-    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.35);
-}
 
 .login-logo h1 {
     margin: 0;
@@ -141,10 +105,6 @@ body {
     .login-logo h1 span {
         color: var(--login-celeste);
     }
-
-/* ==========================================================================
-   CAMPOS
-   ========================================================================== */
 
 .campo-login {
     width: 100%;
@@ -217,10 +177,6 @@ body {
         transition: background-color 5000s ease-in-out 0s;
     }
 
-/* ==========================================================================
-   BOTÓN DEL OJO
-   ========================================================================== */
-
 .btn-password {
     position: absolute;
     z-index: 3;
@@ -250,10 +206,6 @@ body {
         outline-offset: 1px;
     }
 
-/* ==========================================================================
-   BLOQ MAYÚS
-   ========================================================================== */
-
 .aviso-mayusculas {
     display: none;
     align-items: center;
@@ -266,10 +218,6 @@ body {
     .aviso-mayusculas.activo {
         display: flex;
     }
-
-/* ==========================================================================
-   RECORDAR MI USUARIO (INTERRUPTOR)
-   ========================================================================== */
 
 .recordar-usuario {
     display: inline-flex;
@@ -326,10 +274,6 @@ body {
     outline-offset: 2px;
 }
 
-/* ==========================================================================
-   BOTONES
-   ========================================================================== */
-
 .btn-iniciar,
 .btn-cambiar-password {
     width: 100%;
@@ -372,10 +316,6 @@ body {
         transform: none;
     }
 
-/* ==========================================================================
-   VALIDACIONES
-   ========================================================================== */
-
 .mensaje-validacion,
 .mensaje-error,
 .mensaje-modal {
@@ -417,10 +357,6 @@ body {
     display: none;
 }
 
-/* ==========================================================================
-   MODAL DE CAMBIO DE CONTRASEÑA
-   ========================================================================== */
-
 .modal-password {
     position: fixed;
     z-index: 1000;
@@ -431,7 +367,6 @@ body {
     padding: 20px;
     /* Fondo transparente para seguir viendo el Login */
     background: rgba(2, 8, 23, 0.48);
-    /* Desenfoque ligero, no tapa la pantalla */
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
 }
@@ -500,10 +435,6 @@ body {
     }
 }
 
-/* ==========================================================================
-   SWEETALERT
-   ========================================================================== */
-
 .swal-dark-blue {
     border: 1px solid rgba(56, 189, 248, 0.35);
     border-radius: 18px;
@@ -520,12 +451,6 @@ body {
     border-radius: 10px;
     cursor: pointer;
 }
-
-/* ==========================================================================
-   CAMBIAR ASPECTO (ESQUINA SUPERIOR DERECHA)
-   Interruptor: en oscuro la perilla va a la izquierda y se ve la luna;
-   en claro la perilla va a la derecha y se ve el sol.
-   ========================================================================== */
 
 .btn-tema-login {
     position: absolute;
@@ -580,11 +505,6 @@ body {
         transition: left 0.35s ease, background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     }
 
-/* ==========================================================================
-   ACERCA DEL SISTEMA (mismo diseño que en la pantalla principal)
-   ========================================================================== */
-
-/* Botón redondo (i) en la esquina inferior derecha */
 .btn-info-system {
     position: absolute;
     z-index: 5;
@@ -730,12 +650,7 @@ body {
     border-radius: 6px;
 }
 
-/* ==========================================================================
-   RESPONSIVO
-   ========================================================================== */
-
 @media (max-width: 600px) {
-
     .login-page {
         padding: 20px 15px;
     }
@@ -750,13 +665,6 @@ body {
         margin-bottom: 32px;
     }
 
-    .logo-s {
-        width: 66px;
-        height: 66px;
-        font-size: 43px;
-        border-radius: 17px;
-    }
-
     .login-logo h1 {
         font-size: 33px;
     }
@@ -767,7 +675,6 @@ body {
 }
 
 @media (max-width: 380px) {
-
     .login-card {
         padding: 34px 20px 38px;
     }

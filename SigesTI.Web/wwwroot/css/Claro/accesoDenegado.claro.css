@@ -7,7 +7,6 @@
    ========================================================================== */
 
 @media screen {
-
     html[data-tema="claro"] .acceso-card {
         background: linear-gradient(145deg, rgba(255, 255, 255, 0.99), rgba(255, 255, 255, 0.99));
         border: 1px solid rgba(148, 163, 184, 0.36);
@@ -32,5 +31,4 @@
     html[data-tema="claro"] .btn-volver:hover {
         color: #0f172a;
     }
-
 }

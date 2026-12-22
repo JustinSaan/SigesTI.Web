@@ -46,12 +46,17 @@ namespace SigesTI.Web.Pages.Personal
                 .ToList();
         }
 
+        private JsonResult Error(string mensaje)
+        {
+            return new JsonResult(new { success = false, message = mensaje });
+        }
+
         // Id = 0 registra, Id > 0 actualiza
         public async Task<IActionResult> OnPostGuardarAsync([FromBody] PersonalDTO dto)
         {
             if (dto == null)
             {
-                return new JsonResult(new { success = false, message = "Datos inválidos." });
+                return Error("Datos inválidos.");
             }
 
             var accion = dto.Id == 0 ? Accion.Crear : Accion.Editar;
@@ -67,25 +72,25 @@ namespace SigesTI.Web.Pages.Personal
 
             if (dto.Nombre == "" || dto.Area == "" || dto.Puesto == "" || dto.Correo == "")
             {
-                return new JsonResult(new { success = false, message = "Nombre, área, puesto y correo son obligatorios." });
+                return Error("Nombre, área, puesto y correo son obligatorios.");
             }
 
             if (!new EmailAddressAttribute().IsValid(dto.Correo))
             {
-                return new JsonResult(new { success = false, message = "El correo electrónico no es válido." });
+                return Error("El correo electrónico no es válido.");
             }
 
             // necesita usuario para que le llegue la notificacion
             if (dto.PuedeAutorizar && !dto.IdUsuario.HasValue)
             {
-                return new JsonResult(new { success = false, message = "Para que pueda autorizar solicitudes, liga primero su usuario del sistema." });
+                return Error("Para que pueda autorizar solicitudes, liga primero su usuario del sistema.");
             }
 
             if (dto.IdUsuario.HasValue)
             {
                 if (!await _context.UsuariosSistema.AnyAsync(u => u.IdUsuario == dto.IdUsuario))
                 {
-                    return new JsonResult(new { success = false, message = "El usuario del sistema ya no existe." });
+                    return Error("El usuario del sistema ya no existe.");
                 }
 
                 var ligadoA = await _context.Personal
@@ -95,7 +100,7 @@ namespace SigesTI.Web.Pages.Personal
 
                 if (ligadoA != null)
                 {
-                    return new JsonResult(new { success = false, message = $"Ese usuario ya está ligado a {ligadoA}." });
+                    return Error($"Ese usuario ya está ligado a {ligadoA}.");
                 }
             }
 
@@ -112,7 +117,7 @@ namespace SigesTI.Web.Pages.Personal
                 persona = await _context.Personal.FindAsync(dto.Id);
                 if (persona == null || persona.Eliminado)
                 {
-                    return new JsonResult(new { success = false, message = "La persona ya no existe." });
+                    return Error("La persona ya no existe.");
                 }
             }
 
@@ -149,17 +154,13 @@ namespace SigesTI.Web.Pages.Personal
             var persona = await _context.Personal.FindAsync(id);
             if (persona == null || persona.Eliminado)
             {
-                return new JsonResult(new { success = false, message = "La persona ya no existe." });
+                return Error("La persona ya no existe.");
             }
 
             string? pendientes = await DescribirPendientesAsync(persona);
             if (pendientes != null)
             {
-                return new JsonResult(new
-                {
-                    success = false,
-                    message = $"Todavía tiene pendientes: {pendientes}. Termínalos o asígnalos a otra persona y vuelve a intentarlo."
-                });
+                return Error($"Todavía tiene pendientes: {pendientes}. Termínalos o asígnalos a otra persona y vuelve a intentarlo.");
             }
 
             // sus equipos quedan sin ejecutivo; los respaldos anteriores conservan su nombre
@@ -256,7 +257,7 @@ namespace SigesTI.Web.Pages.Personal
         {
             if (idsOrdenados == null || idsOrdenados.Count == 0)
             {
-                return new JsonResult(new { success = false, message = "Lista de IDs vacía." });
+                return Error("Lista de IDs vacía.");
             }
 
             var personas = await _context.Personal

@@ -1,8 +1,6 @@
 namespace SigesTI.Web.Models
 {
-    /// <summary>
-    /// Datos de un sistema de la Campaña de Renovación (nombre, palabras clave, prefijos de serie y colores).
-    /// </summary>
+    // Datos de un sistema de la Campaña de Renovación (nombre, palabras clave, prefijos de serie y colores).
     public class SistemaCampana
     {
         public string Nombre { get; set; } = string.Empty;
@@ -13,9 +11,7 @@ namespace SigesTI.Web.Models
         public string ColorTexto { get; set; } = "#FFFFFF";
     }
 
-    /// <summary>
-    /// Catálogo único de sistemas. Se usa en el servidor, en la vista y en el JS (se envía como JSON).
-    /// </summary>
+    // Catálogo único de sistemas. Se usa en el servidor, en la vista y en el JS (se envía como JSON).
     public static class SistemasCampana
     {
         // El orden importa: se revisa de arriba hacia abajo

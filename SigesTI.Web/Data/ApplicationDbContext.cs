@@ -20,7 +20,7 @@ namespace SigesTI.Web.Data
         public DbSet<SistemaTicket> SistemasTicket { get; set; }
         public DbSet<CategoriaTicket> CategoriasTicket { get; set; }
         public DbSet<SubcategoriaTicket> SubcategoriasTicket { get; set; }
-        public DbSet<SigesTI.Web.Models.Personal> Personal { get; set; }
+        public DbSet<Personal> Personal { get; set; }
         public DbSet<Cliente> Clientes { get; set; }
         public DbSet<ContactoCliente> ContactosCliente { get; set; }
         public DbSet<TareaProgramada> TareasProgramadas { get; set; }
@@ -34,27 +34,17 @@ namespace SigesTI.Web.Data
 
         public DbSet<GraficaPersonalizada> GraficasPersonalizadas { get; set; }
 
-
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            // 1. Mapeo de la tabla Personal
-            modelBuilder.Entity<SigesTI.Web.Models.Personal>().ToTable("Personal");
-
-            // 2. Clave primaria de Personal es 'Id' tal como lo tienes declarado
-            modelBuilder.Entity<SigesTI.Web.Models.Personal>().HasKey(p => p.Id);
-
-            // 3. Mapeo de la tabla Solicitudes
+            modelBuilder.Entity<Personal>().ToTable("Personal");
             modelBuilder.Entity<Solicitud>().ToTable("Solicitudes");
 
-            // 4. Relación corregida definitiva:
-            // Conecta IdPersonal de la Solicitud con el Id del Personal
             modelBuilder.Entity<Solicitud>()
                 .HasOne(s => s.Personal)
                 .WithMany()
-                .HasForeignKey(s => s.IdPersonal)
-                .HasPrincipalKey(p => p.Id);
+                .HasForeignKey(s => s.IdPersonal);
         }
     }
 }

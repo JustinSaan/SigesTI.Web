@@ -1,3 +1,4 @@
+using SigesTI.Web.Seguridad;
 using System.ComponentModel.DataAnnotations;
 
 namespace SigesTI.Web.Models
@@ -24,5 +25,18 @@ namespace SigesTI.Web.Models
         public bool PuedeEliminar { get; set; }
 
         public bool PuedeExportar { get; set; }
+
+        public bool Permite(Accion accion)
+        {
+            return accion switch
+            {
+                Accion.Ver => PuedeVer,
+                Accion.Crear => PuedeCrear,
+                Accion.Editar => PuedeEditar,
+                Accion.Eliminar => PuedeEliminar,
+                Accion.Exportar => PuedeExportar,
+                _ => false
+            };
+        }
     }
 }

@@ -37,9 +37,6 @@ namespace SigesTI.Web.Models
         [NotMapped]
         public bool DisponibleEnTickets => Activo && EnTickets;
 
-        [NotMapped]
-        public bool DisponibleEnRequerimientos => Activo && EnRequerimientos;
-
         // Posición en las listas y en las columnas de los indicadores
         public int Orden { get; set; }
 

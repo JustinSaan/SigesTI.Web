@@ -175,19 +175,6 @@
         border: 1px solid #94a3b8 !important;
     }
 
-.actividades-container .text-highlight,
-.tabla-sigest .ticket-number,
-.tabla-sigest .badge-escalado {
-    color: #38bdf8 !important;
-    font-weight: 700 !important;
-    background-color: rgba(56, 189, 248, 0.15) !important;
-    padding: 4px 10px !important;
-    border-radius: 6px !important;
-    border: 1px solid rgba(56, 189, 248, 0.35) !important;
-    display: inline-block !important;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2) !important;
-}
-
 .actividades-container label {
     color: #cbd5e1 !important;
     font-size: 0.82rem !important;
@@ -394,8 +381,7 @@
         box-shadow: 0 0 10px rgba(126, 34, 206, 0.4) !important;
     }
 
-    .badge-area-sigest.area-administracion,
-    .badge-area-sigest.area-capital-humano {
+    .badge-area-sigest.area-administracion {
         background-color: #451a03 !important;
         color: #fef3c7 !important;
         border: 1px solid #b45309 !important;
@@ -423,8 +409,7 @@
         box-shadow: 0 0 10px rgba(154, 52, 18, 0.4) !important;
     }
 
-    .badge-area-sigest.area-sistemas,
-    .badge-area-sigest.area-ti {
+    .badge-area-sigest.area-sistemas {
         background-color: #1e1b4b !important;
         color: #e0e7ff !important;
         border: 1px solid #4338ca !important;
@@ -445,16 +430,7 @@
         box-shadow: 0 0 10px rgba(131, 24, 67, 0.4) !important;
     }
 
-    .badge-area-sigest.area-operaciones,
-    .badge-area-sigest.area-logistica {
-        background-color: #4a044e !important;
-        color: #fae8ff !important;
-        border: 1px solid #86198f !important;
-        box-shadow: 0 0 10px rgba(134, 25, 143, 0.4) !important;
-    }
-
-    .badge-area-sigest.area-contabilidad,
-    .badge-area-sigest.area-finanzas {
+    .badge-area-sigest.area-contabilidad {
         background-color: #3b200b !important;
         color: #fef3c7 !important;
         border: 1px solid #78350f !important;
@@ -594,18 +570,6 @@ tr.fila-inactiva:hover td {
     opacity: 0.55 !important;
 }
 
-.badge-proximo-respaldo {
-    background-color: rgba(56, 189, 248, 0.08) !important;
-    color: #38bdf8 !important;
-    border: 1px dashed rgba(56, 189, 248, 0.5) !important;
-    font-weight: 700 !important;
-    font-size: 0.78rem !important;
-    padding: 6px 12px !important;
-    border-radius: 8px !important;
-    display: inline-block !important;
-    box-shadow: 0 0 8px rgba(56, 189, 248, 0.2) !important;
-}
-
 .badge-equipo-inactivo {
     background-color: rgba(148, 163, 184, 0.08) !important;
     color: #64748b !important;
@@ -616,67 +580,6 @@ tr.fila-inactiva:hover td {
     border-radius: 8px !important;
     display: inline-block !important;
 }
-
-.btn-anadir-fecha-sigest {
-    color: #38bdf8 !important;
-    background: rgba(56, 189, 248, 0.1) !important;
-    border: 1px solid rgba(56, 189, 248, 0.4) !important;
-    border-radius: 8px !important;
-    font-weight: 700 !important;
-    padding: 7px 14px !important;
-    transition: all 0.2s ease !important;
-}
-
-    .btn-anadir-fecha-sigest:hover {
-        color: #ffffff !important;
-        background: #0284c7 !important;
-        border-color: #38bdf8 !important;
-        box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3) !important;
-    }
-
-.btn-guardar-edicion-sigest {
-    color: #ffffff !important;
-    background: linear-gradient(135deg, #b45309, #78350f) !important;
-    border: 1px solid #d97706 !important;
-    border-radius: 8px !important;
-    font-weight: 700 !important;
-    transition: all 0.2s ease !important;
-    box-shadow: 0 4px 12px rgba(180, 83, 9, 0.3) !important;
-}
-
-    .btn-guardar-edicion-sigest:hover {
-        background: linear-gradient(135deg, #d97706, #b45309) !important;
-        box-shadow: 0 6px 16px rgba(217, 119, 6, 0.4) !important;
-    }
-
-.btn-guardar-estatus-sigest {
-    color: #ffffff !important;
-    background: linear-gradient(135deg, #047857, #064e3b) !important;
-    border: 1px solid #059669 !important;
-    border-radius: 8px !important;
-    font-weight: 700 !important;
-    transition: all 0.2s ease !important;
-    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.3) !important;
-}
-
-    .btn-guardar-estatus-sigest:hover {
-        background: linear-gradient(135deg, #059669, #047857) !important;
-        box-shadow: 0 6px 16px rgba(5, 150, 105, 0.4) !important;
-        transform: translateY(-1px);
-    }
-
-.btn-actualizar-fecha-sigest {
-    color: #ffffff !important;
-    background: linear-gradient(135deg, #0369a1, #075985) !important;
-    border: 1px solid #0284c7 !important;
-    border-radius: 8px !important;
-    font-weight: 700 !important;
-    transition: all 0.2s ease !important;
-}
-
-    .btn-actualizar-fecha-sigest:hover {
-        background: linear-gradient(135deg, #0284c7, #0369a1) !important;
-    }
 
 .btn-guardar {
     display: inline-flex;
@@ -1168,4 +1071,3 @@ tr.fila-inactiva:hover td {
 .modal-respaldo-sigest .input-group .form-control:only-child {
     border-radius: 10px !important;
 }
-
