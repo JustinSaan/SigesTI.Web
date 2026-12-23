@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<style>
+.late { transform-origin: 24px 24px; animation: late 1.2s steps(4) infinite alternate; }
+@keyframes late { from { transform: scale(.72) rotate(-14deg); } to { transform: scale(1) rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<g class="late"><path d="M24 12Q24 5 30 4" stroke="#3f7d2c" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="14" cy="27" rx="10" ry="14" fill="#ea6a0c"/><ellipse cx="34" cy="27" rx="10" ry="14" fill="#ea6a0c"/><ellipse cx="24" cy="27" rx="11" ry="15" fill="#fb8b24"/><path d="M13 21l6 5h-8ZM35 21l-6 5h8ZM11 30q13 5 26 0q-4 9-13 9t-13-9Z" fill="#431407"/></g>
+</svg>

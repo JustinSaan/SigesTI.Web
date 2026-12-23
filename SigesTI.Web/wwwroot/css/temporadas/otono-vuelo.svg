@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="124" viewBox="0 0 300 124">
+<style>
+.b1 { animation: brinco 1s steps(3) infinite alternate; }
+.b2 { animation: brinco 1s steps(3) -1s infinite alternate; }
+@keyframes brinco { to { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<g class="b1"><path transform="translate(24 40) scale(0.9)" class="ala" d="M0-4L2-7L3-3Q10-12 20-8Q15-5 15 1Q10-2 7 3Q3 1 0 7Q-3 1-7 3Q-10-2-15 1Q-15-5-20-8Q-10-12-3-3L-2-7Z" fill="#9b5fd0"/><path transform="translate(262 28) scale(0.8)" class="ala" d="M0-4L2-7L3-3Q10-12 20-8Q15-5 15 1Q10-2 7 3Q3 1 0 7Q-3 1-7 3Q-10-2-15 1Q-15-5-20-8Q-10-12-3-3L-2-7Z" fill="#9b5fd0"/></g>
+<g class="b2"><path transform="translate(52 84) scale(0.65)" class="ala" d="M0-4L2-7L3-3Q10-12 20-8Q15-5 15 1Q10-2 7 3Q3 1 0 7Q-3 1-7 3Q-10-2-15 1Q-15-5-20-8Q-10-12-3-3L-2-7Z" fill="#9b5fd0"/><path transform="translate(286 62) scale(0.6)" class="ala" d="M0-4L2-7L3-3Q10-12 20-8Q15-5 15 1Q10-2 7 3Q3 1 0 7Q-3 1-7 3Q-10-2-15 1Q-15-5-20-8Q-10-12-3-3L-2-7Z" fill="#9b5fd0"/></g>
+<path d="M92 92L236 74" stroke="#a8743c" stroke-width="5" stroke-linecap="round"/>
+<path d="M112 90Q84 74 60 86Q70 92 58 98Q72 100 66 108Q94 112 112 90Z" fill="#e0992f"/><path d="M108 84L114 96" stroke="#7e2f8e" stroke-width="5"/>
+<path d="M134 44Q104 46 92 70Q106 66 108 76Q122 68 130 78L150 60Z" fill="#5b2a80"/>
+<path d="M136 44Q160 38 164 60L166 84H128Q126 60 136 44Z" fill="#6d3496"/><path d="M129 70H165" stroke="#f97b1c" stroke-width="4"/>
+<path d="M156 54Q172 66 188 76" stroke="#6d3496" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="190" cy="77" r="5" fill="#9ccc65"/>
+<path d="M150 82Q172 86 180 100L176 110" stroke="#2d1640" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M172 106L190 112L172 115Z" fill="#f97b1c"/>
+<path d="M142 26Q126 38 126 56Q140 54 148 44Z" fill="#f97b1c"/>
+<circle cx="154" cy="32" r="12" fill="#9ccc65"/><path d="M164 30L177 35L163 38Z" fill="#8bbb55"/><circle cx="159" cy="29" r="1.9" fill="#1f1328"/><path d="M157 40Q162 41 165 38" stroke="#1f1328" stroke-width="1.6" fill="none"/>
+<path d="M130 24Q154 16 178 22Q156 28 130 24Z" fill="#2d1640"/><path d="M140 21Q142 4 128-0Q152-2 166 19Z" fill="#2d1640"/><path d="M140 20Q152 15 166 19" stroke="#f97b1c" stroke-width="4" fill="none"/>
+</svg>

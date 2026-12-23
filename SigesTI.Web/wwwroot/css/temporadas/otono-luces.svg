@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="12" viewBox="0 0 48 12">
+<style>
+.luz { animation: luz 1.2s steps(4) infinite alternate; }
+@keyframes luz { from { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<g class="luz" style="animation-delay:-0.0s" transform="translate(6 6)"><ellipse rx="4.4" ry="3.7" cy=".6" fill="#f97316" stroke="#9a3f08" stroke-width=".6"/><path d="M0-3v7M-2-2.4q-1.4 3 0 6M2-2.4q1.4 3 0 6" stroke="#c2560c" stroke-width=".6" fill="none"/><path d="M0-3l.8-2.2" stroke="#3f7d2c" stroke-width="1.3"/></g><g class="luz" style="animation-delay:-0.9s" transform="translate(18 6)"><circle r="3.6" fill="#8b3fd1" stroke="#fff" stroke-width=".9"/><circle cx="-1.1" cy="-1.2" r="1" fill="#fff" opacity=".8"/></g><g class="luz" style="animation-delay:-0.0s" transform="translate(30 6)"><ellipse rx="4.4" ry="3.7" cy=".6" fill="#f97316" stroke="#9a3f08" stroke-width=".6"/><path d="M0-3v7M-2-2.4q-1.4 3 0 6M2-2.4q1.4 3 0 6" stroke="#c2560c" stroke-width=".6" fill="none"/><path d="M0-3l.8-2.2" stroke="#3f7d2c" stroke-width="1.3"/></g><g class="luz" style="animation-delay:-0.9s" transform="translate(42 6)"><circle r="3.6" fill="#65a30d" stroke="#fff" stroke-width=".9"/><circle cx="-1.1" cy="-1.2" r="1" fill="#fff" opacity=".8"/></g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="64" viewBox="0 0 90 64">
+<style>
+.viento { animation: viento 1.2s steps(4) infinite alternate; }
+@keyframes viento { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.salta { animation: salta 1.2s steps(4) infinite alternate; }
+@keyframes salta { to { transform: translateY(-5px); } }
+.brilla { animation: brilla 1.2s steps(4) infinite alternate; }
+@keyframes brilla { to { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<g transform="translate(30 62) scale(1)"><g class="viento"><rect x="-3" y="-15" width="6" height="12" fill="#6b4226"/><path d="M0-48L13-30H7L18-14H-18L-7-30H-13Z" fill="#15803d"/><path d="M0-55l2.5 5 5.5.6-4 3.7 1 5.4-5-2.7-5 2.7 1-5.4-4-3.7 5.5-.6Z" fill="#fbbf24"/><path d="M-9-31Q1-26 9-32M-14-17Q2-12 13-20" stroke="#fbbf24" stroke-width="1.8" fill="none"/><g class="brilla"><circle cx="-3" cy="-36" r="2" fill="#ef4444"/><circle cx="8" cy="-23" r="2" fill="#38bdf8"/><circle cx="-8" cy="-21" r="2" fill="#f472b6"/></g></g></g>
+<g class="salta"><rect x="48" y="45" width="16" height="15" rx="1.5" fill="#dc2626"/><path d="M56 60V45M48 52.5H64" stroke="#fbbf24" stroke-width="3"/><path d="M56 45q-9-9-9-2t9 2q9-9 9-2t-9 2" fill="none" stroke="#fbbf24" stroke-width="2.4"/></g><g class="salta" style="animation-delay:-0.9s"><rect x="67" y="49" width="14" height="11" rx="1.5" fill="#2563eb"/><path d="M74 60V49M67 54.5H81" stroke="#f1f5f9" stroke-width="3"/><path d="M74 49q-9-9-9-2t9 2q9-9 9-2t-9 2" fill="none" stroke="#f1f5f9" stroke-width="2.4"/></g><path d="M0 64V60Q14 54 30 58T62 57T90 60V64Z" fill="#eaf3fb" stroke="#b3cfe8" stroke-width=".7"/>
+</svg>

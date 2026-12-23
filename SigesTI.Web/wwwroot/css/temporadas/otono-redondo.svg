@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<style>
+.hoja { animation: hoja 1.2s steps(4) infinite alternate; }
+@keyframes hoja { from { transform: rotate(-30deg); } to { transform: rotate(30deg); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<g transform="translate(16 25.3) scale(-0.62 0.62) rotate(54)"><path class="hoja" d="M0-11L3-6L8-8L7-3L12-1L7 3L8 7L2 6L0 9L-2 6L-8 7L-7 3L-12-1L-7-3L-8-8L-3-6Z" fill="#d97706"/></g><g transform="translate(84 25.3) scale(0.62 0.62) rotate(54)"><path class="hoja" d="M0-11L3-6L8-8L7-3L12-1L7 3L8 7L2 6L0 9L-2 6L-8 7L-7 3L-12-1L-7-3L-8-8L-3-6Z" fill="#d97706"/></g><g transform="translate(24.7 16.5) scale(-0.74 0.74) rotate(37)"><path class="hoja" d="M0-11L3-6L8-8L7-3L12-1L7 3L8 7L2 6L0 9L-2 6L-8 7L-7 3L-12-1L-7-3L-8-8L-3-6Z" fill="#b91c1c"/></g><g transform="translate(75.3 16.5) scale(0.74 0.74) rotate(37)"><path class="hoja" d="M0-11L3-6L8-8L7-3L12-1L7 3L8 7L2 6L0 9L-2 6L-8 7L-7 3L-12-1L-7-3L-8-8L-3-6Z" fill="#b91c1c"/></g><g transform="translate(36.3 10.3) scale(-0.8 0.8) rotate(19)"><path class="hoja" d="M0-11L3-6L8-8L7-3L12-1L7 3L8 7L2 6L0 9L-2 6L-8 7L-7 3L-12-1L-7-3L-8-8L-3-6Z" fill="#f59e0b"/></g><g transform="translate(63.7 10.3) scale(0.8 0.8) rotate(19)"><path class="hoja" d="M0-11L3-6L8-8L7-3L12-1L7 3L8 7L2 6L0 9L-2 6L-8 7L-7 3L-12-1L-7-3L-8-8L-3-6Z" fill="#f59e0b"/></g><g transform="translate(50 10.5) scale(0.9 0.9) rotate(0)"><path class="hoja" d="M0-11L3-6L8-8L7-3L12-1L7 3L8 7L2 6L0 9L-2 6L-8 7L-7 3L-12-1L-7-3L-8-8L-3-6Z" fill="#ea580c"/></g>
+</svg>

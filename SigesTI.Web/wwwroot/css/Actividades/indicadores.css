@@ -137,6 +137,11 @@
         transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
+    .ind-campo select {
+        display: flex;
+        align-items: center;
+    }
+
         .ind-campo input:focus,
         .ind-campo select:focus {
             border-color: var(--ind-azul);

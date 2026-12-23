@@ -7,7 +7,7 @@
 }
 
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" @SigesTI.Web.Pages.Shared.Temporada.Atributo>
 
 <head>
     <meta charset="utf-8" />
@@ -22,6 +22,10 @@
         try {
             if (localStorage.getItem("tema") === "claro") document.documentElement.setAttribute("data-tema", "claro");
         } catch (e) { }
+
+        // Animaciones del fondo, solo si el navegador puede con ellas
+        if ("transferControlToOffscreen" in HTMLCanvasElement.prototype && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+            document.documentElement.classList.add("con-escena");
     </script>
 
     <link rel="icon"
@@ -40,6 +44,10 @@
     <!-- Tema claro: solo aplica con <html data-tema="claro"> -->
     <link rel="stylesheet"
           href="~/css/Claro/login.claro.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/temporadas.css"
           asp-append-version="true" />
 </head>
 
@@ -403,6 +411,7 @@
     <script src="~/js/tema.js"
             asp-append-version="true">
     </script>
+    <script src="~/js/temporadas.js" data-escena="@Url.Content("~/js/temporadas-escena.js")" asp-append-version="true"></script>
 
 </body>
 

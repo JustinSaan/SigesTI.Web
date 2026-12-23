@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="12" viewBox="0 0 40 12">
+<style>
+.nieve { animation: nieve 1.2s steps(4) infinite alternate; }
+@keyframes nieve { from { transform: scaleY(.72); } to { transform: scaleY(1.1); } }
+.brilla { animation: brilla 1.2s steps(4) infinite alternate; }
+@keyframes brilla { to { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<g class="nieve"><path d="M0 5L1.3 3.2L2.5 2.5L3.8 2L5 1.5L6.3 1.2L7.5 1L8.8 1.1L10 1.4L11.3 1.6L12.5 1.8L13.8 1.9L15 1.8L16.3 1.5L17.5 1.2L18.8 1L20 0.9L21.3 1L22.5 1.2L23.8 1.5L25 1.8L26.3 1.9L27.5 1.8L28.8 1.6L30 1.4L31.3 1.1L32.5 1L33.8 1.2L35 1.5L36.3 2L37.5 2.5L38.8 3.2L40 5L40 5L38.8 5.2L37.5 6.2L36.3 7.6L35 9L33.8 9.9L32.5 9.9L31.3 9L30 7.6L28.8 6.2L27.5 5.2L26.3 5L25 5.8L23.8 7.1L22.5 8.6L21.3 9.8L20 10.2L18.8 9.8L17.5 8.6L16.3 7.1L15 5.8L13.8 5L12.5 5.2L11.3 6.2L10 7.6L8.8 9L7.5 9.9L6.3 9.9L5 9L3.8 7.6L2.5 6.2L1.3 5.2L0 5Z" fill="#f4f9ff"/><path d="M0 5L1.3 3.2L2.5 2.5L3.8 2L5 1.5L6.3 1.2L7.5 1L8.8 1.1L10 1.4L11.3 1.6L12.5 1.8L13.8 1.9L15 1.8L16.3 1.5L17.5 1.2L18.8 1L20 0.9L21.3 1L22.5 1.2L23.8 1.5L25 1.8L26.3 1.9L27.5 1.8L28.8 1.6L30 1.4L31.3 1.1L32.5 1L33.8 1.2L35 1.5L36.3 2L37.5 2.5L38.8 3.2L40 5M40 5L38.8 5.2L37.5 6.2L36.3 7.6L35 9L33.8 9.9L32.5 9.9L31.3 9L30 7.6L28.8 6.2L27.5 5.2L26.3 5L25 5.8L23.8 7.1L22.5 8.6L21.3 9.8L20 10.2L18.8 9.8L17.5 8.6L16.3 7.1L15 5.8L13.8 5L12.5 5.2L11.3 6.2L10 7.6L8.8 9L7.5 9.9L6.3 9.9L5 9L3.8 7.6L2.5 6.2L1.3 5.2L0 5" fill="none" stroke="#7fb2dc"/>
+<g fill="#7cc4f5"><circle class="brilla" style="animation-delay:-0.0s" cx="8" cy="4.5" r="1.5"/><circle class="brilla" style="animation-delay:-0.9s" cx="20" cy="4.5" r="1.5"/><circle class="brilla" style="animation-delay:-0.0s" cx="32" cy="4.5" r="1.5"/></g></g>
+</svg>

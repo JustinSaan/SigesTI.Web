@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+<g opacity=".7">
+<g transform="translate(50 70) rotate(0) scale(0.8)"><path d="M0-11L3-6L8-8L7-3L12-1L7 3L8 7L2 6L0 9L-2 6L-8 7L-7 3L-12-1L-7-3L-8-8L-3-6Z" fill="#ea580c"/><path d="M0-7V15" stroke="#7c2d12" stroke-width="1.2"/></g>
+<g transform="translate(190 30) rotate(67) scale(1)"><path d="M0-11Q9-2 0 10Q-9-2 0-11Z" fill="#f59e0b"/><path d="M0-8V14" stroke="#7c2d12"/></g>
+<g transform="translate(330 110) rotate(134) scale(1.2)"><path d="M0-11L3-6L8-8L7-3L12-1L7 3L8 7L2 6L0 9L-2 6L-8 7L-7 3L-12-1L-7-3L-8-8L-3-6Z" fill="#b91c1c"/><path d="M0-7V15" stroke="#7c2d12" stroke-width="1.2"/></g>
+<g transform="translate(450 50) rotate(201) scale(0.8)"><path d="M0-11Q9-2 0 10Q-9-2 0-11Z" fill="#c2410c"/><path d="M0-8V14" stroke="#7c2d12"/></g>
+<path transform="translate(110 200) scale(0.8)" d="M0-4L2-7L3-3Q10-12 20-8Q15-5 15 1Q10-2 7 3Q3 1 0 7Q-3 1-7 3Q-10-2-15 1Q-15-5-20-8Q-10-12-3-3L-2-7Z" fill="#8b4fbf"/>
+<g transform="translate(260 240) rotate(335) scale(1.2)"><path d="M0-11Q9-2 0 10Q-9-2 0-11Z" fill="#ea580c"/><path d="M0-8V14" stroke="#7c2d12"/></g>
+<g transform="translate(400 220) rotate(42) scale(0.8)"><path d="M0-11L3-6L8-8L7-3L12-1L7 3L8 7L2 6L0 9L-2 6L-8 7L-7 3L-12-1L-7-3L-8-8L-3-6Z" fill="#f59e0b"/><path d="M0-7V15" stroke="#7c2d12" stroke-width="1.2"/></g>
+<g transform="translate(40 340) rotate(109) scale(1)"><path d="M0-11Q9-2 0 10Q-9-2 0-11Z" fill="#b91c1c"/><path d="M0-8V14" stroke="#7c2d12"/></g>
+<g transform="translate(180 390) rotate(176) scale(1.2)"><path d="M0-11L3-6L8-8L7-3L12-1L7 3L8 7L2 6L0 9L-2 6L-8 7L-7 3L-12-1L-7-3L-8-8L-3-6Z" fill="#c2410c"/><path d="M0-7V15" stroke="#7c2d12" stroke-width="1.2"/></g>
+<path transform="translate(320 360) scale(0.8)" d="M0-4L2-7L3-3Q10-12 20-8Q15-5 15 1Q10-2 7 3Q3 1 0 7Q-3 1-7 3Q-10-2-15 1Q-15-5-20-8Q-10-12-3-3L-2-7Z" fill="#8b4fbf"/>
+<g transform="translate(460 410) rotate(310) scale(1)"><path d="M0-11L3-6L8-8L7-3L12-1L7 3L8 7L2 6L0 9L-2 6L-8 7L-7 3L-12-1L-7-3L-8-8L-3-6Z" fill="#ea580c"/><path d="M0-7V15" stroke="#7c2d12" stroke-width="1.2"/></g>
+<g transform="translate(90 460) rotate(17) scale(1.2)"><path d="M0-11Q9-2 0 10Q-9-2 0-11Z" fill="#f59e0b"/><path d="M0-8V14" stroke="#7c2d12"/></g>
+</g>
+</svg>

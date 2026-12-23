@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<style>
+.late { transform-origin: 24px 24px; animation: late 1.2s steps(4) infinite alternate; }
+@keyframes late { from { transform: scale(.72) rotate(-14deg); } to { transform: scale(1) rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<g class="late"><ellipse transform="rotate(0 24 24)" cx="24" cy="12.5" rx="7" ry="9.5" fill="#0a8f5b" stroke="#8a9a90" stroke-width=".8"/><ellipse transform="rotate(60 24 24)" cx="24" cy="12.5" rx="7" ry="9.5" fill="#ffffff" stroke="#8a9a90" stroke-width=".8"/><ellipse transform="rotate(120 24 24)" cx="24" cy="12.5" rx="7" ry="9.5" fill="#d4213d" stroke="#8a9a90" stroke-width=".8"/><ellipse transform="rotate(180 24 24)" cx="24" cy="12.5" rx="7" ry="9.5" fill="#0a8f5b" stroke="#8a9a90" stroke-width=".8"/><ellipse transform="rotate(240 24 24)" cx="24" cy="12.5" rx="7" ry="9.5" fill="#ffffff" stroke="#8a9a90" stroke-width=".8"/><ellipse transform="rotate(300 24 24)" cx="24" cy="12.5" rx="7" ry="9.5" fill="#d4213d" stroke="#8a9a90" stroke-width=".8"/><circle cx="24" cy="24" r="6" fill="#f5c542" stroke="#c79a3a"/></g>
+</svg>

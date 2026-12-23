@@ -496,8 +496,8 @@
 .cuenta-usuario {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 10px;
+    padding-left: 12px;
 }
 
 .cuenta-usuario-nombre {
@@ -1515,10 +1515,6 @@
 
     .cuenta-tabs {
         flex-direction: column;
-    }
-
-    .modal-cuenta .modal-header {
-        flex-wrap: wrap;
     }
 }
 

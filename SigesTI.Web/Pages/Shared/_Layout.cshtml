@@ -31,7 +31,7 @@
     bool verMenuCuenta = verCuenta || verPersonal;
 }
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" @SigesTI.Web.Pages.Shared.Temporada.Atributo>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -42,6 +42,10 @@
         try {
             if (localStorage.getItem("tema") === "claro") document.documentElement.setAttribute("data-tema", "claro");
         } catch (e) { }
+
+        // Animaciones del fondo, solo si el navegador puede con ellas
+        if ("transferControlToOffscreen" in HTMLCanvasElement.prototype && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+            document.documentElement.classList.add("con-escena");
     </script>
 
     <link rel="icon" type="image/x-icon" href="~/icono.png" />
@@ -63,6 +67,7 @@
     <link rel="stylesheet" href="~/css/botones.css" asp-append-version="true" />
     <!-- Combos (select) con el diseño del modal Nuevo ticket, va al final para ganarle a cada pantalla -->
     <link rel="stylesheet" href="~/css/combos.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/temporadas.css" asp-append-version="true" />
 </head>
 <body class="layout-body">
 
@@ -427,6 +432,7 @@
     <script src="~/js/notificaciones.js" asp-append-version="true"></script>
     <script src="~/js/miCuenta.js" asp-append-version="true"></script>
     <script src="~/js/tema.js" asp-append-version="true"></script>
+    <script src="~/js/temporadas.js" data-escena="@Url.Content("~/js/temporadas-escena.js")" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

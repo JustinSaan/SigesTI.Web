@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+<style>
+.mece { transform-origin: 50px 50px; animation: mece 1.2s steps(4) infinite alternate; }
+@keyframes mece { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<g class="mece"><path d="M16.8 21.1A44 44 0 0 1 35.7 8.4L34.3 26.8Z" fill="#0a8f5b"/><path d="M38.6 7.5A44 44 0 0 1 61.4 7.5L50 22Z" fill="#ffffff" stroke="#b8c4bd" stroke-width=".8"/><path d="M64.3 8.4A44 44 0 0 1 83.2 21.1L65.7 26.8Z" fill="#d4213d"/><path d="M14 24.8A44 44 0 0 1 86 24.8" fill="none" stroke="#c79a3a" stroke-width="3.4" stroke-linecap="round"/></g>
+</svg>

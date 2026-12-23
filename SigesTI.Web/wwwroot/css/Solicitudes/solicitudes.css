@@ -894,7 +894,6 @@
 }
 
 .modal-solicitud .modal-header {
-    flex-wrap: wrap;
     gap: 12px;
     background: #0b132b !important;
     border-bottom: 1px solid rgba(56, 189, 248, 0.2) !important;

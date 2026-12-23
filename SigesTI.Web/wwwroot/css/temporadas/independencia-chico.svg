@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="12" viewBox="0 0 40 12">
+<style>
+.pico { transform-box: fill-box; transform-origin: top; animation: pico 1.2s steps(4) infinite alternate; }
+@keyframes pico { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<g><path class="pico" style="animation-delay:-0.0s" d="M3 1.8H13L8 11Z" fill="#0a8f5b"/><path class="pico" style="animation-delay:-0.9s" d="M15 1.8H25L20 11Z" fill="#ffffff" stroke="#b8c4bd" stroke-width=".8"/><path class="pico" style="animation-delay:-1.5s" d="M27 1.8H37L32 11Z" fill="#d4213d"/><path d="M1 1.5H39" stroke="#c79a3a" stroke-width="1.8" stroke-linecap="round"/></g>
+</svg>

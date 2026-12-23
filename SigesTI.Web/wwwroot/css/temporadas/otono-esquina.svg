@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="64" viewBox="0 0 90 64">
+<style>
+.baila { animation: baila 1.2s steps(4) infinite alternate; }
+@keyframes baila { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.brilla { animation: brilla 1.2s steps(4) infinite alternate; }
+@keyframes brilla { to { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<g transform="translate(26 61) scale(1.05)"><g class="baila"><path d="M-2-24q-1-9 7-11l2 4q-5 1-4 8Z" fill="#3f7d2c"/><ellipse cx="-13" cy="-12" rx="12" ry="12.5" fill="#d9600f"/><ellipse cx="13" cy="-12" rx="12" ry="12.5" fill="#d9600f"/><ellipse cy="-12" rx="12" ry="13.5" fill="#f97b1c"/><path d="M-13-14l5-7 4 7ZM4-14l4-7 5 7ZM-15-9q15 6 30 0q-4 10-15 10t-15-10Z" fill="#3b1206"/><path class="brilla" d="M-11-14.5l3-4 2 4ZM5-14.5l3-4 3 4ZM-11-6q11 4 22 0q-4 5-11 5t-11-5Z" fill="#ffd75e"/></g></g>
+<g transform="translate(60 62) scale(0.62)"><g class="baila" style="animation-delay:-0.6s"><path d="M-2-24q-1-9 7-11l2 4q-5 1-4 8Z" fill="#3f7d2c"/><ellipse cx="-13" cy="-12" rx="12" ry="12.5" fill="#d9600f"/><ellipse cx="13" cy="-12" rx="12" ry="12.5" fill="#d9600f"/><ellipse cy="-12" rx="12" ry="13.5" fill="#f97b1c"/></g></g>
+<g transform="translate(76 61)"><g class="baila" style="animation-delay:-0.3s"><g transform="translate(-76 -61)"><path d="M76 61V48" stroke="#f5e9d8" stroke-width="5"/><path d="M66 49Q68 37 76 37T86 49Z" fill="#b91c1c"/><circle cx="73" cy="44" r="1.8" fill="#fff"/><circle cx="80" cy="45" r="1.6" fill="#fff"/></g></g></g><path d="M0 64Q20 57 44 61T90 60V64Z" fill="#9a4a12"/>
+</svg>

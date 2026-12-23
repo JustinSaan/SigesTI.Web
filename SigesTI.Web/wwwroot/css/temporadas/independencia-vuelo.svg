@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="124" viewBox="0 0 300 124">
+<style>
+.a1 { animation: ala 1s steps(1) infinite; }
+.a2 { animation: ala 1s steps(1) -.5s infinite; }
+@keyframes ala { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<g fill="none" stroke-width="7"><path d="M8 76Q40 60 72 78T170 82" stroke="#0a8f5b"/><path d="M8 83Q40 67 72 85T170 89" stroke="#ffffff"/><path d="M8 90Q40 74 72 92T170 96" stroke="#d4213d"/></g>
+<g class="a2"><path d="M176 66Q150 34 104 14Q110 24 104 26Q116 32 112 37Q126 42 124 48Q138 52 140 60Q152 68 170 78Z" fill="#6b4423"/><path d="M196 66Q200 34 176 8Q178 20 172 20Q180 30 175 34Q182 44 178 52Z" fill="#8a5a30"/></g>
+<g class="a1"><path d="M176 72Q152 88 126 118Q136 112 140 116Q146 106 152 108Q158 98 166 98Q178 90 192 80Z" fill="#6b4423"/><path d="M196 72Q196 92 184 114Q194 106 198 108Q204 94 206 78Z" fill="#8a5a30"/></g>
+<path d="M150 80Q140 84 128 82Q136 74 148 70Q170 58 200 58Q222 48 238 56Q246 60 240 66Q226 78 204 82Q172 90 150 80Z" fill="#7a4d28"/>
+<path d="M214 56Q226 46 239 54Q246 60 240 66Q226 72 214 56Z" fill="#b98445"/><path d="M240 56Q254 58 252 69Q246 64 239 66Z" fill="#f0b429"/><circle cx="234" cy="58" r="2" fill="#1e293b"/>
+<path d="M172 84L166 92M182 84L178 92" stroke="#f0b429" stroke-width="4" stroke-linecap="round"/>
+</svg>

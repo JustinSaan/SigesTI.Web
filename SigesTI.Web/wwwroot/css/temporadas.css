@@ -1,0 +1,1670 @@
+/* Temas de temporada. El mes lo decide Pages/Shared/Temporada.cs y llega en <html data-temporada="...">.
+   Cada temporada tiene sus colores para oscuro y para claro; los adornos son los svg de css/temporadas.
+   Para ver otra temporada, en la consola del navegador: document.documentElement.dataset.temporada = "otono"
+   Solo aplica en pantalla, las impresiones no cambian.
+   Para que no se haga lento, lo que se mueve seguido va con transform, translate, rotate u opacity en css;
+   dentro de los svg solo van movimientos con steps(), porque ahi cada cuadro se vuelve a pintar. */
+
+.g-adorno {
+    display: none;
+}
+
+@media print {
+    .temp-lienzo {
+        display: none;
+    }
+}
+
+@media screen {
+
+    /* Resto del año: conserva el diseño original, solo lleva iconos subiendo y el robot de soporte */
+    html:not([data-temporada]) {
+        --temp-caida: url("temporadas/general-caida.svg");
+        --temp-vuelo: url("temporadas/general-vuelo.svg");
+        --temp-fondo: #0f172a;
+    }
+
+    html:not([data-temporada])[data-tema="claro"] {
+        --temp-fondo: #eef3f9;
+    }
+
+    /* Septiembre: independencia de México */
+    html[data-temporada="independencia"] {
+        --temp-guirnalda: url("temporadas/independencia-guirnalda.svg");
+        --temp-escena: url("temporadas/independencia-escena.svg");
+        --temp-caida: url("temporadas/independencia-caida.svg");
+        --temp-vuelo: url("temporadas/independencia-vuelo.svg");
+        --temp-orilla: url("temporadas/independencia-boton.svg");
+        --temp-orilla-chica: url("temporadas/independencia-chico.svg");
+        --temp-orilla-redonda: url("temporadas/independencia-redondo.svg");
+        --temp-orilla-pastel: url("temporadas/independencia-pastel.svg");
+        --temp-luces: url("temporadas/independencia-luces.svg");
+        --temp-punto: url("temporadas/independencia-punto.svg");
+        --temp-colgante: url("temporadas/independencia-colgante.svg");
+        --temp-colgante-uno: url("temporadas/independencia-colgante-uno.svg");
+        --temp-colgante-2: url("temporadas/independencia-colgante-2.svg");
+        --temp-colgante-3: url("temporadas/independencia-colgante-3.svg");
+        --temp-esquina: url("temporadas/independencia-esquina.svg");
+        --temp-figura: url("temporadas/independencia-figura.svg");
+        --temp-gorro: url("temporadas/independencia-gorro.svg");
+        --temp-dia: url("temporadas/independencia-dia.svg");
+        --temp-noche: url("temporadas/independencia-noche.svg");
+        --temp-perilla: url("temporadas/independencia-bandera.svg") center / cover;
+        --temp-destello: url("temporadas/independencia-destello.svg");
+        --temp-guirnalda-mov: temp-mecido 2s ease-in-out infinite alternate;
+        --temp-figura-mov: temp-gira 3s linear infinite;
+        --temp-piso: #006847;
+        --temp-boton: linear-gradient(135deg, #006847, #0a8f5b);
+        --temp-fondo: #0a1c17;
+        --temp-campo: #081510;
+        --temp-panel: #10291f;
+        --temp-panel-2: #0c1f19;
+        --temp-panel-rgb: 12, 31, 25;
+        --temp-barra: linear-gradient(135deg, #00573c, #12261f 45%, #7f1427);
+        --temp-acento: #5fd6a0;
+        --temp-dos: #ecc766;
+        --temp-borde: rgba(95, 214, 160, 0.32);
+        --temp-suave: rgba(95, 214, 160, 0.16);
+    }
+
+    html[data-temporada="independencia"][data-tema="claro"] {
+        --temp-fondo: #f1f8f4;
+        --temp-campo: #fbfefc;
+        --temp-panel: #ffffff;
+        --temp-panel-2: #f3faf6;
+        --temp-panel-rgb: 243, 250, 246;
+        --temp-barra: linear-gradient(135deg, #c9ebd9, #ffffff 50%, #f9d3d8);
+        --temp-acento: #006847;
+        --temp-dos: #7d5700;
+        --temp-borde: rgba(0, 104, 71, 0.3);
+        --temp-suave: rgba(0, 104, 71, 0.1);
+    }
+
+    /* Octubre y noviembre: otoño y halloween */
+    html[data-temporada="otono"] {
+        --temp-guirnalda: url("temporadas/otono-guirnalda.svg");
+        --temp-escena: url("temporadas/otono-escena.svg");
+        --temp-caida: url("temporadas/otono-caida.svg");
+        --temp-vuelo: url("temporadas/otono-vuelo.svg");
+        --temp-orilla: url("temporadas/otono-boton.svg");
+        --temp-orilla-chica: url("temporadas/otono-chico.svg");
+        --temp-orilla-redonda: url("temporadas/otono-redondo.svg");
+        --temp-orilla-pastel: url("temporadas/otono-pastel.svg");
+        --temp-luces: url("temporadas/otono-luces.svg");
+        --temp-punto: url("temporadas/otono-punto.svg");
+        --temp-colgante: url("temporadas/otono-colgante.svg");
+        --temp-colgante-uno: url("temporadas/otono-colgante-uno.svg");
+        --temp-colgante-2: url("temporadas/otono-colgante-2.svg");
+        --temp-colgante-3: url("temporadas/otono-colgante-3.svg");
+        --temp-esquina: url("temporadas/otono-esquina.svg");
+        --temp-figura: url("temporadas/otono-figura.svg");
+        --temp-gorro: url("temporadas/otono-gorro.svg");
+        --temp-dia: url("temporadas/otono-dia.svg");
+        --temp-noche: url("temporadas/otono-noche.svg");
+        --temp-perilla: radial-gradient(circle at 35% 30%, #ffc27a, #ee7f1f 55%, #b4500b);
+        --temp-destello: url("temporadas/otono-destello.svg");
+        --temp-guirnalda-mov: temp-mecido 2s ease-in-out infinite alternate;
+        --temp-figura-mov: temp-flota 1.5s ease-in-out infinite alternate;
+        --temp-piso: #9a4a12;
+        --temp-boton: linear-gradient(135deg, #7e2f8e, #c2410c);
+        --temp-fondo: #1a1022;
+        --temp-campo: #150c1c;
+        --temp-panel: #2a1a33;
+        --temp-panel-2: #1f1328;
+        --temp-panel-rgb: 31, 19, 40;
+        --temp-barra: linear-gradient(135deg, #4a1f63, #26152f 50%, #8f3d0c);
+        --temp-acento: #fb9a4b;
+        --temp-dos: #c79bf0;
+        --temp-borde: rgba(251, 154, 75, 0.32);
+        --temp-suave: rgba(251, 154, 75, 0.16);
+    }
+
+    html[data-temporada="otono"][data-tema="claro"] {
+        --temp-fondo: #fcf4e9;
+        --temp-campo: #fffdf9;
+        --temp-panel: #fffdfa;
+        --temp-panel-2: #fdf3e6;
+        --temp-panel-rgb: 253, 243, 230;
+        --temp-barra: linear-gradient(135deg, #e9d8f2, #fffaf3 50%, #fdd3a5);
+        --temp-acento: #a3410a;
+        --temp-dos: #6d28a8;
+        --temp-borde: rgba(194, 65, 12, 0.3);
+        --temp-suave: rgba(234, 88, 12, 0.12);
+    }
+
+    /* Diciembre: navidad e invierno */
+    html[data-temporada="navidad"] {
+        --temp-guirnalda: url("temporadas/navidad-guirnalda.svg");
+        --temp-escena: url("temporadas/navidad-escena.svg");
+        --temp-caida: url("temporadas/navidad-caida.svg");
+        --temp-vuelo: url("temporadas/navidad-vuelo.svg");
+        --temp-orilla: url("temporadas/navidad-boton.svg");
+        --temp-orilla-chica: url("temporadas/navidad-chico.svg");
+        --temp-orilla-redonda: url("temporadas/navidad-redondo.svg");
+        --temp-orilla-pastel: url("temporadas/navidad-pastel.svg");
+        --temp-luces: url("temporadas/navidad-luces.svg");
+        --temp-punto: url("temporadas/navidad-punto.svg");
+        --temp-colgante: url("temporadas/navidad-colgante.svg");
+        --temp-colgante-uno: url("temporadas/navidad-colgante-uno.svg");
+        --temp-colgante-2: url("temporadas/navidad-colgante-2.svg");
+        --temp-colgante-3: url("temporadas/navidad-colgante-3.svg");
+        --temp-esquina: url("temporadas/navidad-esquina.svg");
+        --temp-figura: url("temporadas/navidad-figura.svg");
+        --temp-gorro: url("temporadas/navidad-gorro.svg");
+        --temp-dia: url("temporadas/navidad-dia.svg");
+        --temp-noche: url("temporadas/navidad-noche.svg");
+        --temp-perilla: radial-gradient(circle at 35% 30%, #ffffff, #9fd0f3 45%, #2f7fc0);
+        --temp-destello: url("temporadas/navidad-destello.svg");
+        --temp-guirnalda-mov: none;
+        --temp-figura-mov: temp-mecer 1.2s ease-in-out infinite alternate;
+        --temp-piso: #eaf3fb;
+        --temp-boton: linear-gradient(135deg, #1b4a75, #2a78a8);
+        --temp-fondo: #0b1a2a;
+        --temp-campo: #091523;
+        --temp-panel: #13293d;
+        --temp-panel-2: #0e2031;
+        --temp-panel-rgb: 14, 32, 49;
+        --temp-barra: linear-gradient(135deg, #12304b, #1d4e74 55%, #2b6c93);
+        --temp-acento: #f3cb74;
+        --temp-dos: #9fd0f3;
+        --temp-borde: rgba(243, 203, 116, 0.32);
+        --temp-suave: rgba(243, 203, 116, 0.15);
+    }
+
+    html[data-temporada="navidad"][data-tema="claro"] {
+        --temp-fondo: #edf4fb;
+        --temp-campo: #fbfdff;
+        --temp-panel: #ffffff;
+        --temp-panel-2: #f2f8fe;
+        --temp-panel-rgb: 242, 248, 254;
+        --temp-barra: linear-gradient(135deg, #ffffff, #e3f0fb 50%, #bcdcf3);
+        --temp-acento: #1b5a8a;
+        --temp-dos: #1f6a94;
+        --temp-borde: rgba(27, 90, 138, 0.3);
+        --temp-suave: rgba(27, 90, 138, 0.1);
+    }
+
+    /* Fondo y barra superior */
+    html[data-temporada] body:is(.layout-body, :has(.login-page)),
+    html[data-temporada] body .layout-header {
+        background: var(--temp-fondo);
+    }
+
+    html[data-temporada] body .layout-navbar {
+        background: var(--temp-barra);
+        border-color: var(--temp-borde);
+    }
+
+    html[data-temporada] body .layout-link:is(:hover, .activo, [aria-expanded="true"]) {
+        background: var(--temp-suave);
+        border-color: var(--temp-acento);
+        box-shadow: none;
+    }
+
+    html[data-temporada] body .layout-link.activo {
+        box-shadow: inset 0 -3px 0 var(--temp-acento);
+    }
+
+    html[data-temporada] body :is(.layout-link i, .layout-user > i:first-child, .layout-user small, .layout-hamburguesa, .notif-boton) {
+        color: var(--temp-acento);
+    }
+
+    html[data-temporada] body :is(.layout-user, .layout-hamburguesa, .notif-boton) {
+        border-color: var(--temp-borde);
+    }
+
+    html[data-temporada] body :is(.custom-dropdown-menu, .notif-menu) {
+        background: var(--temp-panel-2) !important;
+        border-color: var(--temp-borde) !important;
+    }
+
+    html[data-temporada] body .custom-dropdown-menu .dropdown-item:not(.layout-logout, :hover, :focus) i {
+        color: var(--temp-acento) !important;
+    }
+
+    html[data-temporada] body .custom-dropdown-menu .dropdown-item.active {
+        background-color: var(--temp-suave) !important;
+        border-color: var(--temp-borde) !important;
+    }
+
+    /* Guirnalda debajo de la barra (en el login, hasta arriba de la pantalla) */
+    html[data-temporada] .layout-header {
+        padding-bottom: 38px;
+    }
+
+    html[data-temporada] :is(.layout-header, .login-page)::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        left: 4px;
+        right: 4px;
+        bottom: 0;
+        height: 36px;
+        background: var(--temp-guirnalda) repeat-x center top;
+        transform-origin: top;
+        animation: var(--temp-guirnalda-mov);
+        pointer-events: none;
+    }
+
+    html[data-temporada] .login-page::before {
+        z-index: auto;
+        top: 0;
+        bottom: auto;
+    }
+
+    /* Nieve, hojas o confeti cayendo detrás del contenido */
+    html body::before {
+        content: "";
+        position: fixed;
+        z-index: -1;
+        inset: -500px -40px 0;
+        background: var(--temp-caida);
+        opacity: 0.6;
+        pointer-events: none;
+        animation: temp-caer 45s linear infinite;
+    }
+
+    html:not([data-temporada]) body::before {
+        opacity: 1;
+        animation-duration: 60s;
+        animation-direction: reverse;
+    }
+
+    /* el login trae su propio fondo, va encima de el y detrás de la tarjeta */
+    html:not([data-temporada]) body:has(.login-page)::before {
+        z-index: 1;
+    }
+
+    @keyframes temp-mecido {
+        from {
+            transform: skewX(6deg);
+        }
+
+        to {
+            transform: skewX(-6deg);
+        }
+    }
+
+    /* Otra capa más grande y más rápida, para que se vea que unos caen más cerca */
+    html[data-temporada]::before {
+        content: "";
+        position: fixed;
+        z-index: -1;
+        inset: -800px 0 0;
+        background: var(--temp-caida) 90px 0 / 800px;
+        opacity: 0.35;
+        pointer-events: none;
+        animation: temp-caer-cerca 38s linear infinite;
+    }
+
+    @keyframes temp-caer-cerca {
+        to {
+            transform: translateY(800px);
+        }
+    }
+
+    /* Fuegos artificiales, murciélagos o estrellas que aparecen a los lados */
+    html[data-temporada]::after {
+        content: "";
+        position: fixed;
+        z-index: -1;
+        top: 0;
+        left: 0;
+        width: 140px;
+        height: 140px;
+        background: var(--temp-destello) no-repeat center / contain;
+        opacity: 0;
+        pointer-events: none;
+        animation: temp-destello 16s ease-out infinite;
+    }
+
+    @keyframes temp-destello {
+        0% {
+            opacity: 0;
+            transform: translate(1vw, 22vh) scale(0.2);
+        }
+
+        5% {
+            opacity: 0.9;
+        }
+
+        12%, 24.9% {
+            opacity: 0;
+            transform: translate(1vw, 22vh) scale(1.1);
+        }
+
+        25% {
+            opacity: 0;
+            transform: translate(calc(98vw - 140px), 34vh) scale(0.2);
+        }
+
+        30% {
+            opacity: 0.9;
+        }
+
+        37%, 49.9% {
+            opacity: 0;
+            transform: translate(calc(98vw - 140px), 34vh) scale(1.1);
+        }
+
+        50% {
+            opacity: 0;
+            transform: translate(3vw, 62vh) scale(0.2);
+        }
+
+        55% {
+            opacity: 0.9;
+        }
+
+        62%, 74.9% {
+            opacity: 0;
+            transform: translate(3vw, 62vh) scale(1.1);
+        }
+
+        75% {
+            opacity: 0;
+            transform: translate(calc(96vw - 140px), 10vh) scale(0.2);
+        }
+
+        80% {
+            opacity: 0.9;
+        }
+
+        87%, 100% {
+            opacity: 0;
+            transform: translate(calc(96vw - 140px), 10vh) scale(1.1);
+        }
+    }
+
+    @keyframes temp-caer {
+        25% {
+            transform: translate(30px, 125px);
+        }
+
+        75% {
+            transform: translate(-30px, 375px);
+        }
+
+        to {
+            transform: translateY(500px);
+        }
+    }
+
+    /* se detiene con un modal abierto porque el fondo va desenfocado y se haría lento */
+    html:has(> body:is(.modal-open, .swal2-shown))::before,
+    html:has(> body:is(.modal-open, .swal2-shown))::after,
+    html body:is(.modal-open, .swal2-shown)::before,
+    html body:is(.modal-open, .swal2-shown)::after {
+        animation-play-state: paused !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html::before,
+        html::after,
+        html body::before,
+        html body::after {
+            animation: none !important;
+        }
+    }
+
+    /* Trineo, bruja, águila o robot: va y regresa por toda la pantalla, detrás de los paneles.
+       Solo en Login, Inicio, Indicadores y Requerimientos */
+    html body:has(.login-page, .dashboard-header-card, .indicadores, .solicitudes-container)::after {
+        content: "";
+        position: fixed;
+        z-index: -1;
+        top: 0;
+        left: 0;
+        width: 300px;
+        height: 85px;
+        background: var(--temp-vuelo) no-repeat center / contain;
+        pointer-events: none;
+        transform: translateX(-320px);
+        animation: temp-volar 72s linear 1s infinite, temp-flota 1s ease-in-out infinite alternate;
+    }
+
+    @keyframes temp-flota {
+        to {
+            translate: 0 -5px;
+        }
+    }
+
+    @keyframes temp-gira {
+        to {
+            rotate: 360deg;
+        }
+    }
+
+    html body:has(.login-page)::after {
+        z-index: 1;
+    }
+
+    /* cuatro pasadas, cada una más abajo; voltea cuando ya salió de la pantalla */
+    @keyframes temp-volar {
+        0% {
+            transform: translate(-320px, var(--vuelo-1, 140px));
+        }
+
+        24% {
+            transform: translate(102vw, var(--vuelo-1, 125px));
+        }
+
+        24.01% {
+            transform: translate(102vw, 36vh) scaleX(-1);
+        }
+
+        49% {
+            transform: translate(-320px, 42vh) scaleX(-1);
+        }
+
+        49.01% {
+            transform: translate(-320px, 62vh);
+        }
+
+        74% {
+            transform: translate(102vw, 56vh);
+        }
+
+        74.01% {
+            transform: translate(102vw, var(--vuelo-4, 76vh)) scaleX(-1);
+        }
+
+        99%, 100% {
+            transform: translate(-320px, var(--vuelo-4, 72vh)) scaleX(-1);
+        }
+    }
+
+    /* Paisaje arriba del pie de página */
+    html[data-temporada] .layout-content {
+        padding-bottom: 150px;
+    }
+
+    html[data-temporada] .layout-footer {
+        position: relative;
+        border-top-color: var(--temp-piso);
+    }
+
+    html[data-temporada] body .layout-footer {
+        background: var(--temp-panel-2);
+    }
+
+    html[data-temporada] .layout-footer::before,
+    html[data-temporada] .login-page::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        left: 0;
+        right: 0;
+        bottom: 100%;
+        height: 120px;
+        background: var(--temp-escena) repeat-x center bottom;
+        pointer-events: none;
+    }
+
+    html[data-temporada] .login-page::after {
+        z-index: auto;
+        bottom: 0;
+    }
+
+    /* Paneles y tarjetas de los módulos */
+    html[data-temporada] body :is(.glass-panel, .sol-tarjeta, .cuenta-stat, .panel-inicio, .dashboard-header-card, .system-clock-badge) {
+        background: linear-gradient(145deg, var(--temp-panel), var(--temp-panel-2)) !important;
+        border-color: var(--temp-borde) !important;
+    }
+
+    html[data-temporada] body :is(.glass-header, .panel-resumen-header, .sol-panel-encabezado) {
+        color: var(--temp-acento) !important;
+        background: var(--temp-panel-2) !important;
+        border-bottom-color: var(--temp-borde) !important;
+    }
+
+    html[data-temporada] body :is(.tabla-sigest, .tabla-cuenta, .table-campana, .sol-tabla) thead th {
+        color: var(--temp-acento) !important;
+        background: var(--temp-panel-2) !important;
+        border-bottom-color: var(--temp-acento) !important;
+    }
+
+    html[data-temporada] body .actividades-container .tabla-sigest:is(.tabla-respaldos, .tabla-personal) thead th {
+        color: var(--temp-acento) !important;
+        background: var(--temp-panel-2) !important;
+        border-bottom-color: var(--temp-acento) !important;
+    }
+
+    /* :where no suma prioridad, asi las filas con color propio lo conservan */
+    html[data-temporada] .tabla-sigest tbody :where(tr:not(:hover)) td {
+        background: var(--temp-panel-2) !important;
+    }
+
+    html[data-temporada] body :is(.tabla-contenedor, .tabla-contenedor-respaldos, .tabla-contenedor-personal, .tabla-contenedor-cuenta, .sol-tabla-contenedor, .tarjeta-grafica, .aviso, .mi-req) {
+        background: var(--temp-panel-2);
+    }
+
+    html[data-temporada] body :is(.panel-icono, .modal-icono, .notif-modal-icono, .ind-icono-titulo, .sol-encabezado .sol-icono, .mer-btn-cerrar:not(:hover)) {
+        color: var(--temp-acento);
+        background: var(--temp-suave) !important;
+        border-color: var(--temp-borde);
+    }
+
+    html[data-temporada] body :is(.sol-paginacion, .paginacion-tabla) button.active {
+        color: var(--temp-acento) !important;
+        background: var(--temp-suave) !important;
+        border-color: var(--temp-acento) !important;
+        box-shadow: none;
+    }
+
+    html[data-temporada] body :is(.text-info:not(#seccionImpresion *), .panel-inicio-encabezado i, .mi-req strong, .tarjeta-grafica-titulo) {
+        color: var(--temp-acento) !important;
+    }
+
+    html[data-temporada] ::-webkit-scrollbar-track {
+        background: var(--temp-panel-2) !important;
+    }
+
+    html[data-temporada] ::-webkit-scrollbar-thumb {
+        background: var(--temp-panel) !important;
+        border-color: var(--temp-acento) !important;
+    }
+
+    html[data-temporada] ::-webkit-scrollbar-thumb:hover {
+        background: var(--temp-acento) !important;
+    }
+
+    /* Módulos que ya usan variables: solo se cambia su acento */
+    html[data-temporada] body {
+        --cr-acento: var(--temp-acento);
+        --cr-fondo: var(--temp-panel-2);
+        --cr-fondo-rgb: var(--temp-panel-rgb);
+    }
+
+    html[data-temporada] body :is(.cuenta-admin, .modal-cuenta) {
+        --celeste: var(--temp-acento);
+        --borde: var(--temp-borde);
+    }
+
+    html[data-temporada] body :is(.solicitudes-container, .modal-solicitud) {
+        --sol-acento: var(--temp-acento);
+        --sol-borde: var(--temp-borde);
+        --sol-panel: linear-gradient(145deg, var(--temp-panel), var(--temp-panel-2));
+    }
+
+    /* en modo-impresion se genera el PDF, ese no cambia */
+    html[data-temporada] body .indicadores:not(.modo-impresion) {
+        --ind-panel: var(--temp-panel);
+        --ind-panel-header: var(--temp-panel-2);
+        --ind-panel-borde: var(--temp-borde);
+        --ind-azul: var(--temp-acento);
+    }
+
+    /* Modales y alertas */
+    html[data-temporada] body .modal .modal-content {
+        background: linear-gradient(160deg, var(--temp-panel), var(--temp-panel-2)) !important;
+        border-color: var(--temp-borde) !important;
+    }
+
+    html[data-temporada] body .modal :is(.modal-header, .modal-footer) {
+        background: var(--temp-panel-2) !important;
+        border-color: var(--temp-borde) !important;
+    }
+
+    html[data-temporada] body :is(.mer-tarjeta-titulo, .modal-seccion-titulo) {
+        color: var(--temp-acento) !important;
+        border-bottom-color: var(--temp-borde);
+    }
+
+    html[data-temporada] body :is(.swal2-confirm, .swal-btn-confirm):not(.swal-btn-danger) {
+        color: #ffffff !important;
+        background: var(--temp-boton) !important;
+        box-shadow: none !important;
+    }
+
+    html[data-temporada] body :is(.modal-title, .swal2-title) {
+        color: var(--temp-acento) !important;
+    }
+
+    /* Botones principales */
+    html[data-temporada] body :is(.btn-guardar, .btn-aviso-guardar, .btn-primary-sigest, .btn-guardar-edicion-sigest, .btn-modal-guardar, .mer-btn-principal) {
+        background: linear-gradient(135deg, var(--temp-suave), var(--temp-panel-2)) !important;
+        border-color: var(--temp-acento) !important;
+    }
+
+    html[data-temporada] body :is(.btn-guardar, .btn-aviso-guardar, .btn-primary-sigest, .btn-guardar-edicion-sigest, .btn-modal-guardar, .mer-btn-principal):is(:hover, :active) {
+        background: var(--temp-suave) !important;
+    }
+
+    html[data-temporada] body :is(.btn-guardar, .btn-aviso-guardar, .btn-primary-sigest, .btn-guardar-edicion-sigest, .btn-modal-guardar, .mer-btn-principal) i,
+    html[data-temporada][data-tema="claro"] body :is(.btn-guardar, .btn-aviso-guardar, .btn-primary-sigest, .btn-guardar-edicion-sigest, .btn-modal-guardar, .mer-btn-principal) {
+        color: var(--temp-acento) !important;
+    }
+
+    /* Lo que en el diseño original es azul toma los colores del tema.
+       Verde, ámbar, rojo y morado no cambian porque indican estatus */
+    html[data-temporada] body :is(.btn-imprimir-sigest, .notif-btn-imprimir, .btn-pdf-sigest, .btn-filtros-sigest, .btn-exportar-excel, .btn-limpiar-filtros, .btn-secondary-sigest, .btn-third-sigest, .mer-btn-secundario, .btn-cargar-excel, .btn-imprimir-reporte, .btn-anadir-sistema, .btn-primary):not(.btn-accion-tabla)[class] {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, color-mix(in srgb, var(--temp-dos) 20%, transparent), var(--temp-panel-2)) !important;
+        border-color: color-mix(in srgb, var(--temp-dos) 55%, transparent) !important;
+        box-shadow: 0 4px 14px color-mix(in srgb, var(--temp-dos) 16%, transparent) !important;
+    }
+
+    html[data-temporada] body :is(.btn-imprimir-sigest, .notif-btn-imprimir, .btn-pdf-sigest, .btn-filtros-sigest, .btn-exportar-excel, .btn-limpiar-filtros, .btn-secondary-sigest, .btn-third-sigest, .mer-btn-secundario, .btn-cargar-excel, .btn-imprimir-reporte, .btn-anadir-sistema, .btn-primary):not(.btn-accion-tabla)[class]:is(:hover, :active) {
+        background: color-mix(in srgb, var(--temp-dos) 32%, var(--temp-panel-2)) !important;
+        border-color: var(--temp-dos) !important;
+    }
+
+    html[data-temporada][data-tema="claro"] body :is(.btn-imprimir-sigest, .notif-btn-imprimir, .btn-pdf-sigest, .btn-filtros-sigest, .btn-exportar-excel, .btn-limpiar-filtros, .btn-secondary-sigest, .btn-third-sigest, .mer-btn-secundario, .btn-cargar-excel, .btn-imprimir-reporte, .btn-anadir-sistema, .btn-primary):not(.btn-accion-tabla)[class],
+    html[data-temporada] body :is(.btn-imprimir-sigest, .notif-btn-imprimir, .btn-pdf-sigest, .btn-filtros-sigest, .btn-exportar-excel, .btn-limpiar-filtros, .btn-secondary-sigest, .btn-third-sigest, .mer-btn-secundario, .btn-cargar-excel, .btn-imprimir-reporte, .btn-anadir-sistema, .btn-primary):not(.btn-accion-tabla)[class] i {
+        color: var(--temp-dos) !important;
+    }
+
+    html[data-temporada] body :is(.btn-accion-tabla.btn-editar, .btn.cal-btn-nav, .btn.mer-btn-agregar-fecha, .ind-btn-config, .mi-cuenta-guardar, .sis-agregar, .card-ticket .btn-activity-action, .cuenta-tab.active) {
+        color: var(--temp-acento) !important;
+        background: var(--temp-suave) !important;
+        border-color: var(--temp-borde) !important;
+        box-shadow: none !important;
+    }
+
+    html[data-temporada] body :is(.btn-accion-tabla.btn-editar, .btn.cal-btn-nav, .btn.mer-btn-agregar-fecha, .ind-btn-config, .mi-cuenta-guardar, .sis-agregar, .card-ticket .btn-activity-action, .cuenta-tab.active):hover {
+        border-color: var(--temp-acento) !important;
+        background: color-mix(in srgb, var(--temp-acento) 28%, var(--temp-panel-2)) !important;
+    }
+
+    html[data-temporada] body :is(.btn-guardar, .btn-aviso-guardar, .btn-primary-sigest, .btn-guardar-edicion-sigest, .btn-modal-guardar, .mer-btn-principal) {
+        box-shadow: 0 4px 14px var(--temp-suave) !important;
+    }
+
+    /* Iconos, etiquetas y contadores */
+    html[data-temporada] body :is(.mer-icono:not(.mer-icono-peligro), .modal-aviso-icono, .badge-registros, .ticket-folio, .badge.bg-info, .ind-contador, .badge-usuario-ligado, .cuenta-tu, .sol-indicador:not(.por-autorizar, .pendiente, .resuelto) .sol-icono):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) {
+        color: var(--temp-acento) !important;
+        background: var(--temp-suave) !important;
+        border-color: var(--temp-borde) !important;
+    }
+
+    html[data-temporada] body :is(.btn-accion-tabla.btn-editar, .btn.cal-btn-nav, .btn.mer-btn-agregar-fecha, .ind-btn-config, .mi-cuenta-guardar, .sis-agregar, .card-ticket .btn-activity-action, .cuenta-tab.active, .badge-usuario-ligado) i,
+    html[data-temporada] body :is(.btn-link-nuevo, .filtro-campo > i, .buscador-icono, .notif-menu-encabezado span, .notif-menu-encabezado i, .notif-vacio i, .layout-user-menu-rol, .sol-ayuda i, .texto-ayuda-usuario i, .aviso-informativo .aviso-tipo, .card-ticket .activity-type-badge, .card-ticket .activity-header-icon, .card-ticket .activity-type-badge i, .text-index):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) {
+        color: var(--temp-acento) !important;
+    }
+
+    html[data-temporada][data-tema="claro"] body .layout-link:is(a, button),
+    html[data-temporada][data-tema="claro"] body .layout-link > span {
+        color: var(--temp-acento) !important;
+    }
+
+    html[data-temporada] body .layout-user-iniciales {
+        background: var(--temp-boton);
+    }
+
+    html[data-temporada] body .aviso-informativo {
+        border-left-color: var(--temp-acento);
+    }
+
+    html[data-temporada] body .card-ticket {
+        background: linear-gradient(135deg, color-mix(in srgb, var(--temp-acento) 22%, var(--temp-panel)), var(--temp-panel-2));
+        border-color: var(--temp-borde);
+        border-left-color: var(--temp-acento);
+    }
+
+    html[data-temporada] body .form-check-input:checked {
+        background-color: var(--temp-acento) !important;
+        border-color: var(--temp-acento) !important;
+    }
+
+    html[data-temporada] body :is(.spinner-border, .buscador-cargando) {
+        border-color: var(--temp-acento);
+        border-right-color: transparent;
+    }
+
+    /* Listas, editor de texto y orillas de las tablas */
+    html[data-temporada] body :is(.ts-control, .ts-dropdown, .ql-toolbar, .ql-container):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) {
+        background: var(--temp-campo) !important;
+        border-color: var(--temp-borde) !important;
+    }
+
+    html[data-temporada] body .ts-wrapper:not(#_) .ts-control {
+        background-color: var(--temp-campo) !important;
+    }
+
+    /* flechita de los combos, la original es celeste */
+    html[data-temporada] body :is(.modal-content .form-select, .select-campana-custom, .campana-filter-select) {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+    }
+
+    @supports (appearance: base-select) {
+        html[data-temporada] body select:not(#_)::picker(select) {
+            background: var(--temp-panel);
+            border-color: var(--temp-borde);
+        }
+
+        html[data-temporada] body select:not([multiple], [size], .tomselected, #_) option:is(:checked, :hover, :focus-visible) {
+            background: var(--temp-suave) !important;
+        }
+
+        html[data-temporada] body select:not([multiple], [size], .tomselected, #_) option:checked:not([class*="text-"]) {
+            color: var(--temp-acento) !important;
+        }
+    }
+
+    html[data-temporada] body .ts-dropdown :is(.option:hover, .active, .selected) {
+        color: var(--temp-acento) !important;
+        background: var(--temp-suave) !important;
+    }
+
+    html[data-temporada] body .form-aviso :is(input, select, textarea),
+    html[data-temporada] body .modal-body input:not(#_, .is-invalid, .ts-control *, [type="checkbox"], [type="radio"], [type="color"], [type="range"]) {
+        background-color: var(--temp-campo) !important;
+        border-color: var(--temp-borde) !important;
+    }
+
+    html[data-temporada] body :is(.clave-cliente, .input-group-text):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) {
+        color: var(--temp-acento) !important;
+    }
+
+    html[data-temporada] body #tablaIndicadores thead th:is(.th-tickets, .th-total) {
+        color: var(--temp-acento) !important;
+        background: var(--temp-suave) !important;
+        border-bottom-color: var(--temp-acento) !important;
+    }
+
+    html[data-temporada] body :is(.tabla-contenedor, .tabla-contenedor-respaldos, .tabla-contenedor-personal, .tabla-contenedor-cuenta, .sol-tabla-contenedor, .tarjeta-grafica, .opc-grupo, .sol-cargando-caja):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) {
+        border-color: var(--temp-borde) !important;
+    }
+
+    html[data-temporada] body :is(.tabla-sigest, .tabla-cuenta, .table-campana, .sol-tabla):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) {
+        --linea-vertical: var(--temp-borde);
+    }
+
+    html[data-temporada] body :is(.tabla-sigest, .tabla-cuenta, .table-campana, .sol-tabla, #tablaIndicadores):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) :is(th, td) {
+        border-left-color: var(--temp-borde) !important;
+        border-right-color: var(--temp-borde) !important;
+    }
+
+    html[data-temporada] body .tabla-concentrado:not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) tfoot td {
+        background: var(--temp-panel) !important;
+        border-top-color: var(--temp-acento) !important;
+    }
+
+    html[data-temporada] body .tabla-concentrado:not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) tfoot td:first-child {
+        color: var(--temp-acento) !important;
+    }
+
+    html[data-temporada] body :is(.mer-tarjeta, .modal-seccion) {
+        background: var(--temp-panel-2) !important;
+        border-color: var(--temp-borde) !important;
+    }
+
+    /* Calendario de respaldos */
+    html[data-temporada] body .cal-encabezado {
+        background: var(--temp-panel-2);
+    }
+
+    html[data-temporada] body :is(.cal-encabezado:not(.cal-finde), .cal-hoy .cal-numero) {
+        color: var(--temp-acento);
+    }
+
+    html[data-temporada] body .cal-dia.cal-hoy {
+        border-color: var(--temp-acento);
+        box-shadow: inset 0 0 0 1px var(--temp-acento);
+    }
+
+    html[data-temporada] body .permisos-grupo td {
+        border-color: var(--temp-borde) !important;
+    }
+
+    /* Ventanas y etiquetas del inicio de sesión */
+    html[data-temporada] body :is(.modal-password-titulo, .aviso-mayusculas, .aviso-mayusculas *) {
+        color: var(--temp-acento) !important;
+    }
+
+    html[data-temporada] body .modal-password-icono {
+        background: var(--temp-boton) !important;
+    }
+
+    html[data-temporada] body .btn-cambiar-password {
+        color: #ffffff !important;
+        background: var(--temp-boton) !important;
+        border-color: var(--temp-borde) !important;
+    }
+
+    html[data-temporada][data-tema="claro"] body .login-card label {
+        color: var(--temp-acento);
+    }
+
+    html[data-temporada] body .opc-celeste .opc-icono {
+        color: var(--temp-acento);
+        background: var(--temp-suave);
+        border-color: var(--temp-borde);
+    }
+
+    html[data-temporada] body .indicadores:not(.modo-impresion) {
+        --ind-cian: var(--temp-dos);
+    }
+
+    html[data-temporada] body .indicadores:not(.modo-impresion) .ind-azul {
+        --ind-color-fondo: var(--temp-suave);
+    }
+
+    html[data-temporada] body .indicadores:not(.modo-impresion) .ind-cian {
+        --ind-color-fondo: color-mix(in srgb, var(--temp-dos) 15%, transparent);
+    }
+
+    /* Orilla de los botones: nieve, hojas o banderines */
+    html[data-temporada] body :is(.btn:not(.btn-close), [class*="btn-"]:not(i, .btn-close, .btn-password, .btn-accion-tabla, .grupo-botones), [class$="-agregar"], .btn-accion-tabla, .mi-cuenta-guardar, .opc-item, .cuenta-tab, .layout-link, .notif-boton, .layout-user, .layout-hamburguesa, .swal2-confirm, .swal2-cancel, .swal2-deny) {
+        --orilla: 11px;
+        overflow: visible;
+    }
+
+    /* con :where no suma prioridad, asi los que ya son fixed o absolute se quedan en su lugar */
+    :where(html[data-temporada]) :where(.btn:not(.btn-close), [class*="btn-"]:not(i, .btn-close, .btn-password, .btn-accion-tabla, .grupo-botones), [class$="-agregar"], .btn-accion-tabla, .mi-cuenta-guardar, .opc-item, .cuenta-tab, .layout-link, .notif-boton, .layout-user, .layout-hamburguesa, .swal2-confirm, .swal2-cancel, .swal2-deny) {
+        position: relative;
+    }
+
+    html[data-temporada] body :is(.btn:not(.btn-close), [class*="btn-"]:not(i, .btn-close, .btn-password, .btn-accion-tabla, .grupo-botones), [class$="-agregar"], .btn-accion-tabla, .mi-cuenta-guardar, .opc-item, .cuenta-tab, .layout-link, .notif-boton, .layout-user, .layout-hamburguesa, .swal2-confirm, .swal2-cancel, .swal2-deny)::before {
+        content: "";
+        position: absolute;
+        top: calc(var(--orilla) / -2);
+        left: 10%;
+        right: 10%;
+        height: var(--orilla);
+        background: var(--temp-orilla) left top / auto var(--orilla);
+        background-repeat: round no-repeat;
+        pointer-events: none;
+    }
+
+    /* en los botones de puro icono va una sola pieza centrada, para que no se corte */
+    html[data-temporada] body :is(.btn.btn-accion-tabla, .mer-btn-cerrar, .btn-quitar-aviso, .btn-cerrar-acerca, .notif-boton, .btn.ind-btn-config, .ind-btn-config)::before {
+        top: -5px;
+        left: 8%;
+        right: 8%;
+        height: auto;
+        aspect-ratio: 40 / 12;
+        max-height: 12px;
+        background: var(--temp-orilla-chica) no-repeat center top / contain;
+    }
+
+    /* en los redondos sigue la curva del botón */
+    html[data-temporada] body .btn-info-system[class]::before {
+        inset: -12.5%;
+        height: auto;
+        background: var(--temp-orilla-redonda) no-repeat center / contain;
+    }
+
+    @media (max-width: 991.98px) {
+        html[data-temporada] body :is(.notif-boton, .layout-user, .layout-hamburguesa)[class]::before {
+            inset: -12.5%;
+            height: auto;
+            max-height: none;
+            aspect-ratio: auto;
+            background: var(--temp-orilla-redonda) no-repeat center / contain;
+        }
+    }
+
+    /* Orilla de las tablas. Es sticky para que no se vaya al desplazar la tabla;
+       .reporte-fondo y .vista-previa-fondo son las hojas de los reportes, esas no se decoran */
+    html[data-temporada] .table-responsive:not(.reporte-fondo *, .vista-previa-fondo *)::before {
+        content: "";
+        display: block;
+        position: sticky;
+        z-index: 11;
+        top: 0;
+        left: 0;
+        height: 8px;
+        margin-bottom: -8px;
+        background: var(--temp-orilla) left top / auto 8px;
+        background-repeat: round no-repeat;
+        pointer-events: none;
+    }
+
+    /* Adornos colgando en los encabezados. Van como un elemento más del renglón y solo toman
+       el espacio que queda libre, asi no tapan el título ni los botones.
+       --sube es el espacio de arriba del encabezado, para que cuelguen desde la orilla */
+    html[data-temporada] body .glass-header {
+        display: flex;
+        align-items: center;
+    }
+
+    html[data-temporada] body :is(.glass-header, .panel-resumen-header, .ind-panel-header, .sol-panel-encabezado, .panel-inicio-encabezado, .sol-tarjeta-titulo, .dashboard-header-card > .card-body, .modal-header):not(.modo-impresion *)::after {
+        content: "";
+        flex: 1 1 0;
+        order: 1;
+        align-self: flex-start;
+        min-width: 34px;
+        max-width: 260px;
+        height: 46px;
+        margin: calc(var(--sube, 14px) * -1) auto calc(var(--sube, 14px) - 46px);
+        /* con menos de 60px libres cuelga uno solo en vez de los tres */
+        background: var(--temp-colgante) no-repeat center top / min(100%, 110px, max(0px, (100% - 60px) * 99)) auto,
+            var(--temp-colgante-uno) no-repeat center top / max(0px, min(28px, (60px - 100%) * 99)) auto;
+        transform-origin: top;
+        animation: temp-mecido 2s ease-in-out infinite alternate;
+        pointer-events: none;
+    }
+
+    html[data-temporada] body :is(.glass-header, .panel-resumen-header, .ind-panel-header, .sol-panel-encabezado, .panel-inicio-encabezado, .dashboard-header-card > .card-body, .modal-header) > :first-child:not(:last-child) {
+        max-width: calc(100% - var(--libre, 50px));
+    }
+
+    html[data-temporada] body :is(.glass-header, .panel-resumen-header, .ind-panel-header, .sol-panel-encabezado, .panel-inicio-encabezado, .dashboard-header-card > .card-body, .modal-header) > :last-child:not(:first-child) {
+        order: 2;
+    }
+
+    html[data-temporada] body :is(.sol-tarjeta-titulo, .dashboard-header-card > .card-body, .modal-header) {
+        --sube: 16px;
+    }
+
+    html[data-temporada] body :is(.panel-inicio-encabezado, .modal-header-glass) {
+        --sube: 18px;
+    }
+
+    html[data-temporada] body .modal-header.pt-4 {
+        --sube: 24px;
+    }
+
+    html[data-temporada] body .panel-resumen-header {
+        --sube: 12px;
+    }
+
+    html[data-temporada] body .acceso-card {
+        position: relative;
+        background: linear-gradient(145deg, var(--temp-panel), var(--temp-panel-2)) !important;
+    }
+
+    /* Colgantes que se mecen en las esquinas de arriba */
+    html[data-temporada] body .acceso-card::before,
+    html[data-temporada] body .acceso-card::after,
+    html[data-temporada] body .info-modal-content::after,
+    html[data-temporada] body .swal2-actions::before,
+    html[data-temporada] body .swal2-actions::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 14px;
+        width: 120px;
+        height: 50px;
+        background: var(--temp-colgante-2) no-repeat center top / contain;
+        transform-origin: top;
+        pointer-events: none;
+        animation: temp-mecido 1.6s ease-in-out infinite alternate;
+    }
+
+    html[data-temporada] body :is(.acceso-card, .swal2-actions)::after {
+        right: 14px;
+        left: auto;
+        background-image: var(--temp-colgante-3);
+        animation-delay: -0.8s;
+    }
+
+    html[data-temporada] body .info-modal-content::after {
+        left: calc(65% - 78px);
+    }
+
+    /* hay tres juegos para que no salga siempre el mismo */
+    html[data-temporada] body :is(.panel-inicio, .modal, .ind-panel:nth-child(even), .glass-panel:nth-child(3n), .sol-tarjeta:nth-child(even)) {
+        --temp-colgante: var(--temp-colgante-2);
+    }
+
+    html[data-temporada] body :is([class*="col-"]:nth-child(even) > :is(.panel-inicio, .glass-panel, .panel-resumen, .ind-panel), .ind-panel:nth-child(3n), .glass-panel:nth-child(3n + 1), .sol-tarjeta:nth-child(3n), .modal-lg, .modal-xl) {
+        --temp-colgante: var(--temp-colgante-3);
+    }
+
+    /* Escena chica en la esquina de tarjetas, ventanas y menús */
+    html[data-temporada] body :is(.ind-kpi, .sol-indicador, .cuenta-stat, .metrica-card:not(.metrica-avance)):not(.modo-impresion *) {
+        background: var(--temp-esquina) no-repeat right 8px bottom / auto 36px, linear-gradient(145deg, var(--temp-panel), var(--temp-panel-2)) !important;
+    }
+
+    html[data-temporada] body .ind-kpi:not(.modo-impresion *) {
+        padding-bottom: 40px;
+    }
+
+    html[data-temporada] body .modal .modal-footer:not(.justify-content-between, .justify-content-start, .firma-pie, :has(> .me-auto)) {
+        background: var(--temp-esquina) no-repeat 14px bottom / auto min(92%, 56px), var(--temp-panel-2) !important;
+    }
+
+    html[data-temporada] body :is(.custom-dropdown-menu, .notif-menu) {
+        background: var(--temp-orilla) round left top / auto 10px, var(--temp-esquina) no-repeat right 6px bottom / auto 42px, var(--temp-panel-2) !important;
+        background-repeat: round no-repeat, no-repeat, repeat !important;
+    }
+
+    /* Ventanas de aviso (sesión caducada, confirmaciones). [class] es para ganarle al tema claro */
+    html[data-temporada] body .swal2-container .swal2-popup[class] {
+        isolation: isolate;
+        overflow: hidden;
+        background: linear-gradient(160deg, var(--temp-panel), var(--temp-panel-2)) !important;
+        border-color: var(--temp-borde) !important;
+    }
+
+    /* lo que cae detrás del texto */
+    html[data-temporada] body .swal2-popup::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: -500px 0 0;
+        background: var(--temp-caida);
+        opacity: 0.55;
+        pointer-events: none;
+        animation: temp-caer 14s linear infinite;
+    }
+
+    html[data-temporada] body .swal2-popup::after {
+        content: "";
+        position: absolute;
+        left: 10px;
+        bottom: 0;
+        width: 79px;
+        height: 56px;
+        background: var(--temp-esquina) no-repeat left bottom / contain;
+        transform-origin: bottom;
+        pointer-events: none;
+        animation: temp-respira 1.4s ease-in-out infinite alternate;
+    }
+
+    html[data-temporada] body .swal2-icon {
+        animation: temp-late 1.2s ease-in-out 0.6s infinite alternate;
+    }
+
+    @keyframes temp-respira {
+        from {
+            transform: skewX(-3deg);
+        }
+
+        to {
+            transform: skewX(3deg) scaleY(1.06);
+        }
+    }
+
+    @keyframes temp-late {
+        to {
+            scale: 1.08;
+        }
+    }
+
+    /* las tarjetas de actividad conservan su color, el adorno va encima */
+    html[data-temporada] body .activity-card {
+        position: relative;
+    }
+
+    html[data-temporada] body .activity-card::after {
+        content: "";
+        position: absolute;
+        left: 14px;
+        bottom: 0;
+        width: 66px;
+        height: 47px;
+        background: var(--temp-esquina) no-repeat center bottom / contain;
+        pointer-events: none;
+    }
+
+    /* Figura junto al título de cada pantalla */
+    html[data-temporada] body :is(.actividades-container h3.text-white, .container-fluid h2.text-white, .dashboard-header-card h3, .ind-titulo, .sol-encabezado-titulo :is(h1, h2, h3), h5.text-white:has(> .bi-grid-1x2-fill))::after {
+        content: "";
+        display: inline-block;
+        width: 1.35em;
+        height: 1.35em;
+        margin-left: 10px;
+        vertical-align: -0.3em;
+        background: var(--temp-figura) no-repeat center / contain;
+        animation: var(--temp-figura-mov);
+    }
+
+    /* lo que cae no pasa por detrás de los títulos */
+    html body :is(.sol-encabezado-titulo, .actividades-container div:has(> h3.text-white + p), .container-fluid div:has(> h2.text-white + p.text-secondary), div:has(> .ind-subtitulo), h5.text-white:has(> .bi-grid-1x2-fill)) {
+        width: fit-content;
+        background: var(--temp-fondo);
+        border-radius: 12px;
+        box-shadow: 0 0 10px 10px var(--temp-fondo);
+    }
+
+    /* Nieve, hojas o banderines sobre las barras y el pastel de las gráficas.
+       Los ponen actividades-indicadores.js y reporte-tickets.js */
+    html[data-temporada] body .g-adorno:not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) {
+        display: block;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    /* para que no se corte lo que sobresale del pastel */
+    html[data-temporada] body .grafica-svg:not(.modo-impresion *) {
+        overflow: visible;
+    }
+
+    .g-adorno > div {
+        height: 100%;
+        background: var(--temp-orilla) left top / auto 100%;
+        background-repeat: round no-repeat;
+    }
+
+    /* en barras angostas se corta en vez de apretarse */
+    .g-adorno-angosto > div {
+        background-repeat: repeat-x;
+    }
+
+    .g-adorno-luces > div {
+        background-image: var(--temp-luces);
+    }
+
+    .g-adorno-punto > div {
+        background: var(--temp-punto) no-repeat center / contain;
+    }
+
+    .g-adorno-gorro > div {
+        background: var(--temp-gorro) no-repeat center bottom / contain;
+        transform-origin: bottom;
+        animation: temp-gorro 1.2s steps(8) infinite alternate;
+    }
+
+    .g-adorno-figura > div {
+        background: var(--temp-figura) no-repeat center / contain;
+        animation: var(--temp-figura-mov);
+        animation-timing-function: steps(12);
+    }
+
+    .g-adorno-pastel > div {
+        background: var(--temp-orilla-pastel) no-repeat center / contain;
+    }
+
+    /* Barras de avance con rayas de bastón que avanzan */
+    html[data-temporada] body :is(.ind-barra span, .progress-bar, .campana-barra-relleno, .barra-tiempo-relleno):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) {
+        position: relative;
+        overflow: hidden;
+    }
+
+    html[data-temporada] body :is(.ind-barra span, .progress-bar, .campana-barra-relleno, .barra-tiempo-relleno):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *)::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 0 -14.14px;
+        background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.38) 0 5px, transparent 5px 10px) left bottom / 14.14px 14.14px;
+        animation: temp-rayas 1.2s linear infinite;
+    }
+
+    @keyframes temp-rayas {
+        to {
+            transform: translateX(14.14px);
+        }
+    }
+
+    /* Orilla de los filtros, los avisos y las tarjetas de actividad */
+    html[data-temporada] body :is(.ind-filtros, .campana-card, .glass-panel:not(:has(> .glass-header))):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) {
+        background: var(--temp-orilla) left top / auto 9px, linear-gradient(145deg, var(--temp-panel), var(--temp-panel-2)) !important;
+        background-repeat: round no-repeat, no-repeat !important;
+    }
+
+    html[data-temporada] body .aviso {
+        background-image: var(--temp-esquina);
+        background-repeat: no-repeat;
+        background-position: right 56px bottom;
+        background-size: auto 30px;
+    }
+
+    html[data-temporada] body .btn-aviso-chico {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    /* deja libre el lugar del adorno aunque el nombre sea largo */
+    html[data-temporada] body .aviso-pie > span {
+        max-width: calc(100% - 92px);
+    }
+
+    /* Figura en los contadores, el pie de página y donde no hay datos */
+    html[data-temporada] body :is(.ind-contador, .badge-contador, .badge-registros, .layout-footer span:first-child):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *)::before,
+    html[data-temporada] body .layout-footer span:last-child::after,
+    html[data-temporada] body :is(.ind-vacio, .cuenta-vacio, .sol-vacio, .dashboard-vacio, .notif-vacio, .empty-state, .grafica-vacia, .panel-inicio-vacio):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *)::after {
+        content: "";
+        display: inline-block;
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+        margin: 0 5px;
+        vertical-align: -3px;
+        background: var(--temp-figura) no-repeat center / contain;
+        animation: var(--temp-figura-mov);
+    }
+
+    html[data-temporada] body :is(.ind-contador, .badge-contador, .badge-registros):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *)::before {
+        margin-left: 0;
+    }
+
+    html[data-temporada] body :is(.ind-vacio, .cuenta-vacio, .sol-vacio, .dashboard-vacio, .notif-vacio, .empty-state, .grafica-vacia):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *)::after {
+        display: block;
+        width: 46px;
+        height: 46px;
+        margin: 8px auto 0;
+    }
+
+    /* Botones de las páginas */
+    html[data-temporada] body :is(.sol-paginacion, .paginacion-tabla) button {
+        position: relative;
+        overflow: visible;
+    }
+
+    html[data-temporada] body :is(.sol-paginacion, .paginacion-tabla) button::before {
+        content: "";
+        position: absolute;
+        top: -4px;
+        left: 10%;
+        right: 10%;
+        height: 9px;
+        background: var(--temp-orilla-chica) no-repeat center top / contain;
+        pointer-events: none;
+    }
+
+    /* Gorro en las iniciales de los usuarios */
+    html[data-temporada] body .cuenta-avatar:not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) {
+        position: relative;
+    }
+
+    html[data-temporada] body .cuenta-avatar:not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *)::before {
+        content: "";
+        position: absolute;
+        left: calc(50% - var(--gorro-centro, 13px));
+        bottom: calc(100% - 7px);
+        width: 26px;
+        height: 22px;
+        background: var(--temp-gorro) no-repeat center bottom / contain;
+        transform-origin: bottom;
+        animation: temp-gorro 1.6s ease-in-out infinite alternate;
+        pointer-events: none;
+    }
+
+    /* la bolita del gorro de Santa pesa hacia la derecha, se recorre para que quede centrado */
+    html[data-temporada="navidad"] .cuenta-avatar {
+        --gorro-centro: 14px;
+    }
+
+    /* Campos. El #_ no existe, solo sube la prioridad (igual que en combos.css) */
+    html[data-temporada] body :is(.form-control:not(.is-invalid, #_), .form-select:not(.is-invalid, .ddl-estatus-tabla, .estatus-select-modal), .ind-campo :is(input, select), .sol-filtro :is(input, select), .cuenta-filtro :is(input, select), .sol-buscador input, .cuenta-buscador input, .sol-segmentos, .login-input) {
+        background-color: var(--temp-campo) !important;
+        border-color: var(--temp-borde) !important;
+    }
+
+    html[data-temporada] body :is(.form-control:not(.is-invalid, #_), .form-select:not(.is-invalid, .ddl-estatus-tabla, .estatus-select-modal), .ind-campo :is(input, select), .sol-filtro :is(input, select), .cuenta-filtro :is(input, select), .sol-buscador input, .cuenta-buscador input, .sol-segmentos, .login-input):focus {
+        border-color: var(--temp-acento) !important;
+        box-shadow: 0 0 0 3px var(--temp-suave) !important;
+    }
+
+    html[data-temporada] body .sol-segmentos input:not(.seg-pendiente, .seg-resuelto):checked + label {
+        background: var(--temp-boton);
+        box-shadow: none;
+    }
+
+    html[data-temporada] body .actividades-container .badge.bg-primary {
+        color: var(--temp-acento) !important;
+        background: var(--temp-suave) !important;
+        border-color: var(--temp-acento) !important;
+    }
+
+    /* Iconos que se mecen */
+    html:is([data-temporada], .con-escena) {
+        --temp-mecer: temp-mecer 1.6s ease-in-out infinite alternate;
+    }
+
+    html:is([data-temporada], .con-escena) body :is(.layout-link > i, .panel-icono i, .modal-icono i, .mer-icono i, .notif-modal-icono i, .ind-icono-titulo i, .sol-icono i, .cuenta-stat-icono i, .glass-header > i, .panel-inicio-encabezado i, .acceso-icono i, .actividades-container h3.text-white > i) {
+        display: inline-block;
+        animation: var(--temp-mecer);
+    }
+
+    html:is([data-temporada], .con-escena) body .notif-boton > i {
+        display: inline-block;
+        transform-origin: top;
+        animation: var(--temp-mecer);
+        animation-duration: 0.7s;
+    }
+
+    @keyframes temp-mecer {
+        from {
+            rotate: -9deg;
+        }
+
+        to {
+            rotate: 9deg;
+        }
+    }
+
+    /* Interruptor de claro y oscuro: en el inicio de sesión y en el menú del usuario */
+    html[data-temporada] body .btn-tema-login[class] {
+        top: 44px;
+        background: linear-gradient(180deg, var(--temp-campo), var(--temp-panel));
+        border-color: var(--temp-acento);
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 14px var(--temp-suave);
+    }
+
+    html[data-temporada] body .btn-tema-login > i {
+        width: 28px;
+        height: 28px;
+        background: var(--temp-noche) center / contain no-repeat;
+    }
+
+    html[data-temporada] body .btn-tema-login > .icono-sol {
+        left: 11px;
+        background-image: var(--temp-dia);
+    }
+
+    html[data-temporada] body .btn-tema-login > .icono-luna {
+        right: 11px;
+    }
+
+    html[data-temporada] body :is(.btn-tema-login > i, .layout-tema > i)::before {
+        content: none;
+    }
+
+    html[data-temporada] body .btn-tema-login > .tema-perilla {
+        background: var(--temp-perilla);
+        border: 2px solid var(--temp-acento);
+    }
+
+    html[data-temporada] body .layout-tema > i {
+        width: 18px;
+        height: 18px;
+        background: var(--temp-noche) center / contain no-repeat;
+    }
+
+    html[data-temporada][data-tema="claro"] body .layout-tema > i {
+        background-image: var(--temp-dia);
+    }
+
+    html[data-temporada] body :is(.btn-tema-login > i, .btn-tema-login > .tema-perilla, .layout-tema > i),
+    html[data-temporada] body .layout-tema-switch::after {
+        animation: temp-mecer 1.2s ease-in-out infinite alternate;
+    }
+
+    html[data-temporada] body .layout-tema-switch[class] {
+        background: var(--temp-suave);
+        box-shadow: inset 0 0 0 1px var(--temp-acento);
+    }
+
+    html[data-temporada] body .layout-tema-switch[class]::after {
+        background: var(--temp-perilla);
+    }
+
+    html[data-temporada] body .recordar-usuario input:checked + .recordar-interruptor {
+        background: var(--temp-boton);
+        border-color: var(--temp-acento);
+    }
+
+    /* Al abrir la pantalla los paneles suben y las gráficas se dibujan de izquierda a derecha, solo una vez */
+    html:is([data-temporada], .con-escena) body :is(.glass-panel, .sol-tarjeta, .sol-indicador, .cuenta-stat, .panel-inicio, .dashboard-header-card, .activity-card, .metrica-card, .ind-kpi, .ind-panel, .ind-filtros, .login-card):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) {
+        animation: temp-entrar 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+    }
+
+    html:is([data-temporada], .con-escena) body :is(.ind-kpi, .sol-indicador, .cuenta-stat, .metrica-card, .activity-card):nth-child(2) {
+        animation-delay: 0.07s;
+    }
+
+    html:is([data-temporada], .con-escena) body :is(.ind-kpi, .sol-indicador, .cuenta-stat, .metrica-card, .activity-card):nth-child(3) {
+        animation-delay: 0.14s;
+    }
+
+    html:is([data-temporada], .con-escena) body :is(.ind-kpi, .sol-indicador, .cuenta-stat, .metrica-card, .activity-card):nth-child(4) {
+        animation-delay: 0.21s;
+    }
+
+    html:is([data-temporada], .con-escena) body :is(.ind-kpi, .sol-indicador, .cuenta-stat, .metrica-card, .activity-card):nth-child(5) {
+        animation-delay: 0.28s;
+    }
+
+    html[data-temporada] body .grafica-svg:not(.modo-impresion *) {
+        animation: temp-dibujar 1.1s ease-out 0.3s backwards;
+    }
+
+    @keyframes temp-entrar {
+        from {
+            opacity: 0;
+            transform: perspective(900px) translateY(40px) rotateX(-12deg) scale(0.96);
+        }
+    }
+
+    @keyframes temp-dibujar {
+        from {
+            clip-path: inset(-20px 100% -20px -20px);
+        }
+
+        to {
+            clip-path: inset(-20px);
+        }
+    }
+
+    /* Al pasar el cursor, el adorno del botón brinca y lo que cuelga del panel se agita */
+    @media (hover: hover) {
+        html[data-temporada] body :is(.btn, .btn-accion-tabla, .opc-item, .cuenta-tab, .layout-link, .notif-boton, .layout-user):hover::before {
+            animation: temp-brinca 0.5s ease-out;
+        }
+
+        html[data-temporada] body :is(.glass-header, .panel-resumen-header, .ind-panel-header, .sol-panel-encabezado, .panel-inicio-encabezado, .sol-tarjeta-titulo):hover::after {
+            animation-duration: 0.5s;
+        }
+    }
+
+    @keyframes temp-brinca {
+        40% {
+            translate: 0 -5px;
+        }
+
+        70% {
+            translate: 0 1px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html[data-temporada] {
+            --temp-mecer: none;
+        }
+
+        /* los indicadores de carga si se quedan */
+        html[data-temporada] body :not([class*="spinner"]),
+        html[data-temporada] body *::before,
+        html[data-temporada] body *::after {
+            animation-name: none !important;
+        }
+    }
+
+    /* Con la escena de temporadas.js, lo que cae y lo que vuela se dibuja en los lienzos y no por css */
+    html.con-escena::before,
+    html.con-escena::after,
+    html.con-escena body::before,
+    html.con-escena body::after {
+        content: none !important;
+    }
+
+    html.con-escena body .grafica-svg {
+        animation: none !important;
+    }
+
+    .temp-por-ver {
+        opacity: 0;
+    }
+
+    .temp-lienzo {
+        position: fixed;
+        z-index: -1;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+    /* de enero a agosto el login trae su propio fondo, va encima de el y detrás de la tarjeta */
+    html:not([data-temporada]) body:has(.login-page) .temp-lienzo {
+        z-index: 1;
+    }
+
+    .temp-lienzo.temp-lienzo-frente[class] {
+        z-index: 2000 !important;
+    }
+
+    /* hasta este ancho la x de estas ventanas va flotando en la esquina: el título le deja
+       sus 48px y el adorno queda entre los dos */
+    @media (max-width: 991.98px) {
+        html[data-temporada] body .modal-header:is(.modal-notificacion *, :has(> .sol-vista-acciones, > .cuenta-vista-acciones, > .reporte-acciones)) {
+            --libre: 98px;
+        }
+
+        html[data-temporada] body .modal-header > .d-flex {
+            padding-right: 0;
+        }
+
+        html[data-temporada] body .modal-header:is(.modal-notificacion *, :has(> .sol-vista-acciones, > .cuenta-vista-acciones, > .reporte-acciones)):not(.modo-impresion *)::after {
+            min-width: 82px;
+            margin-right: 0;
+            padding-right: 48px;
+            background-origin: content-box;
+        }
+    }
+
+    /* en celular va lo mismo, solo cambian las medidas */
+    @media (max-width: 767.98px) {
+        /* el título guarda 34px a la derecha y la figura cae ahí: no baja sola ni tapa lo de junto */
+        html[data-temporada] body :is(.actividades-container h3.text-white, .container-fluid h2.text-white, .dashboard-header-card h3, .ind-titulo, .sol-encabezado-titulo :is(h1, h2, h3), h5.text-white:has(> .bi-grid-1x2-fill)) {
+            padding-right: 34px;
+        }
+
+        html[data-temporada] body :is(.actividades-container h3.text-white, .container-fluid h2.text-white, .dashboard-header-card h3, .ind-titulo, .sol-encabezado-titulo :is(h1, h2, h3), h5.text-white:has(> .bi-grid-1x2-fill))::after {
+            width: 24px;
+            height: 24px;
+            margin: 0 -34px 0 8px;
+        }
+
+        /* el buscador baja a su propio renglón y el adorno se queda junto al título */
+        html[data-temporada] body .cuenta-panel-header .cuenta-herramientas {
+            flex-basis: 100%;
+        }
+
+        html[data-temporada] body .btn-anadir-sistema {
+            margin-top: 10px;
+        }
+
+        /* aqui el saludo y la fecha van uno sobre otro, el adorno se pasa al cuadro de la fecha */
+        html[data-temporada] body .dashboard-header-card > .card-body:not(.modo-impresion *)::after {
+            display: none;
+        }
+
+        html[data-temporada] body .system-clock-badge {
+            background: var(--temp-esquina) no-repeat right 8px bottom / auto 32px, var(--temp-suave) !important;
+        }
+
+        html[data-temporada] body .panel-resumen-header > .d-flex {
+            flex: 0 1 auto;
+        }
+
+        html[data-temporada] body .panel-titulo {
+            min-width: 0;
+            white-space: normal;
+        }
+
+        html[data-temporada] body :is(.sol-indicador, .cuenta-stat, .metrica-card:not(.metrica-avance)):not(.modo-impresion *) {
+            padding-bottom: 32px;
+            background-size: auto 28px, auto !important;
+        }
+
+        /* el recorrido es más corto, con menos tiempo cruza a la misma velocidad */
+        html body:has(.login-page, .dashboard-header-card, .indicadores, .solicitudes-container)::after {
+            width: 230px;
+            height: 65px;
+            animation-duration: 32s, 1s;
+            /* las tarjetas ocupan todo el ancho, estas dos pasadas van donde queda libre */
+            --vuelo-1: 80px;
+            --vuelo-4: calc(100dvh - 190px);
+        }
+
+        html body:has(.login-page)::after {
+            --vuelo-4: calc(100dvh - 150px);
+        }
+
+        html[data-temporada] body:has(.layout-content)::after {
+            --vuelo-1: 110px;
+        }
+
+        /* renglón libre arriba para que se vea pasar */
+        html body .layout-content:has(.dashboard-header-card, .indicadores, .solicitudes-container)::before {
+            content: "";
+            display: block;
+            height: 44px;
+        }
+    }
+
+    /* Gorro en el logo */
+    html[data-temporada] :is(.layout-brand, .login-logo) {
+        position: relative;
+    }
+
+    /* va parado sobre el monitor del logo, --gorro es donde queda el centro del monitor */
+    html[data-temporada] :is(.layout-brand, .login-logo)::before {
+        content: "";
+        position: absolute;
+        left: var(--gorro, 21%);
+        bottom: calc(100% - 5px);
+        width: 28px;
+        height: 23px;
+        margin-left: -14px;
+        background: var(--temp-gorro) no-repeat center bottom / contain;
+        transform-origin: bottom;
+        animation: temp-gorro 1.6s ease-in-out infinite alternate;
+        pointer-events: none;
+    }
+
+    /* abajo de este ancho el logo es más chico */
+    @media (max-width: 1279.98px) {
+        html[data-temporada] .layout-brand {
+            --gorro: 17.4%;
+            justify-self: start;
+        }
+
+        html[data-temporada] .layout-brand::before {
+            bottom: calc(100% - 4px);
+            width: 24px;
+            height: 20px;
+            margin-left: -12px;
+        }
+    }
+
+    @keyframes temp-gorro {
+        from {
+            rotate: -4deg;
+        }
+
+        to {
+            rotate: 4deg;
+        }
+    }
+
+    html[data-temporada] .login-logo::before {
+        --gorro: 19%;
+        bottom: calc(100% - 9px);
+        width: 54px;
+        height: 45px;
+        margin-left: -27px;
+    }
+
+    /* Login */
+    html[data-temporada] .login-page {
+        background: none;
+    }
+
+    html[data-temporada] .figura {
+        display: none;
+    }
+
+    html[data-temporada] .login-card {
+        background: var(--temp-esquina) no-repeat right 14px bottom / auto 36px, var(--temp-esquina) no-repeat 14px bottom / auto 36px, linear-gradient(145deg, var(--temp-panel), var(--temp-panel-2));
+        border-color: var(--temp-borde);
+    }
+
+    html[data-temporada] .login-card::before {
+        background: linear-gradient(90deg, transparent, var(--temp-acento), transparent);
+    }
+
+    html[data-temporada] body .info-modal-content {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(160deg, var(--temp-panel), var(--temp-panel-2)) !important;
+        border-color: var(--temp-borde);
+    }
+
+    html[data-temporada] body :is(.info-modal-etiqueta, .info-modal-subtitulo, .info-version, .btn-cerrar-acerca) {
+        color: var(--temp-acento);
+        border-color: var(--temp-borde);
+    }
+
+    html[data-temporada] body .login-page .btn-iniciar {
+        color: #ffffff !important;
+        background: var(--temp-boton) !important;
+        border-color: var(--temp-borde) !important;
+        box-shadow: none;
+    }
+}

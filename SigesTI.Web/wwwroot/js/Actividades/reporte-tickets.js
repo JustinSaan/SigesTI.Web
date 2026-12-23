@@ -1035,6 +1035,35 @@ const pluginTotalCentro = {
     }
 };
 
+// adornos de temporada encima de la grafica, solo se ven en pantalla (temporadas.css)
+const pluginAdornos = {
+    id: 'adornos',
+    afterUpdate(chart) {
+        const caja = chart.canvas.parentElement;
+        caja.querySelectorAll('.g-adorno').forEach(a => a.remove());
+
+        const poner = (clase, x, y, ancho, alto) => {
+            const adorno = document.createElement('div');
+            adorno.className = clase;
+            adorno.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${ancho}px;height:${alto}px`;
+            adorno.append(document.createElement('div'));
+            caja.append(adorno);
+        };
+
+        if (chart.config.type === 'doughnut') {
+            const parte = chart.getDatasetMeta(0).data[0];
+            const lado = parte.outerRadius * 2.5;
+            poner('g-adorno g-adorno-pastel', parte.x - lado / 2, parte.y - lado / 2, lado, lado);
+            return;
+        }
+
+        chart.getSortedVisibleDatasetMetas().forEach(serie => serie.data.forEach(barra => {
+            const ancho = barra.x - barra.base;
+            if (ancho >= 14) poner('g-adorno', barra.base, barra.y - barra.height / 2 - 3, ancho, 9);
+        }));
+    }
+};
+
 function cursorDeClic(evento, elementos) {
     evento.native.target.style.cursor = elementos.length ? 'pointer' : 'default';
 }
@@ -1067,7 +1096,7 @@ function crearGraficaSistemas(canvas) {
                 borderWidth: 2
             }]
         },
-        plugins: [pluginTotalCentro, pluginCentrarDona],
+        plugins: [pluginTotalCentro, pluginCentrarDona, pluginAdornos],
         options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -1136,6 +1165,7 @@ function crearGraficaEstatus(canvas) {
                 datalabels: { color: colorPaleta(e.variable + '-texto') }
             }))
         },
+        plugins: [pluginAdornos],
         options: {
             indexAxis: 'y',
             responsive: true,

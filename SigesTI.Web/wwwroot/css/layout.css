@@ -1046,6 +1046,17 @@ html[data-tema="claro"] .layout-tema-switch {
             margin: 0 !important;
         }
 
+    /* la x siempre en el mismo renglón que el título */
+    .modal-header:has(> .mer-btn-cerrar) {
+        flex-wrap: nowrap !important;
+        justify-content: space-between;
+    }
+
+    .modal-header > .mer-btn-cerrar {
+        flex-shrink: 0;
+        margin-left: 10px;
+    }
+
     /* la hoja conserva su ancho de computadora y se reduce completa (site.js pone la escala) */
     .modal #seccionImpresion {
         zoom: var(--escala, 1);
