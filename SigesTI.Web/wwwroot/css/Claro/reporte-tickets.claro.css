@@ -771,7 +771,8 @@
         color: #0284c7;
     }
 
-    html[data-tema="claro"] .modal-content .ts-wrapper[class*="badge-sistema-"] .ts-control {
+    html[data-tema="claro"] .modal-content .ts-wrapper[class*="badge-sistema-"] .ts-control,
+    html[data-tema="claro"] .modal-content .ts-wrapper.single.input-active[class*="badge-sistema-"] .ts-control {
         background-color: var(--sis-color) !important;
     }
 

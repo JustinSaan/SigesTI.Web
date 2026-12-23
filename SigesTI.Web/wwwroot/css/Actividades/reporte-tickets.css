@@ -1650,11 +1650,13 @@ select.form-select option {
 }
 
 /* combo de sistema con el color del sistema elegido */
-.modal-content .ts-wrapper[class*="badge-sistema-"] .ts-control {
+.modal-content .ts-wrapper[class*="badge-sistema-"] .ts-control,
+.modal-content .ts-wrapper.single.input-active[class*="badge-sistema-"] .ts-control {
     background-color: var(--sis-color) !important;
 }
 
-    .modal-content .ts-wrapper[class*="badge-sistema-"] .ts-control .item {
+    .modal-content .ts-wrapper[class*="badge-sistema-"] .ts-control .item,
+    .modal-content .ts-wrapper.single.input-active[class*="badge-sistema-"] .ts-control input {
         color: var(--sis-texto) !important;
     }
 

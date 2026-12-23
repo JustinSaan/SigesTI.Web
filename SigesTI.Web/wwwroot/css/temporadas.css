@@ -713,17 +713,17 @@
     }
 
     /* Listas, editor de texto y orillas de las tablas */
-    html[data-temporada] body :is(.ts-control, .ts-dropdown, .ql-toolbar, .ql-container):not(.modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) {
+    html[data-temporada] body :is(.ts-control, .ts-dropdown, .ql-toolbar, .ql-container):not([class*="badge-sistema-"] > .ts-control, .modo-impresion *, .reporte-fondo *, .vista-previa-fondo *) {
         background: var(--temp-campo) !important;
         border-color: var(--temp-borde) !important;
     }
 
-    html[data-temporada] body .ts-wrapper:not(#_) .ts-control {
+    html[data-temporada] body .ts-wrapper:not(#_, [class*="badge-sistema-"]) .ts-control {
         background-color: var(--temp-campo) !important;
     }
 
     /* flechita de los combos, la original es celeste */
-    html[data-temporada] body :is(.modal-content .form-select, .select-campana-custom, .campana-filter-select) {
+    html[data-temporada] body :is(.modal-content .form-select, .select-campana-custom, .campana-filter-select):not([class*="badge-sistema-"], [class*="sys-"]) {
         background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
     }
 
@@ -1269,12 +1269,12 @@
     }
 
     /* Campos. El #_ no existe, solo sube la prioridad (igual que en combos.css) */
-    html[data-temporada] body :is(.form-control:not(.is-invalid, #_), .form-select:not(.is-invalid, .ddl-estatus-tabla, .estatus-select-modal), .ind-campo :is(input, select), .sol-filtro :is(input, select), .cuenta-filtro :is(input, select), .sol-buscador input, .cuenta-buscador input, .sol-segmentos, .login-input) {
+    html[data-temporada] body :is(.form-control:not(.is-invalid, #_), .form-select:not(.is-invalid, .ddl-estatus-tabla, .estatus-select-modal, [class*="badge-sistema-"], [class*="sys-"]), .ind-campo :is(input, select), .sol-filtro :is(input, select), .cuenta-filtro :is(input, select), .sol-buscador input, .cuenta-buscador input, .sol-segmentos, .login-input) {
         background-color: var(--temp-campo) !important;
         border-color: var(--temp-borde) !important;
     }
 
-    html[data-temporada] body :is(.form-control:not(.is-invalid, #_), .form-select:not(.is-invalid, .ddl-estatus-tabla, .estatus-select-modal), .ind-campo :is(input, select), .sol-filtro :is(input, select), .cuenta-filtro :is(input, select), .sol-buscador input, .cuenta-buscador input, .sol-segmentos, .login-input):focus {
+    html[data-temporada] body :is(.form-control:not(.is-invalid, #_), .form-select:not(.is-invalid, .ddl-estatus-tabla, .estatus-select-modal, [class*="badge-sistema-"], [class*="sys-"]), .ind-campo :is(input, select), .sol-filtro :is(input, select), .cuenta-filtro :is(input, select), .sol-buscador input, .cuenta-buscador input, .sol-segmentos, .login-input):focus {
         border-color: var(--temp-acento) !important;
         box-shadow: 0 0 0 3px var(--temp-suave) !important;
     }
